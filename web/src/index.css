@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Estilo «Bento + cristal»: bloques grandes con brillo sobre luces azules. */
+@layer base {
+  :root { color-scheme: dark }
+  html { scroll-padding-top: 90px; -webkit-text-size-adjust: 100% }
+  body { @apply bg-bg text-ink font-body antialiased; overflow-x: clip; font-size: 16px; line-height: 1.6 }
+  h1, h2, h3, h4 { @apply font-head; text-wrap: balance; letter-spacing: -.025em; line-height: 1.08 }
+  :focus-visible { outline: 2px solid #5ea0ff; outline-offset: 3px; border-radius: 6px }
+  [hidden] { display: none !important }
+}
+
+@layer components {
+  .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+  .container-x { @apply mx-auto w-full max-w-[1320px] gutter }
+  /* Tarjeta bento de cristal */
+  .glass {
+    @apply relative rounded-bento border;
+    border-color: rgba(148, 190, 255, .16);
+    background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .015));
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 60px -36px #000;
+  }
+  .glass-hi { @apply glass shadow-glow; border-color: rgba(94, 160, 255, .45) }
+  .tile-blue { @apply relative rounded-bento text-white; background: linear-gradient(135deg, #2f7bff, #1d4fc4 70%); box-shadow: 0 24px 60px -24px #2f7bff, inset 0 1px 0 rgba(255,255,255,.25) }
+  .eyebrow { @apply text-sm font-semibold text-blue-2 }
+  .hl { @apply text-blue; background: linear-gradient(90deg, #5ea0ff, #27d5ff); -webkit-background-clip: text; background-clip: text; color: transparent }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-5 text-[15px] font-semibold transition-transform duration-150 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-pri { @apply btn bg-blue text-white shadow-lift hover:bg-[#4a8cff]; }
+  .btn-sec { @apply btn border border-line2 bg-white/5 text-ink backdrop-blur hover:border-blue-2; }
+  .btn-white { @apply btn bg-white text-[#0b1a3d]; }
+  .pill { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 9999px; background: currentColor }
+  .p-good { @apply bg-good/15 text-good } .p-warn { @apply bg-warn/15 text-warn } .p-bad { @apply bg-bad/15 text-bad }
+  .p-blue { @apply bg-blue/15 text-blue-2 } .p-neutral { @apply bg-mut/15 text-mut }
+  .field-in { @apply w-full rounded-xl border border-line2 bg-card2/80 px-4 py-3 text-base text-ink placeholder:text-mut/70 focus:border-blue-2 focus:outline-none focus:ring-4 focus:ring-blue/15; }
+  .lbl { @apply text-xs font-semibold uppercase tracking-[.07em] text-mut }
+}
+
+/* Luces de fondo (aurora) */
+.aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .45 }
+.aurora i:nth-child(1) { width: 620px; height: 620px; background: #1d4fc4; left: 25%; top: -260px; animation: drift 18s ease-in-out infinite alternate }
+.aurora i:nth-child(2) { width: 420px; height: 420px; background: #27d5ff; right: -160px; top: 35%; opacity: .2; animation: drift 22s ease-in-out infinite alternate-reverse }
+.aurora i:nth-child(3) { width: 480px; height: 480px; background: #2f7bff; left: -200px; bottom: -200px; opacity: .28; animation: drift 20s ease-in-out infinite alternate }
+@keyframes drift { to { transform: translate(70px, 50px) scale(1.12) } }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #2fbf71; animation: pulse 2s infinite }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(47,191,113,.6) } 70% { box-shadow: 0 0 0 8px rgba(47,191,113,0) } 100% { box-shadow: 0 0 0 0 rgba(47,191,113,0) } }
+.no-scrollbar { scrollbar-width: none } .no-scrollbar::-webkit-scrollbar { display: none }
+.faq summary { list-style: none } .faq summary::-webkit-details-marker { display: none }
+.faq details[open] .plus { transform: rotate(45deg) }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
