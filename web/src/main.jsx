@@ -9,7 +9,7 @@ import '@fontsource/inter-tight/600.css'
 import '@fontsource/inter-tight/700.css'
 import './index.css'
 import Layout from './components/Layout.jsx'
-import { Funktionen, Home, Kontakt, NotFound, Preise, Reservierung } from './pages/pages.jsx'
+import { Demo, Funktionen, Home, Kontakt, NotFound, Preise, Reservierung } from './pages/pages.jsx'
 // el portal de demostración (el más pesado) solo se descarga al abrirlo
 const Portal = lazy(() => import('./portal/Portal.jsx'))
 const webFeatures = () => import('./components/motion-features.js').then((r) => r.default)
@@ -30,6 +30,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/reservierung" element={<Reservierung />} />
           <Route path="/preise" element={<Preise />} />
           <Route path="/kontakt" element={<Kontakt />} />
+          <Route path="/demo" element={<Demo />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="/portal" element={<Suspense fallback={<div className="min-h-screen bg-bg" />}><LazyMotion features={portalFeatures}><Portal /></LazyMotion></Suspense>} />

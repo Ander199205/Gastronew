@@ -1,0 +1,6 @@
+# Demo guiada (archivo estático, sin datos reales): necesita scripts en línea y marcos srcdoc.
+# Sustituye la CSP general de la web solo dentro de /demo-live/; solo se puede incrustar en esta misma web.
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' about: data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+</IfModule>

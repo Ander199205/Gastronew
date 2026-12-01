@@ -14,7 +14,7 @@ function Header() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
-  const link = ({ isActive }) => 'rounded-xl px-3 py-2 text-[15px] font-medium transition-colors ' + (isActive ? 'bg-blue/15 text-white' : 'text-silver hover:bg-white/5 hover:text-white')
+  const link = ({ isActive }) => 'whitespace-nowrap rounded-xl px-3 py-2 text-[15px] font-medium transition-colors ' + (isActive ? 'bg-blue/15 text-white' : 'text-silver hover:bg-white/5 hover:text-white')
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/70 backdrop-blur-xl" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
       <div className="container-x flex min-h-[72px] items-center gap-3">
@@ -25,7 +25,7 @@ function Header() {
         <a href={company.portalLogin} rel="noopener" title="Login für Kunden" aria-label="Login für Kunden" className="inline-flex h-11 items-center gap-2 rounded-full border border-blue-2/35 px-3 text-sm font-semibold text-[#cfe0ff] hover:bg-blue/10">
           <Icon name="lock" size={16} /><span className="hidden sm:inline">Login</span>
         </a>
-        <Btn to={site.cta.to} className="hidden md:inline-flex">{site.cta.label}</Btn>
+        <Btn to={site.cta.to} className="hidden md:inline-flex lg:hidden xl:inline-flex">{site.cta.label}</Btn>
         <button type="button" className="grid h-12 w-12 place-items-center rounded-2xl border border-line2 bg-white/5 lg:hidden"
           aria-label={open ? 'Menü schließen' : 'Menü öffnen'} aria-expanded={open} aria-controls="mnav" onClick={() => setOpen(!open)}>
           <Icon name={open ? 'close' : 'menu'} size={24} />

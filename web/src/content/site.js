@@ -37,7 +37,8 @@ export const site = {
     { to: '/funktionen', label: 'Funktionen' },
     { to: '/reservierung', label: 'Reservierung 24/7' },
     { to: '/preise', label: 'Preise' },
-    { to: '/portal', label: 'Chef-Portal Demo' },
+    { to: '/demo', label: 'Live-Demo' },
+    { to: '/portal', label: 'Chef-Portal' },
   ],
   cta: { to: '/kontakt', label: 'Pilotmonat anfragen' },
 }
@@ -63,6 +64,10 @@ export const seo = {
   '/kontakt': {
     title: 'Pilotmonat anfragen | abWeb Gastro Heilbronn',
     description: 'Teste abWeb Gastro einen Monat in deinem Restaurant in Heilbronn. Schreib uns oder ruf an, wir melden uns innerhalb von 24 Stunden.',
+  },
+  '/demo': {
+    title: 'Live-Demo: Bestellen per QR, Kellner-App und Küche | abWeb Gastro',
+    description: 'Probiere abWeb Gastro selbst aus: Gast bestellt per QR, die Kellnerin nimmt an, die Küche bereitet zu. Interaktive Demo mit dem Beispielrestaurant Casa Lucía.',
   },
   '/portal': {
     title: 'Chef-Portal Demo: Tische, Bestellungen, Reservierungen | abWeb Gastro',
@@ -172,4 +177,20 @@ export const contact = {
 export const finalCta = {
   title: 'Lass uns 30 Minuten sprechen.',
   text: 'Kostenlos und unverbindlich, gern bei dir im Restaurant.',
+}
+
+// Live-Demo (geführte Demo mit Gast, Kellnerin und Küche). Die Datei liegt in public/demo-live/
+export const demo = {
+  src: 'demo-live/index.html',
+  eyebrow: 'Live-Demo',
+  title: 'Probier es selbst aus:',
+  highlight: 'vom QR-Code bis zur Küche.',
+  lead: 'Du bist Gast, Kellnerin und Küche zugleich. Folge den Schritten links und sieh zu, wie eine Bestellung von Handy zu Handy wandert. Mit dem Beispielrestaurant Casa Lucía aus Heilbronn.',
+  full: 'Demo im Vollbild öffnen',
+  note: 'Alles ist simuliert, es wird nichts gespeichert oder bezahlt. Am Handy wechselst du oben zwischen Gast, Kellnerin und Küche.',
+  roles: [
+    { icon: 'qr', title: 'Gast', text: 'Scannt den QR-Code, bestellt in seiner Sprache, schreibt der Kellnerin und fordert die Rechnung an.' },
+    { icon: 'users', title: 'Kellnerin', text: 'Bekommt jede Bestellung aufs Handy, nimmt auch Bestellungen mit Papierkarte auf und gibt Tische frei.' },
+    { icon: 'chef', title: 'Küche', text: 'Sieht jeden Bon sofort auf dem Bildschirm, Getränke separat, und meldet, wenn ein Gericht fertig ist.' },
+  ],
 }

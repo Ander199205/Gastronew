@@ -29,3 +29,14 @@ Pon la dirección que recibe las solicitudes en `VITE_FORM_ENDPOINT` (archivo `.
 - Endpoint del formulario (n8n o Supabase) y prueba real de los dos emails.
 - Datenschutz de abwebsolutions.cloud: añadir Supabase (Frankfurt), asistente de voz y el formulario de Gastro.
 - Subdominio `gastro.abwebsolutions.cloud` (canonical, sitemap y robots ya lo usan).
+
+## Live-Demo (/demo)
+
+La página `/demo` muestra la demo guiada (cliente, camarera y cocina) dentro de la web. El archivo está en `public/demo-live/index.html`, con fuentes locales en `public/demo-live/fonts/` (sin Google Fonts).
+Si cambias la demo guiada, vuelve a generarla con los textos de la guía en alemán:
+
+```
+python3 scripts/demo-de.py /mnt/project-files/abweb-gastro/abweb-gastro-guiada.html public/demo-live/index.html
+```
+
+Si aparece «SIN TRADUCIR», añade esa frase a la lista `DE` del script.
