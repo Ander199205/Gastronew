@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { company, contact, form as formCfg, hero, modules, problems, reservation } from '../content/site.js'
+import { company, contact, demo, form as formCfg, hero, modules, problems, reservation } from '../content/site.js'
 import { Faq, FinalCta, ModuleGrid, Pricing, ReservationDemo } from '../components/sections.jsx'
 import { Btn, Checks, Heading, Icon, Reveal, Section } from '../components/ui.jsx'
 
@@ -70,7 +70,10 @@ export function Home() {
           </Reveal>
           <div className="order-1 lg:order-2">
             <Heading eyebrow="Chef-Portal" title="Alles auf einem Bildschirm." highlight="Deine Kasse bleibt." lead="Tischplan live, Bestellungen, Reservierungen, Anrufe des Sprachassistenten, Umsatz und Team. Auf dem Computer, dem Tablet oder dem Handy. Die Rechnung jedes Tisches geht mit einem Klick an deine Kasse." />
-            <Btn to="/portal" arrow>Chef-Portal ausprobieren</Btn>
+            <div className="flex flex-wrap gap-3">
+              <Btn to="/portal" arrow>Chef-Portal ausprobieren</Btn>
+              <Btn to="/demo" variant="sec">Live-Demo: Gast, Kellnerin, Küche</Btn>
+            </div>
           </div>
         </div>
       </Section>
@@ -221,6 +224,38 @@ export function Kontakt() {
         )}
       </div>
     </section>
+  )
+}
+
+export function Demo() {
+  const src = img(demo.src)
+  return (
+    <>
+      <section className="container-x pb-2 pt-12 sm:pt-20">
+        <Heading as="h1" eyebrow={demo.eyebrow} title={demo.title} highlight={demo.highlight} lead={demo.lead} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Btn href={src} target="_blank" rel="noopener" variant="sec" arrow>{demo.full}</Btn>
+          <span className="text-sm text-mut">{demo.note}</span>
+        </div>
+      </section>
+      <Section>
+        <div className="glass-hi overflow-hidden p-1.5 sm:p-2">
+          <iframe src={src} title="Interaktive Demo von abWeb Gastro mit Gast, Kellnerin und Küche" loading="lazy"
+            className="block h-[min(860px,calc(100svh-96px))] min-h-[620px] w-full rounded-[20px] border-0 bg-white" />
+        </div>
+      </Section>
+      <Section>
+        <div className="grid gap-4 md:grid-cols-3">
+          {demo.roles.map((r, i) => (
+            <Reveal key={r.title} delay={0.06 * i} className={(i === 0 ? 'tile-blue' : 'glass') + ' flex flex-col gap-3 p-6'}>
+              <span className={'grid h-12 w-12 place-items-center rounded-2xl ' + (i === 0 ? 'bg-white/20 text-white' : 'bg-blue/15 text-blue-2')}><Icon name={r.icon} /></span>
+              <h2 className="text-xl font-bold">{r.title}</h2><p className={i === 0 ? 'text-[#dbe7ff]' : 'text-mut'}>{r.text}</p>
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+      <FinalCta />
+    </>
   )
 }
 
