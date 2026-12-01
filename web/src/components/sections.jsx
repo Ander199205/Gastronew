@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { faq as faqItems, finalCta, modules, modulesIntro, pricing, site } from '../content/site.js'
 import { Btn, Checks, eur0, Heading, Icon, Reveal, Section } from './ui.jsx'
 
@@ -114,14 +114,14 @@ export function ReservationDemo({ note }) {
       <div className="flex items-baseline justify-between border-b border-line pb-3"><b className="font-head text-lg">Casa Lucía</b><span className="text-sm text-mut">Tisch reservieren</span></div>
       <AnimatePresence mode="wait">
         {done ? (
-          <motion.div key="done" role="status" className="grid justify-items-start gap-3 py-2" initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+          <m.div key="done" role="status" className="grid justify-items-start gap-3 py-2" initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
             <span className="grid h-12 w-12 place-items-center rounded-2xl bg-good/15 text-good"><Icon name="check" /></span>
             <b className="text-lg">Reserviert: {day}, {slot} Uhr, {pax} Personen</b>
             <p className="text-mut">So sieht die Bestätigung für deine Gäste aus. Im echten System bekommen sie eine E-Mail, und du siehst die Reservierung im Chef-Portal.</p>
             <button type="button" className="btn-sec" onClick={() => { setDone(false); setSlot('') }}>Noch einmal ausprobieren</button>
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.form key="form" className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (slot) setDone(true) }} initial={{ opacity: 0.6 }} animate={{ opacity: 1 }}>
+          <m.form key="form" className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (slot) setDone(true) }} initial={{ opacity: 0.6 }} animate={{ opacity: 1 }}>
             <fieldset className="min-w-0"><legend className="lbl mb-2">Tag</legend>
               <div className="flex flex-wrap gap-2">{days.map((d) => <button type="button" key={d} className={chip(d === day)} aria-pressed={d === day} onClick={() => { setDay(d); setSlot('') }}>{d}</button>)}</div></fieldset>
             <fieldset className="min-w-0"><legend className="lbl mb-2">Personen</legend>
@@ -133,7 +133,7 @@ export function ReservationDemo({ note }) {
               })}</div></fieldset>
             <button className="btn-pri w-full" type="submit" disabled={!slot}>{slot ? `Für ${slot} Uhr reservieren` : 'Uhrzeit wählen'}</button>
             <p className="text-[13.5px] text-mut">{note}</p>
-          </motion.form>
+          </m.form>
         )}
       </AnimatePresence>
     </div>

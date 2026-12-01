@@ -133,6 +133,7 @@ Deno.serve(async (req) => {
     return json({ error: 'unknown_action' }, 400);
   } catch (e) {
     console.error(e);
-    return json({ error: 'server', detail: String((e as Error).message || e) }, 500);
+    // el detalle se queda en el registro de Supabase; hacia fuera, un error genérico
+    return json({ error: 'server' }, 500);
   }
 });

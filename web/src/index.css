@@ -41,7 +41,7 @@
 
 /* Luces de fondo (aurora) */
 .aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden }
-.aurora i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .45 }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .45; will-change: transform }
 .aurora i:nth-child(1) { width: 620px; height: 620px; background: #1d4fc4; left: 25%; top: -260px; animation: drift 18s ease-in-out infinite alternate }
 .aurora i:nth-child(2) { width: 420px; height: 420px; background: #27d5ff; right: -160px; top: 35%; opacity: .2; animation: drift 22s ease-in-out infinite alternate-reverse }
 .aurora i:nth-child(3) { width: 480px; height: 480px; background: #2f7bff; left: -200px; bottom: -200px; opacity: .28; animation: drift 20s ease-in-out infinite alternate }
@@ -51,4 +51,10 @@
 .no-scrollbar { scrollbar-width: none } .no-scrollbar::-webkit-scrollbar { display: none }
 .faq summary { list-style: none } .faq summary::-webkit-details-marker { display: none }
 .faq details[open] .plus { transform: rotate(45deg) }
+/* Móvil: las luces quietas y menos desenfoque. Mismo aspecto, mucho menos trabajo para la GPU (desplazamiento fluido en Android baratos) */
+@media (max-width: 767px) {
+  .aurora i { animation: none; filter: blur(56px) }
+  .glass { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px) }
+  .btn-sec { backdrop-filter: none; -webkit-backdrop-filter: none }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }

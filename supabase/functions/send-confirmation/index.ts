@@ -27,14 +27,16 @@ Deno.serve(async (req) => {
   const base = (Deno.env.get('PUBLIC_APP_URL') || '').replace(/\/$/, '');
   if (!key || !from || !base) { console.warn('send-confirmation: faltan RESEND_API_KEY, MAIL_FROM o PUBLIC_APP_URL'); return new Response('not_configured'); }
 
-  const { profile_id } = await req.json();
-  const { data: p } = await db.from('guest_profiles').select('email,name,language,confirm_token,confirmed_at,restaurant_id').eq('id', profile_id).maybeSingle();
-  if (!p || p.confirmed_at) return new Response('skip');
+  // key_token = la llave pendiente del móvil que pidió el enlace; al pulsarlo se activa solo esa llave
+  const { profile_id, key_token } = await req.json();
+  if (!/^[0-9a-f-]{36}$/i.test(String(key_token || ''))) return new Response('bad_request', { status: 400 });
+  const { data: p } = await db.from('guest_profiles').select('email,name,language,restaurant_id').eq('id', profile_id).maybeSingle();
+  if (!p) return new Response('skip');
   const { data: r } = await db.from('restaurants').select('name,slug,theme').eq('id', p.restaurant_id).single();
   const t = T[p.language as string] || T.de;
   const name = p.name ? `, ${esc(p.name)}` : '';
   const rn = esc(r!.name);
-  const link = `${base}/r/${r!.slug}/bestaetigen?t=${p.confirm_token}`;
+  const link = `${base}/r/${r!.slug}/bestaetigen?t=${key_token}`;
   const color = /^#[0-9a-f]{6}$/i.test(r?.theme?.primary || '') ? r!.theme.primary : '#B4532A';
   const html = `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:24px;color:#222">
 <h2 style="margin:0 0 12px">${t.h.replace('{n}', name)}</h2>

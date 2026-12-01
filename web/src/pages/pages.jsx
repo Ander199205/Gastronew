@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import { company, contact, form as formCfg, hero, modules, problems, reservation } from '../content/site.js'
 import { Faq, FinalCta, ModuleGrid, Pricing, ReservationDemo } from '../components/sections.jsx'
 import { Btn, Checks, Heading, Icon, Reveal, Section } from '../components/ui.jsx'
@@ -12,7 +12,7 @@ function Hero() {
   const fl = (i) => (reduce ? {} : { initial: { y: 14, opacity: 0.4 }, animate: { y: [0, -6, 0], opacity: 1 }, transition: { y: { duration: 5, repeat: Infinity, ease: 'easeInOut', delay: i }, opacity: { duration: 0.5 } } })
   return (
     <section className="container-x grid items-center gap-10 overflow-x-clip pb-8 pt-10 sm:pt-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:pb-12 lg:pt-20">
-      <motion.div initial={reduce ? false : { y: 20, opacity: 0.5 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
+      <m.div initial={reduce ? false : { y: 20, opacity: 0.5 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
         <span className="eyebrow">{hero.eyebrow}</span>
         <h1 className="mt-3 text-[clamp(40px,6.4vw,74px)] font-extrabold leading-[1.02]">{hero.title} <span className="hl">{hero.highlight}</span></h1>
         <p className="mt-5 max-w-[56ch] text-[clamp(17px,1.5vw,19.5px)] text-silver">{hero.lead}</p>
@@ -21,17 +21,17 @@ function Hero() {
           <Btn to={hero.secondary.to} variant="sec" className="flex-1 sm:flex-none">{hero.secondary.label}</Btn>
         </div>
         <Checks items={hero.trust} className="mt-7 grid-cols-1 gap-x-6 text-[15px] text-silver xs:grid-cols-2 sm:max-w-md" />
-      </motion.div>
+      </m.div>
       <div className="relative">
         <div className="pointer-events-none absolute -inset-[8%] rounded-full bg-[radial-gradient(closest-side,#2f7bff55,transparent)]" aria-hidden="true" />
-        <motion.img src={img(hero.image.src)} alt={hero.image.alt} width="1200" height="823" fetchpriority="high"
+        <m.img src={img(hero.image.src)} alt={hero.image.alt} width="1200" height="823" fetchpriority="high"
           className="relative aspect-[4/3] w-full rounded-[32px] border border-line2 object-cover shadow-lift"
           initial={reduce ? false : { rotate: 0, scale: 0.97 }} animate={{ rotate: 2, scale: 1 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} />
         {hero.cards.map((c, i) => (
-          <motion.div key={c.title} {...fl(i)} aria-hidden="true"
+          <m.div key={c.title} {...fl(i)} aria-hidden="true"
             className={'absolute grid max-w-[230px] gap-0.5 rounded-2xl bg-white p-3.5 text-[13.5px] text-[#0b1a3d] shadow-[0_20px_50px_-20px_#000] ' + (i === 0 ? '-bottom-5 left-3 sm:-left-5' : '-top-5 right-3 sm:-right-4')}>
             <b className="text-sm">{c.title}</b><span className="text-[#4b5a75]">{c.text}</span><em className="not-italic font-semibold text-[#1d5fe0]">{c.value}</em>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </section>
@@ -189,10 +189,10 @@ export function Kontakt() {
       </div>
       <div className="glass-hi p-5 sm:p-8">
         {state.status === 'ok' ? (
-          <motion.div role="status" className="grid justify-items-start gap-3" initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+          <m.div role="status" className="grid justify-items-start gap-3" initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
             <span className="grid h-12 w-12 place-items-center rounded-2xl bg-good/15 text-good"><Icon name="check" /></span>
             <b className="text-lg">{contact.success.replace('{name}', state.name)}</b>
-          </motion.div>
+          </m.div>
         ) : (
           <form onSubmit={submit} noValidate className="grid gap-4">
             <F id="name" label="Dein Name *" err={errors.name}><input id="name" name="name" autoComplete="name" {...inv('name')} /></F>

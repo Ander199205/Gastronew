@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { animate, motion, useInView, useReducedMotion } from 'framer-motion'
+import { m, useInView, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight, Bell, CalendarDays, ChartColumn, Check, ChefHat, Clock, Globe, LayoutGrid, Lock, Mail, Menu,
   Mic, Phone, QrCode, Receipt, Search, ShoppingBag, Users, UtensilsCrossed, X,
@@ -51,7 +51,7 @@ export function Aurora() {
 // Aparece subiendo un poco al entrar en pantalla (siempre visible en reposo)
 export function Reveal({ children, delay = 0, className = '', as = 'div' }) {
   const reduce = useReducedMotion()
-  const M = motion[as]
+  const M = m[as]
   return (
     <M className={className} initial={reduce ? false : { y: 18 }} whileInView={{ y: 0 }}
       viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}>
@@ -68,8 +68,16 @@ export function CountUp({ value, format = (n) => Math.round(n).toLocaleString('d
   const [v, setV] = useState(value)
   useEffect(() => {
     if (!inView || reduce) return
-    const c = animate(0, value, { duration: 1.1, ease: 'easeOut', onUpdate: setV })
-    return () => c.stop()
+    // cuenta con requestAnimationFrame (sin cargar el motor de animación completo)
+    let raf = 0
+    const t0 = performance.now()
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / 1100)
+      setV(value * (1 - (1 - p) ** 3))
+      if (p < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
   }, [inView, value, reduce])
   return <span ref={ref} className={className}>{format(v)}</span>
 }

@@ -42,7 +42,7 @@ const rpc = {
     if (!t) throw new Error('invalid_table');
     let v = db.visits.find(v => v.table_id === t.id && v.status !== 'closed');
     if (v) return { token: v.guest_token, joined: true };
-    const k = db.guest_profile_keys.find(x => x.key === a.p_profile_key); const pr = k && db.guest_profiles.find(x => x.id === k.profile_id && x.confirmed_at);
+    const k = db.guest_profile_keys.find(x => x.key === a.p_profile_key && x.active); const pr = k && db.guest_profiles.find(x => x.id === k.profile_id && x.confirmed_at);
     if (pr) pr.visits++;
     v = { id: id('v'), restaurant_id: 'r1', table_id: t.id, waiter_id: 's1', guest_token: id('tok'), guest_name: a.p_name || (pr && pr.name) || null, guests: a.p_guests, language: a.p_lang, opened_by: 'guest', status: 'open', tip_percent: 0, rating: null, created_at: now(), bill_requested_at: null, closed_at: null, guest_profile_id: pr ? pr.id : null, pay_at: null };
     v._regular = pr ? pr.name : null;
@@ -59,14 +59,27 @@ const rpc = {
   },
   guest_place_order(a) { return insertOrder(visitByToken(a.p_token), a.p_items, a.p_note, 'guest', null); },
   guest_send_message(a) { const v = visitByToken(a.p_token); db.messages.push({ id: id('m'), restaurant_id: 'r1', visit_id: v.id, sender: 'guest', staff_id: null, phrase_key: a.p_phrase_key, phrase_args: null, body: a.p_body, read_by_staff: false, created_at: now() }); return null; },
+  // igual que la base de datos (migración 6): la llave queda pendiente hasta pulsar el enlace del correo
   guest_save_profile(a) {
     const v = visitByToken(a.p_token); if (!a.p_consent) throw new Error('consent_required');
+    if ((v.email_requests || 0) >= 3) throw new Error('too_many'); v.email_requests = (v.email_requests || 0) + 1;
     let pr = db.guest_profiles.find(x => x.email === a.p_email.toLowerCase());
-    if (!pr) { pr = { id: 'gp' + Math.random().toString(36).slice(2, 7), restaurant_id: 'r1', email: a.p_email.toLowerCase(), name: a.p_name, visits: 1, last_visit_at: now(), consent_at: now(), created_at: now(), note: null, confirmed_at: null, confirm_token: '11111111-2222-3333-4444-555555555555' }; db.guest_profiles.push(pr); }
-    v.guest_profile_id = v.guest_profile_id || pr.id; const key = 'pk' + Math.random().toString(36).slice(2, 9); db.guest_profile_keys.push({ key, profile_id: pr.id }); return key;
+    if (!pr) { pr = { id: 'gp' + Math.random().toString(36).slice(2, 7), restaurant_id: 'r1', email: a.p_email.toLowerCase(), name: a.p_name, visits: 1, last_visit_at: now(), consent_at: now(), created_at: now(), note: null, confirmed_at: null }; db.guest_profiles.push(pr); }
+    const key = 'pk' + Math.random().toString(36).slice(2, 9);
+    db.guest_profile_keys.push({ key, profile_id: pr.id, visit_id: v.id, active: false, confirm_token: '11111111-2222-3333-4444-' + (555555555555 + db.guest_profile_keys.length) });
+    return key;
   },
-  guest_confirm(a) { const p = db.guest_profiles.find(x => x.confirm_token === a.p_token); if (!p) return null; p.confirmed_at = now(); return { restaurant: 'Casa Lucía', slug: 'casalucia', name: p.name, language: 'es' }; },
-  guest_forget(a) { const k = db.guest_profile_keys.find(x => x.key === a.p_profile_key); if (k) { db.guest_profiles = db.guest_profiles.filter(x => x.id !== k.profile_id); } return null; },
+  guest_confirm(a) {
+    const k = db.guest_profile_keys.find(x => x.confirm_token === a.p_token); if (!k) return null;
+    k.active = true; const p = db.guest_profiles.find(x => x.id === k.profile_id); p.confirmed_at = p.confirmed_at || now();
+    const v = db.visits.find(x => x.id === k.visit_id); if (v && !v.guest_profile_id && v.status !== 'closed') v.guest_profile_id = p.id;
+    return { restaurant: 'Casa Lucía', slug: 'casalucia', name: p.name, language: 'es', key: k.key };
+  },
+  guest_forget(a) {
+    const k = db.guest_profile_keys.find(x => x.key === a.p_profile_key); if (!k) return null;
+    if (!k.active) { db.guest_profile_keys = db.guest_profile_keys.filter(x => x !== k); return null; }
+    db.guest_profiles = db.guest_profiles.filter(x => x.id !== k.profile_id); return null;
+  },
   staff_regular(a) { const v = db.visits.find(x => x.id === a.p_visit); const pr = v && db.guest_profiles.find(x => x.id === v.guest_profile_id && x.confirmed_at); return pr ? { id: pr.id, name: pr.name, visits: pr.visits, since: pr.created_at, note: pr.note, favorites: ['Paella de Marisco'] } : null; },
   guest_request_bill(a) { const v = visitByToken(a.p_token); v.status = 'bill_requested'; v.pay_at = a.p_pay_at || 'table'; v.tip_percent = a.p_tip_percent; db.messages.push({ id: id('m'), restaurant_id: 'r1', visit_id: v.id, sender: 'system', phrase_key: 'sys_bill', phrase_args: { tip: a.p_tip_percent }, body: null, read_by_staff: false, created_at: now() }); return null; },
   guest_rate(a) { visitByToken(a.p_token).rating = a.p_stars; return null; },
@@ -102,6 +115,8 @@ const fn = {
 const mkJwt = (u) => `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: u.id, role: 'authenticated', exp, aud: 'authenticated', email: u.email })}.sig`;
 let current = mkUser('carmen@test');
 async function install(context) {
+  // tiempo real: se acepta la conexión y no se contesta (la app sigue con su consulta de respaldo)
+  if (context.routeWebSocket) await context.routeWebSocket(/supabase\.co\/realtime/, () => {});
   await context.route(/supabase\.co\/(rest|auth|realtime|storage|functions)\//, async (route) => {
     const req = route.request(); const u = new URL(req.url());
     const send = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
@@ -138,4 +153,4 @@ async function install(context) {
     return route.abort();
   });
 }
-module.exports = { install, db, calls };
+module.exports = { install, db, calls, rpc };

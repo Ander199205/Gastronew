@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { company, site } from '../content/site.js'
 import { Aurora, Btn, Icon, Logo, useSeo } from './ui.jsx'
 
@@ -33,18 +33,18 @@ function Header() {
       </div>
       <AnimatePresence>
         {open && (
-          <motion.div id="mnav" key="mnav" className="fixed inset-x-0 bottom-0 top-[73px] z-40 overflow-y-auto bg-bg/95 backdrop-blur-2xl lg:hidden"
+          <m.div id="mnav" key="mnav" className="fixed inset-x-0 bottom-0 top-[73px] z-40 overflow-y-auto bg-bg/95 backdrop-blur-2xl lg:hidden"
             initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.22 }}>
             <nav className="container-x grid py-4" aria-label="Mobiles Menü">
               {[...site.nav, { to: '/kontakt', label: 'Kontakt' }].map((n, i) => (
-                <motion.div key={n.to} initial={{ x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.04 * i }}>
+                <m.div key={n.to} initial={{ x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.04 * i }}>
                   <NavLink to={n.to} end className={({ isActive }) => 'block border-b border-line py-4 font-head text-2xl font-bold ' + (isActive ? 'text-blue-2' : 'text-ink')}>{n.label}</NavLink>
-                </motion.div>
+                </m.div>
               ))}
               <Btn to={site.cta.to} arrow className="mt-6 w-full">{site.cta.label}</Btn>
               <p className="mt-4 text-sm text-mut">{company.email} · {company.phone}</p>
             </nav>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </header>

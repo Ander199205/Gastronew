@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { CalendarDays, ChefHat, LayoutGrid, Mic, MoreHorizontal, Receipt, ShoppingBag, Table2, UtensilsCrossed, Users, X } from 'lucide-react'
 import * as D from '../content/portal-demo.js'
 import { modules as MOD } from '../content/site.js'
@@ -59,12 +59,12 @@ export default function Portal() {
       {tables.map((t) => {
         const c = t.state === 'besetzt' ? 'border-warn/50 bg-warn/10' : t.state === 'zahlt' ? 'border-blue bg-blue/15 shadow-glow' : t.state === 'reserviert' ? 'border-dashed border-line2 bg-card2/60' : 'border-line2 bg-card2/60'
         return (
-          <motion.button whileTap={{ scale: 0.96 }} type="button" key={t.n} onClick={() => setSel(t.n)} aria-pressed={sel === t.n}
+          <m.button whileTap={{ scale: 0.96 }} type="button" key={t.n} onClick={() => setSel(t.n)} aria-pressed={sel === t.n}
             className={'grid min-h-[68px] content-start gap-0.5 rounded-2xl border p-2.5 text-left text-xs transition-colors ' + c + (sel === t.n ? ' ring-2 ring-white/80' : '') + (big ? ' sm:min-h-[92px]' : '')}>
             <b className="font-head text-base font-extrabold">T{t.n}</b>
             <span className={t.state === 'besetzt' ? 'text-silver' : 'text-mut'}>{t.state === 'frei' ? `frei · ${t.seats} Pl.` : t.state === 'reserviert' ? t.res : `${t.guests} Pers. · ${t.minutes} min`}</span>
             {t.state === 'zahlt' && <em className="not-italic text-[11px] font-bold text-blue-2">will zahlen</em>}
-          </motion.button>
+          </m.button>
         )
       })}
     </div>
@@ -95,13 +95,13 @@ export default function Portal() {
       {orders.length === 0 && <p className="text-mut">Keine offenen Bestellungen.</p>}
       <AnimatePresence initial={false}>
         {orders.map((o) => (
-          <motion.div key={o.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 30, height: 0 }}>
+          <m.div key={o.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 30, height: 0 }}>
             <Row>
               <span className="min-w-0 truncate"><b>T{o.table}</b> {o.text}{full && <small className="text-mut"> · vor {o.min} min</small>}</span>
               <span className="flex shrink-0 items-center gap-2"><span className={'pill ' + STATE_PILL[o.state]}>{STATE_TXT[o.state]}</span>
                 <button type="button" className="min-h-[36px] rounded-xl border border-line2 bg-white/5 px-3 text-xs font-semibold hover:border-blue-2" onClick={() => advance(o)}>{o.state === 'ruf' ? 'Erledigt' : o.state === 'fertig' ? 'Serviert' : 'Weiter'}</button></span>
             </Row>
-          </motion.div>
+          </m.div>
         ))}
       </AnimatePresence>
     </Card>
@@ -129,7 +129,7 @@ export default function Portal() {
         <div className="flex h-32 items-end gap-1.5" role="img" aria-label={'Umsatz nach Stunde, höchster Wert ' + eur(max) + ' um 19 Uhr'}>
           {D.revenueByHour.map(([h, v], i) => (
             <div key={h} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-              <motion.span className={'w-full rounded-lg ' + (v === max ? 'bg-white' : 'bg-gradient-to-b from-blue-2 to-blue')} style={{ minHeight: 2 }}
+              <m.span className={'w-full rounded-lg ' + (v === max ? 'bg-white' : 'bg-gradient-to-b from-blue-2 to-blue')} style={{ minHeight: 2 }}
                 initial={{ height: 0 }} animate={{ height: (v / max) * 100 + '%' }} transition={{ delay: 0.04 * i, duration: 0.6, ease: 'easeOut' }} title={`${h} Uhr: ${eur(v)}`} />
               <small className="text-[10.5px] text-mut">{h}</small>
             </div>
@@ -300,23 +300,23 @@ export default function Portal() {
       <AnimatePresence>
         {sheet && (
           <>
-            <motion.div key="bd" className="fixed inset-0 z-40 bg-black/60 md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSheet(false)} />
-            <motion.div key="sh" role="dialog" aria-modal="true" aria-label="Weitere Bereiche" className="fixed inset-x-0 bottom-0 z-50 grid gap-1 rounded-t-[28px] border-t border-line2 bg-panel p-4 md:hidden"
+            <m.div key="bd" className="fixed inset-0 z-40 bg-black/60 md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSheet(false)} />
+            <m.div key="sh" role="dialog" aria-modal="true" aria-label="Weitere Bereiche" className="fixed inset-x-0 bottom-0 z-50 grid gap-1 rounded-t-[28px] border-t border-line2 bg-panel p-4 md:hidden"
               style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}
               initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}>
               <div className="mb-2 flex items-center justify-between"><b className="font-head text-lg">Weitere Bereiche</b><button type="button" className="grid h-11 w-11 place-items-center rounded-2xl bg-white/5" aria-label="Schließen" onClick={() => setSheet(false)}><X size={20} /></button></div>
               {all.filter((m) => !TAB_MAIN.includes(m.id)).map(navBtn)}
-            </motion.div>
+            </m.div>
           </>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {toast && (
-          <motion.div key="toast" role="status" className="fixed inset-x-4 z-50 rounded-2xl border border-blue bg-panel p-4 shadow-glow md:left-auto md:right-6 md:max-w-sm"
+          <m.div key="toast" role="status" className="fixed inset-x-4 z-50 rounded-2xl border border-blue bg-panel p-4 shadow-glow md:left-auto md:right-6 md:max-w-sm"
             style={{ bottom: 'calc(96px + env(safe-area-inset-bottom, 0px))' }} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }}>
             {toast}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

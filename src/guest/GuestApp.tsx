@@ -7,7 +7,16 @@ import { errKey, eur, fill, themeVars, timeHM, tx } from '../lib/util';
 import '../styles/guest.css';
 
 type Screen = 'menu' | 'chat' | 'bill';
-const POLL_MS = 4000;
+const POLL_MS = 4000;          // sin tiempo real (respaldo rápido)
+const POLL_LIVE_MS = 20000;    // con tiempo real: el aviso llega al momento, esto es solo respaldo
+
+/** Nombre del canal de avisos de una visita: 'g-' + sha256(token) (igual que en la base de datos). */
+async function pingTopic(token: string): Promise<string | null> {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+    return 'g-' + Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+  } catch { return null; }
+}
 const STATUS_KEY: Record<OrderStatus, string> = {
   new: 'st_neu', accepted: 'st_kueche', ready: 'st_fertig', served: 'st_serviert', cancelled: 'st_cancelled',
 };
@@ -34,10 +43,15 @@ export default function GuestApp() {
   const qrKey = sp.get('k') || '';
   const tokenKey = `abg:${slug}:${table}`;
 
-  const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
-  const [cats, setCats] = useState<Category[]>([]);
-  const [items, setItems] = useState<MenuItem[]>([]);
-  const [nearby, setNearby] = useState<NearbyPlace[]>([]);
+  // la última carta vista se guarda en el móvil: se muestra al instante y se actualiza por detrás
+  const menuKey = `abg:menu:${slug.toLowerCase()}`;
+  const cached = useMemo(() => {
+    try { return JSON.parse(store.get(menuKey) || 'null') as { r: Restaurant; c: Category[]; i: MenuItem[]; n: NearbyPlace[] } | null; } catch { return null; }
+  }, [menuKey]);
+  const [restaurant, setRestaurant] = useState<Restaurant | null>(() => cached?.r ?? null);
+  const [cats, setCats] = useState<Category[]>(() => cached?.c ?? []);
+  const [items, setItems] = useState<MenuItem[]>(() => cached?.i ?? []);
+  const [nearby, setNearby] = useState<NearbyPlace[]>(() => cached?.n ?? []);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [lang, setLang] = useState<Lang>(() => pickLang(null));
   const [token, setToken] = useState<string | null>(() => store.get(tokenKey));
@@ -77,8 +91,8 @@ export default function GuestApp() {
     const { data: r, error } = await supabase.from('restaurants')
       .select('id,slug,name,tagline,address,city,imprint,languages,default_language,theme,plan')
       .eq('slug', slug.toLowerCase()).maybeSingle();
-    if (error) { setLoadErr('error'); return; }
-    if (!r) { setLoadErr('unknownR'); return; }
+    if (error) { if (!cached) setLoadErr('error'); return; }
+    if (!r) { store.set(menuKey, null); setLoadErr('unknownR'); return; }
     const [c, i, n] = await Promise.all([
       supabase.from('menu_categories').select('id,name,position').eq('restaurant_id', r.id).eq('active', true).order('position'),
       supabase.from('menu_items').select('id,category_id,name,description,price_cents,vat_rate,allergens,vegetarian,vegan,station,photo_url,sold_out,position')
@@ -89,8 +103,11 @@ export default function GuestApp() {
     setCats((c.data || []) as Category[]);
     setItems((i.data || []) as MenuItem[]);
     setNearby((n.data || []) as NearbyPlace[]);
+    if (!c.error && !i.error) {
+      try { store.set(menuKey, JSON.stringify({ r, c: c.data || [], i: i.data || [], n: n.data || [] })); } catch { /* lleno */ }
+    }
     setLang((l) => (store.get('abg:lang') ? l : pickLang(r as Restaurant)));
-  }, [slug]);
+  }, [slug, menuKey, cached]);
 
   useEffect(() => { loadMenu(); const id = window.setInterval(loadMenu, 60000); return () => window.clearInterval(id); }, [loadMenu]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
@@ -122,14 +139,28 @@ export default function GuestApp() {
     return s;
   }, [token, tokenKey, g]);
 
+  const [live, setLive] = useState(false);
   useEffect(() => {
     refresh();
     if (!token) return;
+    let gone = false;
+    let ch: ReturnType<typeof supabase.channel> | null = null;
+    // aviso en tiempo real: la base de datos avisa cuando cambia algo de esta visita
+    pingTopic(token).then((topic) => {
+      if (gone || !topic) return;
+      ch = supabase.channel(topic).on('broadcast', { event: 'ping' }, () => refresh())
+        .subscribe((st: string) => setLive(st === 'SUBSCRIBED'));
+    });
+    return () => { gone = true; setLive(false); if (ch) supabase.removeChannel(ch); };
+  }, [refresh, token]);
+
+  useEffect(() => {
+    if (!token) return;
     const tick = () => { if (document.visibilityState === 'visible') refresh(); };
-    const id = window.setInterval(tick, POLL_MS);
+    const id = window.setInterval(tick, live ? POLL_LIVE_MS : POLL_MS);
     document.addEventListener('visibilitychange', tick);
     return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', tick); };
-  }, [refresh, token]);
+  }, [refresh, token, live]);
 
   useEffect(() => { if (screen === 'chat') setUnread(0); }, [screen, state]);
 
@@ -141,6 +172,7 @@ export default function GuestApp() {
     if (k === 'sold_out') return g('soldoutErr');
     if (k === 'terms_required' || k === 'consent_required') return g('acceptReq');
     if (k === 'bad_email') return g('badEmail');
+    if (k === 'slow_down' || k === 'too_many') return g('slowDown');
     return g('error');
   };
 
@@ -161,6 +193,8 @@ export default function GuestApp() {
     store.set(tokenKey, tok);
     prevStatus.current = {}; seenMsgs.current = null;
     setToken(tok);
+    // la clave de la mesa ya no hace falta: fuera de la barra de direcciones (no se comparte ni se filtra)
+    try { window.history.replaceState(window.history.state, '', window.location.pathname); } catch { /* nada */ }
   }
 
   async function sendOrder() {
@@ -485,7 +519,7 @@ export default function GuestApp() {
             const q = cart[i.id] || 0;
             return (
               <article key={i.id} className={`g-item ${i.sold_out ? 'out' : ''}`}>
-                {i.photo_url && <img className="g-ph" src={i.photo_url} alt="" loading="lazy" />}
+                {i.photo_url && <img className="g-ph" src={i.photo_url} alt="" width={104} height={104} loading="lazy" decoding="async" />}
                 <div className="g-item-body">
                   <h3>{itemName(i)}</h3>
                   <p>{tx(i.description, lang)}</p>
