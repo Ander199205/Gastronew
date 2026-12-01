@@ -8,7 +8,7 @@ Diseño «Marca abWeb»: mismos colores, letras y logo que abwebsolutions.cloud.
 |---|---|
 | Textos, precios, módulos, FAQ, contacto, SEO por página | `src/content/site.js` |
 | Datos de ejemplo del portal y qué módulos tiene activos | `src/content/portal-demo.js` |
-| Colores, letras y esquinas | bloque `:root` al principio de `src/styles.css` |
+| Colores, letras y esquinas | `tailwind.config.js` (colores, fuentes, radios) y estilos de cristal en `src/index.css` |
 | Fotos | `public/img/` (webp, menos de 200 KB) |
 
 Cada módulo funciona solo y aparece en el mismo portal. En `portal-demo.js`, `activeModules` decide qué ve el restaurante; lo que está en `false` sale como «Aktivieren».
