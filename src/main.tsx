@@ -10,6 +10,7 @@ import Home from './Home';
 const GuestApp = lazy(() => import('./guest/GuestApp'));
 const ConfirmPage = lazy(() => import('./guest/ConfirmPage'));
 const StaffApp = lazy(() => import('./staff/StaffApp'));
+const PortalApp = lazy(() => import('./portal/PortalApp'));
 const DemoHome = lazy(() => import('./demo/DemoHome'));
 const DEMO = import.meta.env.VITE_DEMO === '1';
 
@@ -27,7 +28,8 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <Suspense fallback={<div className="boot">…</div>}>
         <Routes>
-          <Route path="/" element={<Home />} />
+          {/* portal.abwebsolutions.cloud abre directamente el abWeb Portal */}
+          <Route path="/" element={window.location.hostname.startsWith('portal.') ? <Navigate to="/portal" replace /> : <Home />} />
           {/* carta del cliente: /r/casalucia/mesa/7?k=CLAVE (el QR de cada mesa) */}
           <Route path="/r/:slug" element={<GuestApp />} />
           <Route path="/r/:slug/bestaetigen" element={<ConfirmPage />} />
@@ -35,6 +37,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/r/:slug/tisch/:table" element={<GuestApp />} />
           {/* app del personal (PWA, en alemán) */}
           <Route path="/app/*" element={<StaffApp />} />
+          {/* abWeb Portal: el único acceso de abWeb (restaurantes, montaje y traspaso) */}
+          <Route path="/portal/*" element={<PortalApp />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

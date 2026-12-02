@@ -4,6 +4,7 @@ const db = {
   restaurants: [{ ...fx.restaurant, active: true }], menu_categories: fx.cats.map(c => ({ ...c, restaurant_id: 'r1', active: true })),
   menu_items: fx.items.map(i => ({ ...i, restaurant_id: 'r1' })), nearby_places: fx.nearby.map(n => ({ ...n, restaurant_id: 'r1', active: true })),
   tables: fx.tables, staff: fx.staff, platform_admins: [{ user_id: 'u9' }], visits: [], orders: [], order_items: [], messages: [], guest_profiles: [], guest_profile_keys: [],
+  restaurant_access: [{ restaurant_id: 'r1', handed_over_at: null, support_until: null }], access_log: [],
 };
 let seq = 1; const id = p => `${p}${seq++}`; const now = () => new Date().toISOString();
 function filt(rows, params) {
@@ -89,7 +90,19 @@ const rpc = {
   staff_close_visit(a) { const v = db.visits.find(v => v.id === a.p_visit); v.status = 'closed'; v.closed_at = now(); db.messages = db.messages.filter(m => m.visit_id !== v.id); v.guest_name = null; return null; },
   staff_open_visit(a) { let v = db.visits.find(v => v.table_id === a.p_table && v.status !== 'closed'); if (!v) { v = { id: id('v'), restaurant_id: 'r1', table_id: a.p_table, waiter_id: 's1', guest_token: id('tok'), guest_name: null, guests: a.p_guests, language: 'de', opened_by: 'waiter', status: 'open', tip_percent: 0, created_at: now() }; db.visits.push(v); } return v.id; },
   staff_place_order(a) { return insertOrder(db.visits.find(v => v.id === a.p_visit), a.p_items, a.p_note, 'waiter', 's1'); },
-  admin_overview() { return db.restaurants.map(r => ({ ...r, staff: db.staff.filter(x => x.restaurant_id === r.id && x.active !== false).length, tables: db.tables.filter(x => (x.restaurant_id || 'r1') === r.id).length, items: db.menu_items.filter(x => x.restaurant_id === r.id).length, visits_30d: 0, orders_30d: 0, last_activity: null, created_at: r.created_at || now() })); },
+  admin_overview() {
+    return db.restaurants.map(r => {
+      const a = db.restaurant_access.find(x => x.restaurant_id === r.id) || {}; const setup = !a.handed_over_at;
+      return { ...r, handed_over_at: a.handed_over_at || null, support_until: a.support_until && a.support_until > now() ? a.support_until : null, created_at: r.created_at || now(),
+        staff: setup ? db.staff.filter(x => x.restaurant_id === r.id && x.active !== false).length : null,
+        tables: setup ? db.tables.filter(x => (x.restaurant_id || 'r1') === r.id).length : null,
+        items: setup ? db.menu_items.filter(x => x.restaurant_id === r.id).length : null };
+    });
+  },
+  admin_hand_over(a) { const x = db.restaurant_access.find(r => r.restaurant_id === a.p_restaurant); if (x.handed_over_at) throw new Error('already_handed_over'); x.handed_over_at = now(); x.support_until = null; db.access_log.push({ id: seq++, restaurant_id: a.p_restaurant, at: now(), action: 'handed_over', detail: null }); return x.handed_over_at; },
+  admin_set_restaurant(a) { const r = db.restaurants.find(r => r.id === a.p_restaurant); if (a.p_plan) r.plan = a.p_plan; if (a.p_active !== null && a.p_active !== undefined) r.active = a.p_active; return null; },
+  owner_grant_support(a) { const x = db.restaurant_access.find(r => r.restaurant_id === a.p_restaurant); if (!x.handed_over_at) throw new Error('not_handed_over'); x.support_until = new Date(Date.now() + (a.p_hours || 24) * 3600e3).toISOString(); db.access_log.push({ id: seq++, restaurant_id: a.p_restaurant, at: now(), action: 'support_granted', detail: x.support_until.slice(0, 16).replace('T', ' ') }); return x.support_until; },
+  owner_revoke_support(a) { db.restaurant_access.find(r => r.restaurant_id === a.p_restaurant).support_until = null; db.access_log.push({ id: seq++, restaurant_id: a.p_restaurant, at: now(), action: 'support_revoked', detail: null }); return null; },
   staff_set_sold_out(a) { db.menu_items.find(i => i.id === a.p_item).sold_out = a.p_sold_out; return null; },
 };
 function b64(o) { return Buffer.from(JSON.stringify(o)).toString('base64url'); }
@@ -108,6 +121,7 @@ const fn = {
       const rid = id('r'); db.restaurants.push({ ...db.restaurants[0], id: rid, slug: b.slug, name: b.name, plan: b.plan, city: b.city, active: true });
       for (let i = 1; i <= b.tables; i++) db.tables.push({ id: id('t'), restaurant_id: rid, number: i, seats: 4, qr_key: 'k' + i });
       db.staff.push({ id: id('s'), restaurant_id: rid, user_id: id('u'), display_name: b.owner_name, role: 'owner', email: b.owner_email, active: true });
+      db.restaurant_access.push({ restaurant_id: rid, handed_over_at: null, support_until: null });
       return { restaurant_id: rid, slug: b.slug, email: b.owner_email, password: 'owne-rpas-swd2', existing: false };
     }
   },

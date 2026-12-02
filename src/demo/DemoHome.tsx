@@ -6,12 +6,13 @@ import './demo.css';
 
 const GuestApp = lazy(() => import('../guest/GuestApp'));
 const StaffApp = lazy(() => import('../staff/StaffApp'));
+const PortalApp = lazy(() => import('../portal/PortalApp'));
 
 const ROLES = [
   { k: 'carmen', label: 'Camarera (Carmen)', path: '/app/tische' },
   { k: 'kueche', label: 'Cocina', path: '/app/kueche' },
   { k: 'lucia', label: 'Dueña (Lucía): panel', path: '/app/verwaltung' },
-  { k: 'admin', label: 'abWeb (tú): admin', path: '/app/admin' },
+  { k: 'admin', label: 'abWeb (tú): abWeb Portal', path: '/portal/gastro' },
 ];
 
 /** Demo: el móvil del cliente y la app del personal, lado a lado y conectados (mismo Supabase simulado). */
@@ -52,7 +53,7 @@ export default function DemoHome() {
           </small></h2>
           <div className="d-frame tablet"><div className="d-screen">
             <MemoryRouter key={`s${v}${role.k}`} initialEntries={[`${role.path}?as=${role.k}`]}>
-              <Suspense fallback={null}><Routes><Route path="/app/*" element={<StaffApp />} /></Routes></Suspense>
+              <Suspense fallback={null}><Routes><Route path="/app/*" element={<StaffApp />} /><Route path="/portal/*" element={<PortalApp />} /></Routes></Suspense>
             </MemoryRouter>
           </div></div>
         </section>

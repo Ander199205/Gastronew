@@ -9,7 +9,15 @@ Plataforma multi-restaurante de **abWeb solutions**: carta digital por QR, pedid
 | `/r/<restaurante>/mesa/<n>?k=<clave>` | Cliente (QR de la mesa): check-in, carta con fotos y alérgenos, pedido, chat, cuenta, planes cerca | DE, EN, ES, IT, FR, TR |
 | `/r/<restaurante>` | Carta sin pedir (enlace web, plan Carta) | igual |
 | `/app` | Personal: mesas, pedidos, cocina, agotados, QR de las mesas (PWA) | Alemán |
-| `/app/verwaltung` | Dueño o encargado: carta (platos, precios, IVA, fotos, alérgenos, idiomas), restaurante y diseño, mesas, planes cercanos | Alemán |
+| `/app/verwaltung` | Dueño o encargado: carta (platos, precios, IVA, fotos, alérgenos, idiomas), restaurante y diseño, mesas, planes cercanos, acceso de abWeb | Alemán |
+| `/portal` | **abWeb Portal** (portal.abwebsolutions.cloud): el único acceso de abWeb. Restaurantes, altas, montaje y traspaso | DE, EN, ES |
+
+### Traspaso y acceso de soporte
+
+- Un restaurante nuevo está **en montaje**: abWeb lo prepara todo desde el portal.
+- Al pulsar **Übergeben**, abWeb pierde el acceso (RLS en Supabase, no solo en pantalla) a carta, mesas, diseño, equipo, pedidos, chat y clientes. Solo ve nombre, plan, activo y fecha de alta. No se puede deshacer desde abWeb.
+- **Acceso de soporte:** el dueño o la Leitung pulsa en `Verwaltung → Zugriff von abWeb` «abWeb 24 Stunden Zugriff geben». abWeb ve entonces solo carta, diseño, mesas y planes cercanos, nunca pedidos, chat, equipo ni clientes. Se puede quitar en cualquier momento y todo queda en el protocolo.
+- Como dueño del proyecto de Supabase, desde el panel de Supabase se sigue pudiendo ver todo; eso se cubre con el contrato AVV con cada restaurante.
 
 Pendiente (siguientes fases): alta de personal desde el panel, panel admin de abWeb para dar de alta restaurantes, reservas, valoraciones por email.
 
@@ -40,4 +48,6 @@ npm run test:e2e         # prueba de la interfaz con un Supabase simulado (neces
 1. Importar este repositorio en Vercel (framework: Vite).
 2. Variables de entorno: `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` (las de `.env.example`).
 3. `vercel.json` ya redirige todas las rutas a la SPA.
-4. Imprimir los QR desde `/app/qr` (usuario con rol de dueño) **después** de publicar, porque el QR lleva el dominio.
+4. Añadir también el dominio `portal.abwebsolutions.cloud` al mismo proyecto: en ese dominio la raíz abre el abWeb Portal.
+5. En Supabase → Authentication → URL Configuration, añadir los dominios a *Redirect URLs* (para el enlace de «Passwort vergessen?»).
+6. Imprimir los QR desde `/app/qr` (usuario con rol de dueño) **después** de publicar, porque el QR lleva el dominio.

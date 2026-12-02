@@ -6,12 +6,24 @@ import MenuEditor from './MenuEditor';
 import { NearbyEditor, TablesEditor } from './TablesNearbyEditor';
 import TeamEditor from './TeamEditor';
 import RegularsEditor from './RegularsEditor';
+import SupportAccess from './SupportAccess';
 import type { Staff } from '../../lib/types';
 import '../../styles/manage.css';
 import { t } from '../i18n';
 
-/** Verwaltung für Inhaber und Leitung: Speisekarte, Design, Tische, Tipps, Team. */
-export default function Manage({ rid, role, onChanged }: { rid: string; role: Staff['role']; onChanged: () => void }) {
+export type ManageTab = 'karte' | 'design' | 'tische' | 'tipps' | 'team' | 'stammgaeste' | 'zugriff';
+const TABS: [ManageTab, string][] = [
+  ['karte', 'Speisekarte'], ['design', 'Restaurant & Design'], ['tische', 'Tische'], ['tipps', 'Tipps in der Nähe'],
+  ['team', 'Team'], ['stammgaeste', 'Stammgäste'], ['zugriff', 'Zugriff von abWeb'],
+];
+
+/**
+ * Verwaltung für Inhaber und Leitung: Speisekarte, Design, Tische, Tipps, Team, Stammgäste, Zugriff von abWeb.
+ * Im abWeb Portal mit anderer Adresse (base) und nur den Bereichen, die abWeb gerade sehen darf (tabs).
+ */
+export default function Manage({ rid, role, onChanged, base: path = '/app/verwaltung', tabs = TABS.map(([k]) => k) }: {
+  rid: string; role: Staff['role']; onChanged: () => void; base?: string; tabs?: ManageTab[];
+}) {
   const [languages, setLanguages] = useState<string[]>(['de']);
   const [base, setBase] = useState('de');
   const [v, setV] = useState(0);
@@ -26,21 +38,18 @@ export default function Manage({ rid, role, onChanged }: { rid: string; role: St
   return (
     <div>
       <nav className="m-subnav">
-        <NavLink to="/app/verwaltung/karte">{t('Speisekarte')}</NavLink>
-        <NavLink to="/app/verwaltung/design">{t('Restaurant & Design')}</NavLink>
-        <NavLink to="/app/verwaltung/tische">{t('Tische')}</NavLink>
-        <NavLink to="/app/verwaltung/tipps">{t('Tipps in der Nähe')}</NavLink>
-        <NavLink to="/app/verwaltung/team">{t('Team')}</NavLink>
-        <NavLink to="/app/verwaltung/stammgaeste">{t('Stammgäste')}</NavLink>
+        {TABS.filter(([k]) => tabs.includes(k)).map(([k, label]) => <NavLink key={k} to={`${path}/${k}`}>{t(label)}</NavLink>)}
       </nav>
       <Routes>
-        <Route index element={<Navigate to="karte" replace />} />
-        <Route path="karte" element={<MenuEditor key={rid} rid={rid} languages={languages} base={base} />} />
-        <Route path="design" element={<BrandEditor key={rid} rid={rid} onSaved={saved} />} />
-        <Route path="tische" element={<TablesEditor key={rid} rid={rid} onSaved={saved} />} />
-        <Route path="tipps" element={<NearbyEditor key={rid} rid={rid} languages={languages} base={base} />} />
-        <Route path="stammgaeste" element={<RegularsEditor key={rid} rid={rid} />} />
-        <Route path="team" element={<TeamEditor key={rid} rid={rid} myRole={role} onSaved={onChanged} />} />
+        <Route index element={<Navigate to={tabs[0]} replace />} />
+        {tabs.includes('karte') && <Route path="karte" element={<MenuEditor key={rid} rid={rid} languages={languages} base={base} />} />}
+        {tabs.includes('design') && <Route path="design" element={<BrandEditor key={rid} rid={rid} onSaved={saved} />} />}
+        {tabs.includes('tische') && <Route path="tische" element={<TablesEditor key={rid} rid={rid} onSaved={saved} />} />}
+        {tabs.includes('tipps') && <Route path="tipps" element={<NearbyEditor key={rid} rid={rid} languages={languages} base={base} />} />}
+        {tabs.includes('stammgaeste') && <Route path="stammgaeste" element={<RegularsEditor key={rid} rid={rid} />} />}
+        {tabs.includes('team') && <Route path="team" element={<TeamEditor key={rid} rid={rid} myRole={role} onSaved={onChanged} />} />}
+        {tabs.includes('zugriff') && <Route path="zugriff" element={<SupportAccess key={rid} rid={rid} />} />}
+        <Route path="*" element={<Navigate to={`${path}/${tabs[0]}`} replace />} />
       </Routes>
     </div>
   );
