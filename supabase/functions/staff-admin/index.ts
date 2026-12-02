@@ -4,6 +4,8 @@
 //   create_staff      { restaurant_id, email, display_name, role }        → dueño/encargado del restaurante
 //   reset_password    { staff_id }                                         → dueño/encargado del restaurante
 //   create_restaurant { name, slug, city?, plan?, tables?, owner_email, owner_name } → solo admin de abWeb
+// abWeb solo actúa como dueño mientras el restaurante está en montaje. Después del traspaso
+// (restaurant_access.handed_over_at) abWeb ya no puede dar de alta personal ni cambiar contraseñas.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = {
@@ -32,6 +34,12 @@ function tempPassword() {
 async function isAdmin(uid: string) {
   const { data } = await db.from('platform_admins').select('user_id').eq('user_id', uid).maybeSingle();
   return !!data;
+}
+/** abWeb y el restaurante todavía en montaje (antes del traspaso). */
+async function adminSetup(uid: string, rid: string) {
+  if (!(await isAdmin(uid))) return false;
+  const { data } = await db.from('restaurant_access').select('handed_over_at').eq('restaurant_id', rid).maybeSingle();
+  return !!data && !data.handed_over_at;
 }
 async function roleIn(uid: string, rid: string): Promise<string | null> {
   const { data } = await db.from('staff').select('role').eq('user_id', uid).eq('restaurant_id', rid).eq('active', true).maybeSingle();
@@ -68,7 +76,8 @@ Deno.serve(async (req) => {
       const name = String(body.display_name || '').trim().slice(0, 40);
       const role = String(body.role || '');
       if (!EMAIL.test(email) || !name || !ROLES.includes(role)) return json({ error: 'invalid' }, 400);
-      const mine = admin ? 'owner' : await roleIn(uid, rid);
+      const setup = await adminSetup(uid, rid);
+      const mine = setup ? 'owner' : await roleIn(uid, rid);
       if (mine !== 'owner' && mine !== 'manager') return json({ error: 'forbidden' }, 403);
       if (role === 'owner' && mine !== 'owner') return json({ error: 'only_owner' }, 403);
       const user = await ensureUser(email, name);
@@ -89,10 +98,11 @@ Deno.serve(async (req) => {
     if (body.action === 'reset_password') {
       const { data: st } = await db.from('staff').select('id,restaurant_id,user_id,role,email').eq('id', body.staff_id).maybeSingle();
       if (!st?.user_id) return json({ error: 'not_found' }, 404);
-      const mine = admin ? 'owner' : await roleIn(uid, st.restaurant_id);
+      const setup = await adminSetup(uid, st.restaurant_id);
+      const mine = setup ? 'owner' : await roleIn(uid, st.restaurant_id);
       if (mine !== 'owner' && mine !== 'manager') return json({ error: 'forbidden' }, 403);
       if (st.role === 'owner' && mine !== 'owner') return json({ error: 'only_owner' }, 403);
-      if (!admin) {
+      if (!setup) {
         // solo si esa persona no trabaja también en otro restaurante que yo no gestiono
         const { data: rows } = await db.from('staff').select('restaurant_id').eq('user_id', st.user_id).eq('active', true);
         for (const r of rows || []) {
@@ -100,6 +110,10 @@ Deno.serve(async (req) => {
           if (m !== 'owner' && m !== 'manager') return json({ error: 'other_restaurant' }, 403);
         }
         if (await isAdmin(st.user_id)) return json({ error: 'forbidden' }, 403);
+      } else {
+        // en montaje: abWeb solo cambia contraseñas de quien no trabaja en otro restaurante ya entregado
+        const { data: rows } = await db.from('staff').select('restaurant_id').eq('user_id', st.user_id).eq('active', true);
+        for (const r of rows || []) if (!(await adminSetup(uid, r.restaurant_id))) return json({ error: 'other_restaurant' }, 403);
       }
       const password = tempPassword();
       const { error } = await db.auth.admin.updateUserById(st.user_id, { password, user_metadata: { must_change_password: true } });

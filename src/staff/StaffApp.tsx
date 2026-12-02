@@ -1,32 +1,40 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, NavLink, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { DEMO, supabase } from '../lib/supabase';
 import type { Staff } from '../lib/types';
 import { useService } from './useService';
 import { Kitchen, MenuToggles, Orders, QrCodes, Tables } from './views';
 import Manage from './manage/Manage';
-import AdminPanel from './admin/AdminPanel';
 import { STAFF_LANGS, STAFF_LANG_LABEL, setStaffLang, t, applyRestaurantLang, useStaffLang, type StaffLang } from './i18n';
 import '../styles/staff.css';
 
 export default function StaffApp() {
-  const [session, setSession] = useState<Session | null | undefined>(undefined);
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
-  }, []);
+  const { session, recovery, setRecovery } = useAuth();
   const lang = useStaffLang();
   useEffect(() => { document.title = 'abWeb Gastro · Service'; document.documentElement.lang = lang; }, [lang]);
 
   if (session === undefined) return <div className="s-root s-center">{t('Lädt…')}</div>;
   if (!session) return <Login />;
-  if (session.user.user_metadata?.must_change_password) return <ChangePassword first />;
+  if (recovery || session.user.user_metadata?.must_change_password) return <ChangePassword first onDone={() => setRecovery(false)} />;
   return <Signed userId={session.user.id} email={session.user.email || ''} />;
 }
 
-function Login() {
+/** Sitzung und "Passwort vergessen"-Link (nach dem Klick auf den Link aus der E-Mail muss ein neues Passwort gewählt werden). */
+export function useAuth() {
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [recovery, setRecovery] = useState(false);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((e, s) => { setSession(s); if (e === 'PASSWORD_RECOVERY') setRecovery(true); });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return { session, recovery, setRecovery };
+}
+
+export function Login({ title = 'Service-App', intro = 'Für Service und Küche. Melden Sie sich mit Ihrem Zugang an.', foot = 'abWeb Gastro · eine Plattform von abWeb solutions' }: {
+  title?: string; intro?: string; foot?: string;
+}) {
   const [sp] = useSearchParams();
   useEffect(() => {
     const as = sp.get('as');
@@ -36,6 +44,7 @@ function Login() {
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr('');
@@ -43,17 +52,26 @@ function Login() {
     setBusy(false);
     if (error) setErr(t('E-Mail oder Passwort stimmt nicht.'));
   }
+  // Passwort vergessen: Supabase schickt einen Link an die eigene E-Mail. Niemand sonst (auch nicht abWeb) sieht das neue Passwort.
+  async function forgot() {
+    if (!email.trim()) return setErr(t('Bitte zuerst Ihre E-Mail eingeben.'));
+    setBusy(true); setErr('');
+    await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + window.location.pathname });
+    setBusy(false); setSent(true);
+  }
   return (
     <div className="s-root s-center">
       <form className="s-login" onSubmit={submit}>
         <div className="ab-logo"><span>ab</span></div>
         <LangSwitch />
-        <h1>{t('Service-App')}</h1>
-        <p>{t('Für Service und Küche. Melden Sie sich mit Ihrem Zugang an.')}</p>
+        <h1>{t(title)}</h1>
+        <p>{t(intro)}</p>
         <label>{t('E-Mail')}<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
         <label>{t('Passwort')}<input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
         {err && <p className="s-err">{err}</p>}
+        {sent && <p className="s-ok">{t('Wenn es ein Konto mit dieser E-Mail gibt, kommt gleich ein Link zum Zurücksetzen.')}</p>}
         <button className="s-btn primary" disabled={busy}>{busy ? t('Anmelden…') : t('Anmelden')}</button>
+        {!DEMO && <button type="button" className="s-link" onClick={forgot} disabled={busy}>{t('Passwort vergessen?')}</button>}
         {DEMO && (
           <div className="s-demo-login">
             <span>{t('Demo-Zugänge')}</span>
@@ -62,14 +80,14 @@ function Login() {
             ))}
           </div>
         )}
-        <small>{t('abWeb Gastro · eine Plattform von abWeb solutions')}</small>
+        <small>{t(foot)}</small>
       </form>
     </div>
   );
 }
 
 /** Eigenes Passwort wählen (Pflicht nach dem ersten Anmelden mit dem vorläufigen Passwort). */
-function ChangePassword({ first, onDone }: { first?: boolean; onDone?: () => void }) {
+export function ChangePassword({ first, onDone }: { first?: boolean; onDone?: () => void }) {
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [err, setErr] = useState('');
@@ -106,8 +124,6 @@ function Signed({ userId, email }: { userId: string; email: string }) {
   const [names, setNames] = useState<Record<string, string>>({});
   const [langs, setLangs] = useState<Record<string, string>>({});
   const [pwOpen, setPwOpen] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
-  const nav = useNavigate();
 
   useEffect(() => {
     (async () => {
@@ -115,28 +131,33 @@ function Signed({ userId, email }: { userId: string; email: string }) {
         supabase.from('staff').select('id,restaurant_id,display_name,role').eq('user_id', userId).eq('active', true),
         supabase.from('platform_admins').select('user_id').eq('user_id', userId).maybeSingle(),
       ]);
-      let rows = (s.data || []) as Staff[];
+      const rows = (s.data || []) as Staff[];
       setAdmin(!!a.data);
       const rs = await supabase.from('restaurants').select('id,name,default_language').order('name');
       const map = Object.fromEntries((rs.data || []).map((r) => [r.id, r.name]));
       setNames(map);
       setLangs(Object.fromEntries((rs.data || []).map((r) => [r.id, r.default_language])));
-      // un admin de abWeb puede entrar a cualquier restaurante como "owner"
-      if (a.data) {
-        const extra = (rs.data || []).filter((r) => !rows.some((x) => x.restaurant_id === r.id))
-          .map((r) => ({ id: '', restaurant_id: r.id, display_name: 'abWeb Admin', role: 'owner' as const }));
-        rows = [...rows, ...extra];
-      }
+      // abWeb ya no entra aquí como dueño: su sitio es el abWeb Portal (/portal)
       setMe(rows);
       setRid((cur) => (cur && rows.some((x) => x.restaurant_id === cur) ? cur : rows[0]?.restaurant_id || null));
     })();
-  }, [userId, reloadKey]);
+  }, [userId]);
 
   useEffect(() => { if (rid) localStorage.setItem('abg:rid', rid); }, [rid]);
   const svc = useService(rid);
   useEffect(() => { if (rid) applyRestaurantLang(langs[rid]); }, [rid, langs]);
 
   if (!me) return <div className="s-root s-center">{t('Lädt…')}</div>;
+  if (!me.length && admin) {
+    return (
+      <div className="s-root s-center"><div className="s-login">
+        <div className="ab-logo"><span>ab</span></div>
+        <h1>abWeb Portal</h1><p>{t('Diese App ist für das Team der Restaurants. Für abWeb geht es im abWeb Portal weiter.')}</p>
+        <Link className="s-btn primary" to="/portal">{t('Zum abWeb Portal')}</Link>
+        <button className="s-btn" onClick={() => supabase.auth.signOut()}>{t('Abmelden')}</button>
+      </div></div>
+    );
+  }
   if (!me.length) {
     return (
       <div className="s-root s-center"><div className="s-login">
@@ -162,7 +183,8 @@ function Signed({ userId, email }: { userId: string; email: string }) {
         </div>
         <div className="s-top-right">
           <span className={`s-live ${svc.live ? 'on' : ''}`} title={svc.live ? t('Live verbunden') : t('Verbinde…')}>{svc.live ? t('Live') : t('Offline')}</span>
-          {(me.length > 1 || admin) && (
+          {admin && <Link className="s-btn sm" to="/portal">abWeb Portal</Link>}
+          {me.length > 1 && (
             <select className="s-select" value={rid || ''} onChange={(e) => setRid(e.target.value)} aria-label="Restaurant">
               {me.map((x) => <option key={x.restaurant_id} value={x.restaurant_id}>{names[x.restaurant_id] || x.restaurant_id}</option>)}
             </select>
@@ -179,7 +201,6 @@ function Signed({ userId, email }: { userId: string; email: string }) {
         <NavLink to="/app/karte">{t('Karte')}</NavLink>
         {isManager && <NavLink to="/app/qr">{t('QR-Codes')}</NavLink>}
         {isManager && <NavLink to="/app/verwaltung">{t('Verwaltung')}</NavLink>}
-        {admin && <NavLink to="/app/admin">abWeb Admin</NavLink>}
       </nav>
       <main className="s-main">
         <Routes>
@@ -191,7 +212,7 @@ function Signed({ userId, email }: { userId: string; email: string }) {
           <Route path="karte" element={<MenuToggles svc={svc} />} />
           <Route path="qr" element={isManager ? <QrCodes svc={svc} /> : <Navigate to="/app" replace />} />
           <Route path="verwaltung/*" element={isManager && rid ? <Manage rid={rid} role={role} onChanged={svc.reload} /> : <Navigate to="/app" replace />} />
-          <Route path="admin" element={admin ? <AdminPanel onOpen={(id) => { setReloadKey((k) => k + 1); setRid(id); nav('/app/verwaltung'); }} /> : <Navigate to="/app" replace />} />
+          <Route path="admin" element={<Navigate to="/portal/gastro" replace />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>
       </main>
@@ -203,7 +224,7 @@ function Signed({ userId, email }: { userId: string; email: string }) {
 const ROLE: Record<Staff['role'], string> = { owner: 'Inhaber', manager: 'Leitung', waiter: 'Service', kitchen: 'Küche' };
 
 /** Selector de idioma de la app del personal (DE, EN, ES); se guarda en este dispositivo. */
-function LangSwitch({ compact }: { compact?: boolean }) {
+export function LangSwitch({ compact }: { compact?: boolean }) {
   const lang = useStaffLang();
   if (compact) {
     return (

@@ -114,3 +114,19 @@
 
 /* Passwort */
 .s-pw small { color: var(--mu); }
+.a-state { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--sf2); color: var(--mu); }
+.a-state.setup { background: rgba(245, 158, 11, .15); color: #fbbf24; }
+.a-state.support { background: rgba(22, 140, 255, .18); color: #7cc0ff; }
+.a-state.done { background: rgba(34, 197, 94, .14); color: #86efac; }
+
+/* abWeb Portal */
+.p-home { max-width: 900px; margin: 0 auto; }
+.p-home h1 { margin: 8px 0 4px; font-size: 30px; }
+.p-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 18px; }
+.p-tile { display: block; background: var(--sf); border-radius: 20px; padding: 18px; color: var(--tx); text-decoration: none; border: 1px solid #1a2840; }
+.p-tile:hover { border-color: var(--bl); }
+.p-tile b { display: block; font-family: 'Bricolage Grotesque Variable', sans-serif; font-size: 20px; margin-bottom: 4px; }
+.p-tile span { color: var(--mu); font-size: 14px; line-height: 1.4; }
+.p-tile.soon { opacity: .55; pointer-events: none; }
+.p-crumb { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; color: var(--mu); font-size: 14px; flex-wrap: wrap; }
+.p-crumb a { color: var(--mu); }

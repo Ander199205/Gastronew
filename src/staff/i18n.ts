@@ -343,4 +343,45 @@ export const DICT: Record<string, [string, string]> = {
   'Inhaber-Zugang': ["Owner's account", 'Acceso del dueño'],
   'Anlegen': ['Create', 'Crear'],
   'Restaurant angelegt': ['Restaurant created', 'Restaurante creado'],
+
+  // Passwort vergessen
+  'Bitte zuerst Ihre E-Mail eingeben.': ['Please enter your e-mail first.', 'Escribe primero tu e-mail.'],
+  'Wenn es ein Konto mit dieser E-Mail gibt, kommt gleich ein Link zum Zurücksetzen.': ['If there is an account with this e-mail, a reset link is on its way.', 'Si hay una cuenta con ese e-mail, te llegará un enlace para cambiar la contraseña.'],
+  'Passwort vergessen?': ['Forgot your password?', '¿Has olvidado la contraseña?'],
+
+  // abWeb Portal
+  'Diese App ist für das Team der Restaurants. Für abWeb geht es im abWeb Portal weiter.': ['This app is for restaurant teams. abWeb continues in the abWeb Portal.', 'Esta app es para el equipo de los restaurantes. abWeb sigue en abWeb Portal.'],
+  'Zum abWeb Portal': ['Go to abWeb Portal', 'Ir a abWeb Portal'],
+  '{email} hat keinen Zugang zum abWeb Portal. Restaurants nutzen die Service-App.': ['{email} has no access to abWeb Portal. Restaurants use the staff app.', '{email} no tiene acceso a abWeb Portal. Los restaurantes usan la app del personal.'],
+  'Zur Service-App': ['Go to the staff app', 'Ir a la app del personal'],
+  'Alle Produkte von abWeb solutions an einem Ort.': ['All abWeb solutions products in one place.', 'Todos los productos de abWeb solutions en un solo sitio.'],
+  'Der Zugang für abWeb solutions.': ['The sign-in for abWeb solutions.', 'El acceso de abWeb solutions.'],
+  'abWeb Portal · abWeb solutions': ['abWeb Portal · abWeb solutions', 'abWeb Portal · abWeb solutions'],
+  'Restaurants anlegen, Speisekarte einrichten, übergeben. Plan und Status.': ['Create restaurants, set up the menu, hand over. Plan and status.', 'Dar de alta restaurantes, montar la carta y entregarla. Plan y estado.'],
+  'Die Website der Agentur.': ["The agency's website.", 'La web de la agencia.'],
+  'Dieses Restaurant wurde übergeben. abWeb hat keinen Zugriff mehr. Für Support muss der Inhaber den Zugriff in seiner Verwaltung freigeben.': ['This restaurant has been handed over. abWeb no longer has access. For support, the owner must grant access in their management area.', 'Este restaurante ya está entregado. abWeb ya no tiene acceso. Para dar soporte, el dueño tiene que darte acceso desde su panel.'],
+  'Support-Zugriff bis {d}. Alles, was Sie ändern, sieht der Inhaber im Protokoll.': ['Support access until {d}. The owner sees every change in the log.', 'Acceso de soporte hasta {d}. El dueño ve en el registro todo lo que cambies.'],
+
+  // Übergabe
+  '{n} übergeben? Danach hat abWeb keinen Zugriff mehr auf Speisekarte, Team, Bestellungen und Gäste. Das lässt sich nicht rückgängig machen. Für Support muss der Inhaber den Zugriff freigeben.': ['Hand over {n}? Afterwards abWeb has no access to the menu, team, orders or guests. This cannot be undone. For support, the owner must grant access.', '¿Entregar {n}? Después abWeb no tendrá acceso a la carta, el equipo, los pedidos ni los clientes. No se puede deshacer. Para dar soporte, el dueño tendrá que darte acceso.'],
+  'in Einrichtung': ['being set up', 'en montaje'],
+  'In Einrichtung': ['Being set up', 'En montaje'],
+  'Support-Zugriff bis {d}': ['Support access until {d}', 'Acceso de soporte hasta {d}'],
+  'Übergeben am {d}': ['Handed over on {d}', 'Entregado el {d}'],
+  'Übergeben': ['Hand over', 'Entregar'],
+
+  // Zugriff von abWeb (Verwaltung)
+  'Zugriff von abWeb': ['abWeb access', 'Acceso de abWeb'],
+  'Restaurant von abWeb übergeben. abWeb hat seitdem keinen Zugriff mehr.': ['Restaurant handed over by abWeb. abWeb has had no access since.', 'abWeb entregó el restaurante. Desde entonces abWeb no tiene acceso.'],
+  'Support-Zugriff für abWeb freigegeben (bis {d}).': ['Support access granted to abWeb (until {d}).', 'Acceso de soporte para abWeb concedido (hasta {d}).'],
+  'Support-Zugriff beendet.': ['Support access ended.', 'Acceso de soporte terminado.'],
+  'abWeb hat etwas geändert: {a}': ['abWeb changed something: {a}', 'abWeb cambió algo: {a}'],
+  'abWeb richtet Ihr Restaurant gerade ein und hat bis zur Übergabe Zugriff. Danach hat abWeb keinen Zugriff mehr auf Ihre Speisekarte und Ihre Daten.': ['abWeb is setting up your restaurant and has access until the handover. After that, abWeb has no access to your menu or your data.', 'abWeb está montando tu restaurante y tiene acceso hasta la entrega. Después, abWeb no tendrá acceso a tu carta ni a tus datos.'],
+  'abWeb hat Support-Zugriff bis {d}.': ['abWeb has support access until {d}.', 'abWeb tiene acceso de soporte hasta {d}.'],
+  'abWeb hat keinen Zugriff auf Ihr Restaurant.': ['abWeb has no access to your restaurant.', 'abWeb no tiene acceso a tu restaurante.'],
+  'Brauchen Sie Hilfe? Geben Sie abWeb für 24 Stunden Zugriff. abWeb sieht dann nur Speisekarte, Design, Tische und Tipps. Bestellungen, Chat, Team und Gäste bleiben gesperrt.': ['Need help? Give abWeb access for 24 hours. abWeb will only see the menu, design, tables and tips. Orders, chat, team and guests stay locked.', '¿Necesitas ayuda? Da acceso a abWeb durante 24 horas. abWeb solo verá la carta, el diseño, las mesas y los planes cercanos. Pedidos, chat, equipo y clientes siguen bloqueados.'],
+  'Zugriff jetzt beenden': ['End access now', 'Quitar el acceso ahora'],
+  'abWeb 24 Stunden Zugriff geben': ['Give abWeb access for 24 hours', 'Dar acceso a abWeb 24 horas'],
+  'Protokoll': ['Log', 'Registro'],
+  'Noch keine Einträge.': ['No entries yet.', 'Todavía no hay nada.'],
 };

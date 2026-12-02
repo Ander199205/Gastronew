@@ -16,6 +16,7 @@ function freshDb(): Db {
     tables: fx.tables as Row[], staff: fx.staff.map((x) => ({ ...x, email: `${x.user_id === 'u1' ? 'carmen' : x.user_id === 'u2' ? 'lucia' : 'kueche'}@casalucia.demo` })) as Row[],
     platform_admins: [{ id: 'pa1', user_id: 'u4' }],
     visits: [], orders: [], order_items: [], messages: [], guest_profiles: [], guest_profile_keys: [],
+    restaurant_access: [{ id: 'r1', restaurant_id: 'r1', handed_over_at: null, support_until: null }], access_log: [],
   } as unknown as Db;
 }
 
@@ -79,6 +80,13 @@ class Query {
 
 // ------------------------------------------------------------ funciones (como las de SQL)
 const T = () => db();
+const access = (rid: string) => {
+  let x = T().restaurant_access.find((a) => a.restaurant_id === rid);
+  if (!x) { x = { id: rid, restaurant_id: rid, handed_over_at: null, support_until: null }; T().restaurant_access.push(x); }
+  return x;
+};
+const logAccess = (rid: string, action: string, detail: string | null = null) =>
+  T().access_log.push({ id: id('al'), restaurant_id: rid, at: now(), action, detail });
 const visitByToken = (t: unknown) => T().visits.find((v) => v.guest_token === t);
 function insertOrder(v: Row, items: { item_id: string; qty: number; note?: string }[], note: string | null, source: string, staff: string | null) {
   if (!items?.length) throw new Error('empty_order');
@@ -167,11 +175,29 @@ const RPC: Record<string, (a: Record<string, unknown>) => unknown> = {
   },
   staff_place_order(a) { return insertOrder(T().visits.find((v) => v.id === a.p_visit)!, a.p_items as never, a.p_note as string, 'waiter', myStaff()); },
   admin_overview() {
-    return T().restaurants.map((r) => ({ ...r, staff: T().staff.filter((x) => x.restaurant_id === r.id && x.active).length,
-      tables: T().tables.filter((x) => (x.restaurant_id ?? 'r1') === r.id).length, items: T().menu_items.filter((x) => x.restaurant_id === r.id).length,
-      visits_30d: T().visits.filter((x) => x.restaurant_id === r.id).length, orders_30d: T().orders.filter((x) => x.restaurant_id === r.id).length,
-      last_activity: T().visits.filter((x) => x.restaurant_id === r.id).map((x) => x.created_at as string).sort().pop() ?? null, created_at: r.created_at ?? now() }));
+    return T().restaurants.map((r) => {
+      const a = T().restaurant_access.find((x) => x.restaurant_id === r.id) || ({} as Row); const setup = !a.handed_over_at;
+      return { ...r, created_at: r.created_at ?? now(), handed_over_at: a.handed_over_at ?? null,
+        support_until: a.support_until && (a.support_until as string) > now() ? a.support_until : null,
+        staff: setup ? T().staff.filter((x) => x.restaurant_id === r.id && x.active).length : null,
+        tables: setup ? T().tables.filter((x) => (x.restaurant_id ?? 'r1') === r.id).length : null,
+        items: setup ? T().menu_items.filter((x) => x.restaurant_id === r.id).length : null };
+    });
   },
+  admin_hand_over(a) {
+    const x = access(a.p_restaurant as string); if (x.handed_over_at) throw new Error('already_handed_over');
+    x.handed_over_at = now(); x.support_until = null; logAccess(a.p_restaurant as string, 'handed_over'); return x.handed_over_at;
+  },
+  admin_set_restaurant(a) {
+    const r = T().restaurants.find((r) => r.id === a.p_restaurant)!;
+    if (a.p_plan) r.plan = a.p_plan; if (a.p_active !== null && a.p_active !== undefined) r.active = a.p_active; return null;
+  },
+  owner_grant_support(a) {
+    const x = access(a.p_restaurant as string); if (!x.handed_over_at) throw new Error('not_handed_over');
+    x.support_until = new Date(Date.now() + Number(a.p_hours || 24) * 3600e3).toISOString();
+    logAccess(a.p_restaurant as string, 'support_granted', new Date(x.support_until as string).toLocaleString('de-DE')); return x.support_until;
+  },
+  owner_revoke_support(a) { access(a.p_restaurant as string).support_until = null; logAccess(a.p_restaurant as string, 'support_revoked'); return null; },
   staff_set_sold_out(a) { T().menu_items.find((i) => i.id === a.p_item)!.sold_out = a.p_sold_out; return null; },
 };
 
