@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { Restaurant, Theme } from '../../lib/types';
-import { themeVars } from '../../lib/util';
-import { I18nInput, LANGS, LANG_NAME, uploadImage, useSaver } from './common';
+import { themeVars, tx } from '../../lib/util';
+import { I18nInput, LANGS, uploadImage, useSaver } from './common';
+import { langName, t } from '../i18n';
 
 const FONTS = ['Fraunces', 'Instrument Sans', 'Bricolage Grotesque', 'Serif', 'System'];
 const PRESETS: { name: string; t: Theme }[] = [
@@ -19,13 +20,13 @@ export default function BrandEditor({ rid, onSaved }: { rid: string; onSaved: ()
   useEffect(() => {
     supabase.from('restaurants').select('*').eq('id', rid).single().then(({ data }) => setR(data as Restaurant));
   }, [rid]);
-  if (!r) return <p className="s-empty">Lädt…</p>;
-  const t = r.theme || {};
-  const setT = (p: Partial<Theme>) => setR({ ...r, theme: { ...t, ...p } });
+  if (!r) return <p className="s-empty">{t('Lädt…')}</p>;
+  const th = r.theme || {};
+  const setT = (p: Partial<Theme>) => setR({ ...r, theme: { ...th, ...p } });
 
   async function save() {
     if (!r) return;
-    if (!r.name.trim()) { window.alert('Bitte einen Namen eingeben.'); return; }
+    if (!r.name.trim()) { window.alert(t('Bitte einen Namen eingeben.')); return; }
     const langs = r.languages.includes(r.default_language) ? r.languages : [r.default_language, ...r.languages];
     const ok = await saver.run(() => supabase.from('restaurants').update({
       name: r.name.trim(), tagline: r.tagline, address: r.address, city: r.city, imprint: r.imprint,
@@ -41,60 +42,65 @@ export default function BrandEditor({ rid, onSaved }: { rid: string; onSaved: ()
   return (
     <div className="m-brand">
       <div className="m-brand-form">
-        <h3>Restaurant</h3>
-        <label className="m-field">Name<input value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} /></label>
-        <I18nInput label="Untertitel (z. B. Küche · Stadt)" value={r.tagline} languages={r.languages} onChange={(tagline) => setR({ ...r, tagline })} />
-        <label className="m-field">Adresse<input value={r.address || ''} onChange={(e) => setR({ ...r, address: e.target.value })} /></label>
-        <label className="m-field">Impressum / Datenschutz (kurz, steht unten auf der Karte)
-          <textarea rows={2} value={r.imprint || ''} onChange={(e) => setR({ ...r, imprint: e.target.value })} placeholder="Firmenname, Inhaber, Anschrift, Link zur Datenschutzerklärung" />
+        <h3>{t('Restaurant')}</h3>
+        <label className="m-field">{t('Name')}<input value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} /></label>
+        <I18nInput label={t('Untertitel (z. B. Küche · Stadt)')} value={r.tagline} languages={r.languages} base={r.default_language} onChange={(tagline) => setR({ ...r, tagline })} />
+        <label className="m-field">{t('Adresse')}<input value={r.address || ''} onChange={(e) => setR({ ...r, address: e.target.value })} /></label>
+        <label className="m-field">{t('Impressum / Datenschutz (kurz, steht unten auf der Karte)')}
+          <textarea rows={2} value={r.imprint || ''} onChange={(e) => setR({ ...r, imprint: e.target.value })} placeholder={t('Firmenname, Inhaber, Anschrift, Link zur Datenschutzerklärung')} />
+        </label>
+        <label className="m-field">{t('Hauptsprache (Speisekarte und Chat-Übersetzung)')}
+          <select value={r.default_language} onChange={(e) => { const l = e.target.value; setR({ ...r, default_language: l, languages: r.languages.includes(l) ? r.languages : LANGS.filter((x) => x === l || r.languages.includes(x)) }); }}>
+            {LANGS.map((l) => <option key={l} value={l}>{langName(l)}</option>)}
+          </select>
         </label>
         <fieldset className="m-checks">
-          <legend>Sprachen der Gästekarte</legend>
+          <legend>{t('Sprachen der Gästekarte')}</legend>
           {LANGS.map((l) => (
             <label key={l}><input type="checkbox" checked={r.languages.includes(l)} disabled={l === r.default_language}
-              onChange={(e) => setR({ ...r, languages: e.target.checked ? LANGS.filter((x) => x === l || r.languages.includes(x)) : r.languages.filter((x) => x !== l) })} /> {LANG_NAME[l]}</label>
+              onChange={(e) => setR({ ...r, languages: e.target.checked ? LANGS.filter((x) => x === l || r.languages.includes(x)) : r.languages.filter((x) => x !== l) })} /> {langName(l)}</label>
           ))}
         </fieldset>
 
-        <h3>Design</h3>
+        <h3>{t('Design')}</h3>
         <div className="m-presets">{PRESETS.map((p) => (
           <button key={p.name} onClick={() => setT(p.t)} style={{ background: p.t.bg, color: p.t.text }}>
-            <i style={{ background: p.t.primary }} /><i style={{ background: p.t.accent }} />{p.name}
+            <i style={{ background: p.t.primary }} /><i style={{ background: p.t.accent }} />{t(p.name)}
           </button>
         ))}</div>
         <div className="m-colors">
           {COLORS.map(([k, label]) => (
-            <label key={k}><input type="color" value={(t[k] as string) || '#000000'} onChange={(e) => setT({ [k]: e.target.value })} /> {label}</label>
+            <label key={k}><input type="color" value={(th[k] as string) || '#000000'} onChange={(e) => setT({ [k]: e.target.value })} /> {t(label)}</label>
           ))}
         </div>
         <div className="m-grid3">
-          <label className="m-field">Schrift Titel<select value={t.font_heading || 'Fraunces'} onChange={(e) => setT({ font_heading: e.target.value })}>{FONTS.map((f) => <option key={f}>{f}</option>)}</select></label>
-          <label className="m-field">Schrift Text<select value={t.font_body || 'Instrument Sans'} onChange={(e) => setT({ font_body: e.target.value })}>{FONTS.map((f) => <option key={f}>{f}</option>)}</select></label>
-          <label className="m-field">Ecken<select value={t.radius || '16px'} onChange={(e) => setT({ radius: e.target.value })}>
-            <option value="4px">eckig</option><option value="10px">leicht rund</option><option value="16px">rund</option><option value="24px">sehr rund</option>
+          <label className="m-field">{t('Schrift Titel')}<select value={th.font_heading || 'Fraunces'} onChange={(e) => setT({ font_heading: e.target.value })}>{FONTS.map((f) => <option key={f}>{f}</option>)}</select></label>
+          <label className="m-field">{t('Schrift Text')}<select value={th.font_body || 'Instrument Sans'} onChange={(e) => setT({ font_body: e.target.value })}>{FONTS.map((f) => <option key={f}>{f}</option>)}</select></label>
+          <label className="m-field">{t('Ecken')}<select value={th.radius || '16px'} onChange={(e) => setT({ radius: e.target.value })}>
+            <option value="4px">{t('eckig')}</option><option value="10px">{t('leicht rund')}</option><option value="16px">{t('rund')}</option><option value="24px">{t('sehr rund')}</option>
           </select></label>
         </div>
         <div className="m-photo">
-          {t.logo_url ? <img src={t.logo_url} alt="" className="contain" /> : <span className="m-noimg">Logo</span>}
+          {th.logo_url ? <img src={th.logo_url} alt="" className="contain" /> : <span className="m-noimg">{t('Logo')}</span>}
           <div>
-            <label className="s-btn">Logo hochladen<input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => onLogo(e.target.files?.[0])} /></label>
-            {t.logo_url && <button className="s-btn ghost" onClick={() => setT({ logo_url: undefined })}>Entfernen</button>}
-            <label className="m-field">Oder Buchstabe<input maxLength={2} value={t.logo_letter || ''} onChange={(e) => setT({ logo_letter: e.target.value })} /></label>
+            <label className="s-btn">{t('Logo hochladen')}<input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => onLogo(e.target.files?.[0])} /></label>
+            {th.logo_url && <button className="s-btn ghost" onClick={() => setT({ logo_url: undefined })}>{t('Entfernen')}</button>}
+            <label className="m-field">{t('Oder Buchstabe')}<input maxLength={2} value={th.logo_letter || ''} onChange={(e) => setT({ logo_letter: e.target.value })} /></label>
           </div>
         </div>
-        <div className="m-foot sticky"><span>{saver.badge}</span><button className="s-btn primary" disabled={saver.saving} onClick={save}>Speichern</button></div>
+        <div className="m-foot sticky"><span>{saver.badge}</span><button className="s-btn primary" disabled={saver.saving} onClick={save}>{t('Speichern')}</button></div>
       </div>
 
-      <div className="m-preview" style={themeVars(t)} aria-label="Vorschau">
+      <div className="m-preview" style={themeVars(th)} aria-label={t('Vorschau')}>
         <div className="pv-head">
-          {t.logo_url ? <img src={t.logo_url} alt="" /> : <span className="pv-mark">{t.logo_letter || r.name[0]}</span>}
-          <div><b>{r.name}</b><small>{r.tagline.de}</small></div>
+          {th.logo_url ? <img src={th.logo_url} alt="" /> : <span className="pv-mark">{th.logo_letter || r.name[0]}</span>}
+          <div><b>{r.name}</b><small>{tx(r.tagline, r.default_language)}</small></div>
         </div>
         <div className="pv-body">
-          <h4>Vorspeisen</h4>
-          <div className="pv-card"><div className="pv-ph" /><div><b>Bruschetta</b><p>Geröstetes Brot, Tomaten, Kräuter</p><div className="pv-foot"><span>7,90 €</span><i>+</i></div></div></div>
-          <div className="pv-card"><div className="pv-ph" /><div><b>Hummus</b><p>Kichererbsen, Tahini, Zitrone</p><div className="pv-foot"><span>8,50 €</span><i>+</i></div></div></div>
-          <button className="pv-btn">Bestellung senden</button>
+          <h4>{t('Vorspeisen')}</h4>
+          <div className="pv-card"><div className="pv-ph" /><div><b>Bruschetta</b><p>{t('Geröstetes Brot, Tomaten, Kräuter')}</p><div className="pv-foot"><span>7,90 €</span><i>+</i></div></div></div>
+          <div className="pv-card"><div className="pv-ph" /><div><b>Hummus</b><p>{t('Kichererbsen, Tahini, Zitrone')}</p><div className="pv-foot"><span>8,50 €</span><i>+</i></div></div></div>
+          <button className="pv-btn">{t('Bestellung senden')}</button>
         </div>
       </div>
     </div>

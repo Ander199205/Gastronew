@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { I18nText } from '../../lib/types';
+import { langName, t } from '../i18n';
 
 export const LANGS = ['de', 'en', 'es', 'it', 'fr', 'tr'] as const;
-export const LANG_NAME: Record<string, string> = { de: 'Deutsch', en: 'Englisch', es: 'Spanisch', it: 'Italienisch', fr: 'Französisch', tr: 'Türkisch' };
 
 /** Allergene nach LMIV (Kennzeichnung mit Buchstaben, wie in Deutschland üblich). */
 export const ALLERGENS: [string, string][] = [
@@ -12,11 +12,11 @@ export const ALLERGENS: [string, string][] = [
   ['M', 'Lupinen'], ['N', 'Weichtiere'],
 ];
 
-/** Textfeld in mehreren Sprachen. Deutsch ist Pflicht, der Rest optional (fällt auf Deutsch zurück). */
-export function I18nInput({ label, value, onChange, multiline, languages = LANGS as unknown as string[] }: {
-  label: string; value: I18nText; onChange: (v: I18nText) => void; multiline?: boolean; languages?: string[];
+/** Textfeld in mehreren Sprachen. Die Hauptsprache des Restaurants (base) ist Pflicht, der Rest optional (fällt darauf zurück). */
+export function I18nInput({ label, value, onChange, multiline, languages = LANGS as unknown as string[], base = languages[0] || 'de' }: {
+  label: string; value: I18nText; onChange: (v: I18nText) => void; multiline?: boolean; languages?: string[]; base?: string;
 }) {
-  const [lang, setLang] = useState('de');
+  const [lang, setLang] = useState(base);
   const set = (v: string) => {
     const n = { ...value, [lang]: v };
     if (!v.trim()) delete n[lang];
@@ -29,12 +29,12 @@ export function I18nInput({ label, value, onChange, multiline, languages = LANGS
         <span>{label}</span>
         <div className="m-langs">
           {languages.map((l) => (
-            <button type="button" key={l} className={`${l === lang ? 'on' : ''} ${value[l] ? 'has' : ''}`} onClick={() => setLang(l)} title={LANG_NAME[l]}>{l.toUpperCase()}</button>
+            <button type="button" key={l} className={`${l === lang ? 'on' : ''} ${value[l] ? 'has' : ''}`} onClick={() => setLang(l)} title={langName(l)}>{l.toUpperCase()}</button>
           ))}
         </div>
       </div>
       <Field value={value[lang] || ''} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => set(e.target.value)}
-        rows={multiline ? 2 : undefined} placeholder={lang === 'de' ? 'Pflichtfeld' : `Leer = deutscher Text (${value.de || '…'})`} />
+        rows={multiline ? 2 : undefined} placeholder={lang === base ? t('Pflichtfeld') : t('Leer = Text auf {l} ({x})', { l: langName(base), x: value[base] || '…' })} />
     </div>
   );
 }
@@ -48,7 +48,7 @@ export async function uploadImage(rid: string, folder: string, file: File, max =
   const c = document.createElement('canvas');
   c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
   c.getContext('2d')!.drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
-  const blob: Blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Bild konnte nicht verarbeitet werden'))), 'image/webp', 0.8));
+  const blob: Blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error(t('Bild konnte nicht verarbeitet werden')))), 'image/webp', 0.8));
   const path = `${rid}/${folder}/${crypto.randomUUID()}.webp`;
   const { error } = await supabase.storage.from('restaurant-media').upload(path, blob, { contentType: 'image/webp', upsert: false });
   if (error) throw error;
@@ -70,9 +70,9 @@ export function useSaver() {
       return false;
     }
   }
-  const badge = state === 'saving' ? <span className="m-save">Speichert…</span>
-    : state === 'saved' ? <span className="m-save ok">Gespeichert ✓</span>
-      : state === 'error' ? <span className="m-save err">Fehler: {msg}</span> : null;
+  const badge = state === 'saving' ? <span className="m-save">{t('Speichert…')}</span>
+    : state === 'saved' ? <span className="m-save ok">{t('Gespeichert ✓')}</span>
+      : state === 'error' ? <span className="m-save err">{t('Fehler: {m}', { m: msg })}</span> : null;
   return { run, badge, saving: state === 'saving' };
 }
 
