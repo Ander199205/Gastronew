@@ -7,6 +7,7 @@ import { useService } from './useService';
 import { Kitchen, MenuToggles, Orders, QrCodes, Tables } from './views';
 import Manage from './manage/Manage';
 import AdminPanel from './admin/AdminPanel';
+import { STAFF_LANGS, STAFF_LANG_LABEL, setStaffLang, t, applyRestaurantLang, useStaffLang, type StaffLang } from './i18n';
 import '../styles/staff.css';
 
 export default function StaffApp() {
@@ -16,9 +17,10 @@ export default function StaffApp() {
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
-  useEffect(() => { document.title = 'abWeb Gastro · Service'; document.documentElement.lang = 'de'; }, []);
+  const lang = useStaffLang();
+  useEffect(() => { document.title = 'abWeb Gastro · Service'; document.documentElement.lang = lang; }, [lang]);
 
-  if (session === undefined) return <div className="s-root s-center">Lädt…</div>;
+  if (session === undefined) return <div className="s-root s-center">{t('Lädt…')}</div>;
   if (!session) return <Login />;
   if (session.user.user_metadata?.must_change_password) return <ChangePassword first />;
   return <Signed userId={session.user.id} email={session.user.email || ''} />;
@@ -39,27 +41,28 @@ function Login() {
     setBusy(true); setErr('');
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pw });
     setBusy(false);
-    if (error) setErr('E-Mail oder Passwort stimmt nicht.');
+    if (error) setErr(t('E-Mail oder Passwort stimmt nicht.'));
   }
   return (
     <div className="s-root s-center">
       <form className="s-login" onSubmit={submit}>
         <div className="ab-logo"><span>ab</span></div>
-        <h1>Service-App</h1>
-        <p>Für Service und Küche. Melden Sie sich mit Ihrem Zugang an.</p>
-        <label>E-Mail<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-        <label>Passwort<input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
+        <LangSwitch />
+        <h1>{t('Service-App')}</h1>
+        <p>{t('Für Service und Küche. Melden Sie sich mit Ihrem Zugang an.')}</p>
+        <label>{t('E-Mail')}<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+        <label>{t('Passwort')}<input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
         {err && <p className="s-err">{err}</p>}
-        <button className="s-btn primary" disabled={busy}>{busy ? 'Anmelden…' : 'Anmelden'}</button>
+        <button className="s-btn primary" disabled={busy}>{busy ? t('Anmelden…') : t('Anmelden')}</button>
         {DEMO && (
           <div className="s-demo-login">
-            <span>Demo-Zugänge</span>
+            <span>{t('Demo-Zugänge')}</span>
             {[['Carmen (Service)', 'carmen'], ['Küche', 'kueche'], ['Lucía (Inhaberin)', 'lucia']].map(([l, u]) => (
-              <button type="button" key={u} className="s-btn" onClick={() => supabase.auth.signInWithPassword({ email: `${u}@casalucia.demo`, password: 'demo' })}>{l}</button>
+              <button type="button" key={u} className="s-btn" onClick={() => supabase.auth.signInWithPassword({ email: `${u}@casalucia.demo`, password: 'demo' })}>{t(l)}</button>
             ))}
           </div>
         )}
-        <small>abWeb Gastro · eine Plattform von abWeb solutions</small>
+        <small>{t('abWeb Gastro · eine Plattform von abWeb solutions')}</small>
       </form>
     </div>
   );
@@ -73,24 +76,24 @@ function ChangePassword({ first, onDone }: { first?: boolean; onDone?: () => voi
   const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (pw.length < 8) return setErr('Mindestens 8 Zeichen.');
-    if (pw !== pw2) return setErr('Die Passwörter stimmen nicht überein.');
+    if (pw.length < 8) return setErr(t('Mindestens 8 Zeichen.'));
+    if (pw !== pw2) return setErr(t('Die Passwörter stimmen nicht überein.'));
     setBusy(true); setErr('');
     const { error } = await supabase.auth.updateUser({ password: pw, data: { must_change_password: false } });
     setBusy(false);
-    if (error) return setErr(error.message.includes('different') ? 'Bitte ein neues Passwort wählen.' : 'Das hat nicht geklappt. Bitte erneut versuchen.');
+    if (error) return setErr(error.message.includes('different') ? t('Bitte ein neues Passwort wählen.') : t('Das hat nicht geklappt. Bitte erneut versuchen.'));
     onDone?.();
   }
   const form = (
     <form className="s-login s-pw" onSubmit={submit}>
-      <h1>{first ? 'Willkommen!' : 'Passwort ändern'}</h1>
-      {first && <p>Bitte wählen Sie jetzt Ihr eigenes Passwort. Das vorläufige gilt danach nicht mehr.</p>}
-      <label>Neues Passwort<input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={8} /></label>
-      <label>Wiederholen<input type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} required /></label>
+      <h1>{first ? t('Willkommen!') : t('Passwort ändern')}</h1>
+      {first && <p>{t('Bitte wählen Sie jetzt Ihr eigenes Passwort. Das vorläufige gilt danach nicht mehr.')}</p>}
+      <label>{t('Neues Passwort')}<input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={8} /></label>
+      <label>{t('Wiederholen')}<input type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} required /></label>
       {err && <p className="s-err">{err}</p>}
-      <button className="s-btn primary" disabled={busy}>{busy ? 'Speichert…' : 'Speichern'}</button>
-      {first ? <button type="button" className="s-btn" onClick={() => supabase.auth.signOut()}>Abmelden</button>
-        : <button type="button" className="s-btn" onClick={onDone}>Abbrechen</button>}
+      <button className="s-btn primary" disabled={busy}>{busy ? t('Speichert…') : t('Speichern')}</button>
+      {first ? <button type="button" className="s-btn" onClick={() => supabase.auth.signOut()}>{t('Abmelden')}</button>
+        : <button type="button" className="s-btn" onClick={onDone}>{t('Abbrechen')}</button>}
     </form>
   );
   return first ? <div className="s-root s-center">{form}</div> : <div className="m-modal-bg" onClick={onDone}><div onClick={(e) => e.stopPropagation()}>{form}</div></div>;
@@ -101,6 +104,7 @@ function Signed({ userId, email }: { userId: string; email: string }) {
   const [admin, setAdmin] = useState(false);
   const [rid, setRid] = useState<string | null>(() => localStorage.getItem('abg:rid'));
   const [names, setNames] = useState<Record<string, string>>({});
+  const [langs, setLangs] = useState<Record<string, string>>({});
   const [pwOpen, setPwOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const nav = useNavigate();
@@ -113,9 +117,10 @@ function Signed({ userId, email }: { userId: string; email: string }) {
       ]);
       let rows = (s.data || []) as Staff[];
       setAdmin(!!a.data);
-      const rs = await supabase.from('restaurants').select('id,name').order('name');
+      const rs = await supabase.from('restaurants').select('id,name,default_language').order('name');
       const map = Object.fromEntries((rs.data || []).map((r) => [r.id, r.name]));
       setNames(map);
+      setLangs(Object.fromEntries((rs.data || []).map((r) => [r.id, r.default_language])));
       // un admin de abWeb puede entrar a cualquier restaurante como "owner"
       if (a.data) {
         const extra = (rs.data || []).filter((r) => !rows.some((x) => x.restaurant_id === r.id))
@@ -129,13 +134,14 @@ function Signed({ userId, email }: { userId: string; email: string }) {
 
   useEffect(() => { if (rid) localStorage.setItem('abg:rid', rid); }, [rid]);
   const svc = useService(rid);
+  useEffect(() => { if (rid) applyRestaurantLang(langs[rid]); }, [rid, langs]);
 
-  if (!me) return <div className="s-root s-center">Lädt…</div>;
+  if (!me) return <div className="s-root s-center">{t('Lädt…')}</div>;
   if (!me.length) {
     return (
       <div className="s-root s-center"><div className="s-login">
-        <h1>Kein Restaurant</h1><p>{email} ist noch keinem Restaurant zugeordnet. Bitte wenden Sie sich an abWeb solutions.</p>
-        <button className="s-btn" onClick={() => supabase.auth.signOut()}>Abmelden</button>
+        <h1>{t('Kein Restaurant')}</h1><p>{t('{email} ist noch keinem Restaurant zugeordnet. Bitte wenden Sie sich an abWeb solutions.', { email })}</p>
+        <button className="s-btn" onClick={() => supabase.auth.signOut()}>{t('Abmelden')}</button>
       </div></div>
     );
   }
@@ -152,26 +158,27 @@ function Signed({ userId, email }: { userId: string; email: string }) {
     <div className="s-root">
       <header className="s-top">
         <div className="s-brand"><span className="s-mark">ab</span>
-          <div><b>{svc.data.restaurant?.name || names[mine.restaurant_id] || '…'}</b><small>{mine.display_name} · {ROLE[role]}</small></div>
+          <div><b>{svc.data.restaurant?.name || names[mine.restaurant_id] || '…'}</b><small>{mine.display_name} · {t(ROLE[role])}</small></div>
         </div>
         <div className="s-top-right">
-          <span className={`s-live ${svc.live ? 'on' : ''}`} title={svc.live ? 'Live verbunden' : 'Verbinde…'}>{svc.live ? 'Live' : 'Offline'}</span>
+          <span className={`s-live ${svc.live ? 'on' : ''}`} title={svc.live ? t('Live verbunden') : t('Verbinde…')}>{svc.live ? t('Live') : t('Offline')}</span>
           {(me.length > 1 || admin) && (
             <select className="s-select" value={rid || ''} onChange={(e) => setRid(e.target.value)} aria-label="Restaurant">
               {me.map((x) => <option key={x.restaurant_id} value={x.restaurant_id}>{names[x.restaurant_id] || x.restaurant_id}</option>)}
             </select>
           )}
-          {!DEMO && <button className="s-btn sm" onClick={() => setPwOpen(true)}>Passwort</button>}
-          <button className="s-btn sm" onClick={() => supabase.auth.signOut()}>Abmelden</button>
+          <LangSwitch compact />
+          {!DEMO && <button className="s-btn sm" onClick={() => setPwOpen(true)}>{t('Passwort')}</button>}
+          <button className="s-btn sm" onClick={() => supabase.auth.signOut()}>{t('Abmelden')}</button>
         </div>
       </header>
       <nav className="s-tabs">
-        {!kitchenOnly && <NavLink to="/app/tische">Tische{(unread + bills) > 0 && <i>{unread + bills}</i>}</NavLink>}
-        {!kitchenOnly && <NavLink to="/app/bestellungen">Bestellungen{newCount > 0 && <i>{newCount}</i>}</NavLink>}
-        <NavLink to="/app/kueche">Küche{kitchenCount > 0 && <i>{kitchenCount}</i>}</NavLink>
-        <NavLink to="/app/karte">Karte</NavLink>
-        {isManager && <NavLink to="/app/qr">QR-Codes</NavLink>}
-        {isManager && <NavLink to="/app/verwaltung">Verwaltung</NavLink>}
+        {!kitchenOnly && <NavLink to="/app/tische">{t('Tische')}{(unread + bills) > 0 && <i>{unread + bills}</i>}</NavLink>}
+        {!kitchenOnly && <NavLink to="/app/bestellungen">{t('Bestellungen')}{newCount > 0 && <i>{newCount}</i>}</NavLink>}
+        <NavLink to="/app/kueche">{t('Küche')}{kitchenCount > 0 && <i>{kitchenCount}</i>}</NavLink>
+        <NavLink to="/app/karte">{t('Karte')}</NavLink>
+        {isManager && <NavLink to="/app/qr">{t('QR-Codes')}</NavLink>}
+        {isManager && <NavLink to="/app/verwaltung">{t('Verwaltung')}</NavLink>}
         {admin && <NavLink to="/app/admin">abWeb Admin</NavLink>}
       </nav>
       <main className="s-main">
@@ -194,3 +201,22 @@ function Signed({ userId, email }: { userId: string; email: string }) {
 }
 
 const ROLE: Record<Staff['role'], string> = { owner: 'Inhaber', manager: 'Leitung', waiter: 'Service', kitchen: 'Küche' };
+
+/** Selector de idioma de la app del personal (DE, EN, ES); se guarda en este dispositivo. */
+function LangSwitch({ compact }: { compact?: boolean }) {
+  const lang = useStaffLang();
+  if (compact) {
+    return (
+      <select className="s-select s-lang" value={lang} onChange={(e) => setStaffLang(e.target.value as StaffLang)} aria-label={t('Sprache')}>
+        {STAFF_LANGS.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
+      </select>
+    );
+  }
+  return (
+    <div className="s-langs" role="group" aria-label={t('Sprache')}>
+      {STAFF_LANGS.map((l) => (
+        <button type="button" key={l} className={l === lang ? 'on' : ''} onClick={() => setStaffLang(l)} title={STAFF_LANG_LABEL[l]}>{l.toUpperCase()}</button>
+      ))}
+    </div>
+  );
+}

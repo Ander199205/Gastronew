@@ -6,11 +6,11 @@ import { GUEST_I18N } from '../i18n/guest';
 import type { Message, Order, OrderStatus, TableRow, Visit } from '../lib/types';
 import { eur, fill, guestUrl, minutesSince, timeHM, tx } from '../lib/util';
 import type { useService } from './useService';
+import { day, getStaffLang, langName, t } from './i18n';
 
 type Svc = ReturnType<typeof useService>;
 
 const ST: Record<OrderStatus, string> = { new: 'Neu', accepted: 'In der Küche', ready: 'Fertig', served: 'Serviert', cancelled: 'Storniert' };
-const LANG_DE: Record<string, string> = { de: 'Deutsch', en: 'Englisch', es: 'Spanisch', it: 'Italienisch', fr: 'Französisch', tr: 'Türkisch' };
 const WAITER_QUICK = ['w_coming', 'w_onway', 'w_bring', 'w_gf'];
 const SYS: Record<string, string> = {
   sys_checkin: '{name} hat eingecheckt ({guests} Pers.)',
@@ -18,17 +18,22 @@ const SYS: Record<string, string> = {
   sys_closed: 'Bezahlt, Tisch freigegeben',
 };
 
-/** Texto en alemán de un mensaje (frases rápidas y de sistema por clave). */
-function msgDe(m: Message) {
+/** Frase rápida del cliente o del camarero en el idioma del personal. */
+const phrase = (k: string) => GUEST_I18N[getStaffLang()]?.[k] || GUEST_I18N.de[k] || k;
+
+/** Texto de un mensaje en el idioma del personal (frases rápidas y de sistema por clave). */
+function msgText(m: Message) {
   if (m.phrase_key) {
     const args = { ...(m.phrase_args || {}) } as Record<string, unknown>;
-    if (m.phrase_key === 'sys_checkin' && !args.name) args.name = 'Gast';
-    if (m.phrase_key === 'sys_checkin' && args.regular) args.name = `${args.name} (Stammgast)`;
-    if (m.phrase_key === 'sys_bill') args.where = args.at === 'counter' ? ' · zahlt an der Kasse' : ' · zahlt am Tisch';
-    return fill(SYS[m.phrase_key] || GUEST_I18N.de[m.phrase_key] || m.phrase_key, args);
+    if (m.phrase_key === 'sys_checkin' && !args.name) args.name = t('Gast');
+    if (m.phrase_key === 'sys_checkin' && args.regular) args.name = t('{name} (Stammgast)', { name: args.name });
+    if (m.phrase_key === 'sys_bill') args.where = ` · ${args.at === 'counter' ? t('zahlt an der Kasse') : t('zahlt am Tisch')}`;
+    return SYS[m.phrase_key] ? t(SYS[m.phrase_key], args) : fill(phrase(m.phrase_key), args);
   }
   return m.body || '';
 }
+/** Traducción de un mensaje del cliente: la del idioma del personal o, si no hay, la del idioma del restaurante. */
+const guestTranslation = (m: Message) => m.translation?.[getStaffLang()] || Object.values(m.translation || {})[0];
 
 async function call(fn: string, args: Record<string, unknown>) {
   const { error } = await supabase.rpc(fn, args);
@@ -36,8 +41,14 @@ async function call(fn: string, args: Record<string, unknown>) {
   return !error;
 }
 function alertError(m: string) {
-  const txt = m.startsWith('sold_out') ? 'Ein Gericht ist ausverkauft.' : m === 'forbidden' ? 'Keine Berechtigung.' : `Fehler: ${m}`;
+  const txt = m.startsWith('sold_out') ? t('Ein Gericht ist ausverkauft.') : m === 'forbidden' ? t('Keine Berechtigung.') : t('Fehler: {m}', { m });
   window.alert(txt);
+}
+
+/** Nombre del plato en el idioma del personal (si la carta lo tiene); si no, el guardado en el pedido. */
+function lineName(svc: Svc, l: { item_id?: string | null; name: string }) {
+  const it = l.item_id ? svc.data.menu.find((i) => i.id === l.item_id) : undefined;
+  return it ? tx(it.name, getStaffLang()) || l.name : l.name;
 }
 
 function orderTotal(svc: Svc, visitId: string) {
@@ -56,22 +67,22 @@ export function Tables({ svc }: { svc: Svc }) {
   return (
     <div className={`s-split ${selected ? 'has-detail' : ''}`}>
       <section className="s-grid">
-        {tables.map((t) => {
-          const v = visitOf(t);
+        {tables.map((tb) => {
+          const v = visitOf(tb);
           const newO = v ? orders.filter((o) => o.visit_id === v.id && o.status === 'new').length : 0;
           const ready = v ? orders.filter((o) => o.visit_id === v.id && o.status === 'ready').length : 0;
           const unread = v ? messages.filter((m) => m.visit_id === v.id && m.sender === 'guest' && !m.read_by_staff).length : 0;
           const state = !v ? 'free' : v.status === 'bill_requested' ? 'bill' : newO ? 'new' : 'busy';
           return (
-            <button key={t.id} className={`s-table st-${state} ${t.id === tableId ? 'sel' : ''}`} onClick={() => nav(`/app/tische/${t.id}`)}>
-              <span className="n">{t.number}</span>
+            <button key={tb.id} className={`s-table st-${state} ${tb.id === tableId ? 'sel' : ''}`} onClick={() => nav(`/app/tische/${tb.id}`)}>
+              <span className="n">{tb.number}</span>
               <span className="l">
-                {!v ? `Frei · ${t.seats} Plätze` : v.status === 'bill_requested' ? (v.pay_at === 'counter' ? 'Kommt zur Kasse' : 'Rechnung!') : `${v.guest_name || 'Gäste'} · ${v.guests} P.`}
+                {!v ? t('Frei · {n} Plätze', { n: tb.seats }) : v.status === 'bill_requested' ? (v.pay_at === 'counter' ? t('Kommt zur Kasse') : t('Rechnung!')) : `${v.guest_name || t('Gäste')} · ${t('{n} Pers.', { n: v.guests })}`}
               </span>
-              {v && <span className="t">seit {timeHM(v.created_at)} · {eur(orderTotal(svc, v.id))}</span>}
+              {v && <span className="t">{t('seit {t}', { t: timeHM(v.created_at) })} · {eur(orderTotal(svc, v.id))}</span>}
               <span className="badges">
-                {newO > 0 && <i className="b-new">{newO} neu</i>}
-                {ready > 0 && <i className="b-ready">{ready} fertig</i>}
+                {newO > 0 && <i className="b-new">{t('{n} neu', { n: newO })}</i>}
+                {ready > 0 && <i className="b-ready">{t('{n} fertig', { n: ready })}</i>}
                 {unread > 0 && <i className="b-msg">💬 {unread}</i>}
               </span>
             </button>
@@ -104,7 +115,7 @@ function TableDetail({ svc, table, visit, onClose }: { svc: Svc; table: TableRow
   }
   async function close() {
     if (!visit) return;
-    if (!window.confirm(`Tisch ${table.number} bezahlt und freigeben?`)) return;
+    if (!window.confirm(t('Tisch {n} bezahlt und freigeben?', { n: table.number }))) return;
     if (await call('staff_close_visit', { p_visit: visit.id })) { svc.reload(); onClose(); }
   }
   const [regular, setRegular] = useState<Regular | null>(null);
@@ -125,53 +136,53 @@ function TableDetail({ svc, table, visit, onClose }: { svc: Svc; table: TableRow
   return (
     <aside className="s-detail">
       <div className="s-detail-head">
-        <button className="s-back" onClick={onClose} aria-label="Zurück">←</button>
-        <div><h2>Tisch {table.number}</h2>
-          {visit ? <small>{visit.guest_name || 'Gäste'} · {visit.guests} Pers. · seit {timeHM(visit.created_at)} · {visit.opened_by === 'guest' ? 'per QR' : 'vom Service'}{visit.language !== 'de' ? ` · spricht ${LANG_DE[visit.language] || visit.language}` : ''}</small> : <small>Frei</small>}
+        <button className="s-back" onClick={onClose} aria-label={t('Zurück')}>←</button>
+        <div><h2>{t('Tisch {n}', { n: table.number })}</h2>
+          {visit ? <small>{visit.guest_name || t('Gäste')} · {t('{n} Pers.', { n: visit.guests })} · {t('seit {t}', { t: timeHM(visit.created_at) })} · {visit.opened_by === 'guest' ? t('per QR') : t('vom Service')}{visit.language !== getStaffLang() ? ` · ${t('spricht {l}', { l: langName(visit.language) })}` : ''}</small> : <small>{t('Frei')}</small>}
         </div>
       </div>
 
       {regular && !pad && (
         <div className="s-regular">
-          <b>★ Stammgast: {regular.name || 'ohne Namen'}</b>
-          <small>{regular.visits}. Besuch · Gast seit {new Date(regular.since).toLocaleDateString('de-DE')}</small>
-          {regular.favorites.length > 0 && <small>Bestellt gern: {regular.favorites.join(', ')}</small>}
-          <div className="s-compose"><input value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} maxLength={300} placeholder="Notiz, z. B. Tisch am Fenster, keine Nüsse" />
-            <button className="s-btn sm" disabled={noteDraft === (regular.note || '')} onClick={saveNote}>Speichern</button></div>
+          <b>{t('★ Stammgast: {n}', { n: regular.name || t('ohne Namen') })}</b>
+          <small>{t('{n}. Besuch · Gast seit {d}', { n: regular.visits, d: day(regular.since) })}</small>
+          {regular.favorites.length > 0 && <small>{t('Bestellt gern: {l}', { l: regular.favorites.join(', ') })}</small>}
+          <div className="s-compose"><input value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} maxLength={300} placeholder={t('Notiz, z. B. Tisch am Fenster, keine Nüsse')} />
+            <button className="s-btn sm" disabled={noteDraft === (regular.note || '')} onClick={saveNote}>{t('Speichern')}</button></div>
         </div>
       )}
-      {visit?.status === 'bill_requested' && !pad && <div className="s-paybox">{visit.pay_at === 'counter' ? 'Gast kommt zum Bezahlen an die Kasse. Beleg aus der Kasse geben.' : 'Gast möchte am Tisch bezahlen. Beleg aus der Kasse mitbringen.'}</div>}
+      {visit?.status === 'bill_requested' && !pad && <div className="s-paybox">{visit.pay_at === 'counter' ? t('Gast kommt zum Bezahlen an die Kasse. Beleg aus der Kasse geben.') : t('Gast möchte am Tisch bezahlen. Beleg aus der Kasse mitbringen.')}</div>}
       {pad ? <OrderPad svc={svc} table={table} visit={visit} onDone={() => setPad(false)} /> : <>
-        <button className="s-btn primary wide" onClick={() => setPad(true)}>＋ Bestellung aufnehmen</button>
+        <button className="s-btn primary wide" onClick={() => setPad(true)}>{t('＋ Bestellung aufnehmen')}</button>
 
-        {orders.length > 0 && <h3>Bestellungen</h3>}
+        {orders.length > 0 && <h3>{t('Bestellungen')}</h3>}
         {orders.map((o) => <OrderCard key={o.id} svc={svc} order={o} compact />)}
 
         {visit && <>
-          <h3>Chat mit dem Gast{visit.language !== 'de' && <small> (Gast liest auf {visit.language.toUpperCase()}, Nachrichten werden übersetzt)</small>}</h3>
+          <h3>{t('Chat mit dem Gast')}{visit.language !== getStaffLang() && <small> {t('(Gast liest auf {l}, Nachrichten werden übersetzt)', { l: visit.language.toUpperCase() })}</small>}</h3>
           <div className="s-chat">
             {msgs.map((m) => (
               <div key={m.id} className={`s-bub ${m.sender}`}>
-                <p>{m.sender === 'guest' && m.translation?.de ? m.translation.de : msgDe(m)}</p>
-                {m.sender === 'guest' && m.translation?.de && <small className="s-orig">Original: {m.body}</small>}
-                {m.sender === 'staff' && m.translation && Object.entries(m.translation).map(([l, t]) => <small key={l} className="s-orig">{l.toUpperCase()}: {t}</small>)}
+                <p>{m.sender === 'guest' && guestTranslation(m) ? guestTranslation(m) : msgText(m)}</p>
+                {m.sender === 'guest' && guestTranslation(m) && <small className="s-orig">Original: {m.body}</small>}
+                {m.sender === 'staff' && m.translation && Object.entries(m.translation).map(([l, tr]) => <small key={l} className="s-orig">{l.toUpperCase()}: {tr}</small>)}
                 <time>{timeHM(m.created_at)}</time>
               </div>
             ))}
           </div>
           {(visit.opened_by === 'guest' || msgs.some((m) => m.sender === 'guest')) && <>
-            <div className="s-chips">{WAITER_QUICK.map((k) => <button key={k} onClick={() => send(k)}>{GUEST_I18N.de[k]}</button>)}</div>
+            <div className="s-chips">{WAITER_QUICK.map((k) => <button key={k} onClick={() => send(k)}>{phrase(k)}</button>)}</div>
             <form className="s-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
-              <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Nachricht an den Gast" />
-              <button className="s-btn primary" disabled={!text.trim()}>Senden</button>
+              <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder={t('Nachricht an den Gast')} />
+              <button className="s-btn primary" disabled={!text.trim()}>{t('Senden')}</button>
             </form>
           </>}
 
           <div className="s-bill">
-            <div><span>Summe</span><b>{eur(total)}</b></div>
-            {tipCents > 0 && <div><span>Trinkgeld ({visit.tip_percent} %)</span><b>{eur(tipCents)}</b></div>}
-            <p>Abrechnung über Ihre Kasse. Diese App erstellt keine Belege.</p>
-            <button className={`s-btn wide ${visit.status === 'bill_requested' ? 'primary' : ''}`} onClick={close}>Bezahlt · Tisch freigeben</button>
+            <div><span>{t('Summe')}</span><b>{eur(total)}</b></div>
+            {tipCents > 0 && <div><span>{t('Trinkgeld ({p} %)', { p: visit.tip_percent })}</span><b>{eur(tipCents)}</b></div>}
+            <p>{t('Abrechnung über Ihre Kasse. Diese App erstellt keine Belege.')}</p>
+            <button className={`s-btn wide ${visit.status === 'bill_requested' ? 'primary' : ''}`} onClick={close}>{t('Bezahlt · Tisch freigeben')}</button>
           </div>
         </>}
       </>}
@@ -188,23 +199,23 @@ function OrderCard({ svc, order, compact, kitchen }: { svc: Svc; order: Order; c
   return (
     <article className={`s-order os-${order.status} ${kitchen && since >= 15 ? 'late' : ''}`}>
       <header>
-        <b>#{order.number} · Tisch {table?.number}</b>
-        <span>{order.source === 'guest' ? 'QR' : 'Service'} · {timeHM(order.created_at)}{kitchen ? ` · ${since} min` : ''}</span>
-        {!kitchen && <em>{ST[order.status]}</em>}
+        <b>#{order.number} · {t('Tisch {n}', { n: table?.number })}</b>
+        <span>{order.source === 'guest' ? 'QR' : t('Service')} · {timeHM(order.created_at)}{kitchen ? ` · ${since} min` : ''}</span>
+        {!kitchen && <em>{t(ST[order.status])}</em>}
       </header>
       <ul>
         {lines.map((l) => (
-          <li key={l.id}><b>{l.qty}×</b> {l.name}{!kitchen && l.station === 'bar' && <span className="bar">Bar</span>}{l.note && <small>{l.note}</small>}</li>
+          <li key={l.id}><b>{l.qty}×</b> {lineName(svc, l)}{!kitchen && l.station === 'bar' && <span className="bar">Bar</span>}{l.note && <small>{l.note}</small>}</li>
         ))}
       </ul>
       {order.note && <p className="note">„{order.note}“</p>}
       <footer>
-        {kitchen ? <button className="s-btn primary wide big" onClick={() => set('ready')}>Fertig ✓</button> : <>
-          {order.status === 'new' && <button className="s-btn primary" onClick={() => set(hasKitchen ? 'accepted' : 'ready')}>{hasKitchen ? 'Bestätigen → Küche' : 'Bestätigen'}</button>}
-          {order.status === 'accepted' && !hasKitchen && <button className="s-btn primary" onClick={() => set('served')}>Serviert</button>}
-          {order.status === 'ready' && <button className="s-btn primary" onClick={() => set('served')}>Serviert</button>}
-          {!compact && order.status === 'accepted' && hasKitchen && <span className="wait">Küche bereitet zu…</span>}
-          {(order.status === 'new' || order.status === 'accepted') && <button className="s-btn ghost" onClick={() => window.confirm(`Bestellung #${order.number} stornieren?`) && set('cancelled')}>Stornieren</button>}
+        {kitchen ? <button className="s-btn primary wide big" onClick={() => set('ready')}>{t('Fertig ✓')}</button> : <>
+          {order.status === 'new' && <button className="s-btn primary" onClick={() => set(hasKitchen ? 'accepted' : 'ready')}>{hasKitchen ? t('Bestätigen → Küche') : t('Bestätigen')}</button>}
+          {order.status === 'accepted' && !hasKitchen && <button className="s-btn primary" onClick={() => set('served')}>{t('Serviert')}</button>}
+          {order.status === 'ready' && <button className="s-btn primary" onClick={() => set('served')}>{t('Serviert')}</button>}
+          {!compact && order.status === 'accepted' && hasKitchen && <span className="wait">{t('Küche bereitet zu…')}</span>}
+          {(order.status === 'new' || order.status === 'accepted') && <button className="s-btn ghost" onClick={() => window.confirm(t('Bestellung #{n} stornieren?', { n: order.number })) && set('cancelled')}>{t('Stornieren')}</button>}
         </>}
       </footer>
     </article>
@@ -238,15 +249,15 @@ function OrderPad({ svc, table, visit, onDone }: { svc: Svc; table: TableRow; vi
 
   return (
     <div className="s-pad">
-      <div className="s-pad-head"><h3>Bestellung für Tisch {table.number}</h3><button className="s-btn ghost sm" onClick={onDone}>Abbrechen</button></div>
-      {!visit && <label className="s-inline">Personen <input type="number" min={1} max={30} value={guests} onChange={(e) => setGuests(+e.target.value || 1)} /></label>}
-      <div className="s-chips">{svc.data.cats.map((c) => <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>{tx(c.name, 'de')}</button>)}</div>
+      <div className="s-pad-head"><h3>{t('Bestellung für Tisch {n}', { n: table.number })}</h3><button className="s-btn ghost sm" onClick={onDone}>{t('Abbrechen')}</button></div>
+      {!visit && <label className="s-inline">{t('Personen')} <input type="number" min={1} max={30} value={guests} onChange={(e) => setGuests(+e.target.value || 1)} /></label>}
+      <div className="s-chips">{svc.data.cats.map((c) => <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>{tx(c.name, getStaffLang())}</button>)}</div>
       <div className="s-pad-list">
         {items.filter((i) => i.category_id === cat).map((i) => {
           const q = cart[i.id] || 0;
           return (
             <div key={i.id} className={`s-pad-item ${i.sold_out ? 'out' : ''}`}>
-              <span>{tx(i.name, 'de')}<small>{eur(i.price_cents)}{i.sold_out ? ' · aus' : ''}</small></span>
+              <span>{tx(i.name, getStaffLang())}<small>{eur(i.price_cents)}{i.sold_out ? ` · ${t('aus')}` : ''}</small></span>
               <div className="s-step">
                 {q > 0 && <><button onClick={() => setCart((c) => ({ ...c, [i.id]: q - 1 }))}>−</button><b>{q}</b></>}
                 <button className="p" disabled={i.sold_out} onClick={() => setCart((c) => ({ ...c, [i.id]: q + 1 }))}>+</button>
@@ -255,9 +266,9 @@ function OrderPad({ svc, table, visit, onDone }: { svc: Svc; table: TableRow; vi
           );
         })}
       </div>
-      <input className="s-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Hinweis für die Küche (optional)" />
+      <input className="s-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder={t('Hinweis für die Küche (optional)')} />
       <button className="s-btn primary wide" disabled={busy || !lines.length} onClick={submit}>
-        {lines.length ? `${lines.reduce((a, [, q]) => a + q, 0)} Positionen senden · ${eur(sum)}` : 'Gerichte wählen'}
+        {lines.length ? t('{n} Positionen senden · {s}', { n: lines.reduce((a, [, q]) => a + q, 0), s: eur(sum) }) : t('Gerichte wählen')}
       </button>
     </div>
   );
@@ -267,16 +278,16 @@ function OrderPad({ svc, table, visit, onDone }: { svc: Svc; table: TableRow; vi
 export function Orders({ svc }: { svc: Svc }) {
   const o = svc.data.orders;
   const cols: [string, Order[]][] = [
-    ['Neu', o.filter((x) => x.status === 'new')],
-    ['Fertig zum Servieren', o.filter((x) => x.status === 'ready')],
-    ['In Arbeit', o.filter((x) => x.status === 'accepted')],
+    [t('Neu'), o.filter((x) => x.status === 'new')],
+    [t('Fertig zum Servieren'), o.filter((x) => x.status === 'ready')],
+    [t('In Arbeit'), o.filter((x) => x.status === 'accepted')],
   ];
   return (
     <div className="s-cols">
       {cols.map(([title, list]) => (
         <section key={title}>
           <h2>{title} <span>{list.length}</span></h2>
-          {list.length ? list.map((x) => <OrderCard key={x.id} svc={svc} order={x} />) : <p className="s-empty">Nichts offen.</p>}
+          {list.length ? list.map((x) => <OrderCard key={x.id} svc={svc} order={x} />) : <p className="s-empty">{t('Nichts offen.')}</p>}
         </section>
       ))}
     </div>
@@ -292,7 +303,7 @@ export function Kitchen({ svc }: { svc: Svc }) {
     .sort((a, b) => (a.accepted_at || a.created_at).localeCompare(b.accepted_at || b.created_at));
   return (
     <div className="s-kds">
-      {list.length ? list.map((o) => <OrderCard key={o.id} svc={svc} order={o} kitchen />) : <p className="s-empty big">Keine offenen Bestellungen. 👨‍🍳</p>}
+      {list.length ? list.map((o) => <OrderCard key={o.id} svc={svc} order={o} kitchen />) : <p className="s-empty big">{t('Keine offenen Bestellungen. 👨‍🍳')}</p>}
     </div>
   );
 }
@@ -301,14 +312,14 @@ export function Kitchen({ svc }: { svc: Svc }) {
 export function MenuToggles({ svc }: { svc: Svc }) {
   return (
     <div className="s-menu">
-      <p className="s-hint">Tippen Sie auf ein Gericht, um es für heute als <b>ausverkauft</b> zu markieren. Gäste sehen es sofort.</p>
+      <p className="s-hint">{t('Tippen Sie auf ein Gericht, um es für heute als ausverkauft zu markieren. Gäste sehen es sofort.')}</p>
       {svc.data.cats.map((c) => (
         <section key={c.id}>
-          <h3>{tx(c.name, 'de')}</h3>
+          <h3>{tx(c.name, getStaffLang())}</h3>
           {svc.data.menu.filter((i) => i.category_id === c.id).map((i) => (
             <button key={i.id} className={`s-toggle ${i.sold_out ? 'off' : ''}`}
               onClick={async () => { if (await call('staff_set_sold_out', { p_item: i.id, p_sold_out: !i.sold_out })) svc.reload(); }}>
-              <span>{tx(i.name, 'de')}</span><em>{i.sold_out ? 'Ausverkauft' : 'Verfügbar'}</em>
+              <span>{tx(i.name, getStaffLang())}</span><em>{i.sold_out ? t('Ausverkauft') : t('Verfügbar')}</em>
             </button>
           ))}
         </section>
@@ -330,16 +341,16 @@ export function QrCodes({ svc }: { svc: Svc }) {
   return (
     <div className="s-qr">
       <div className="s-qr-head no-print">
-        <p className="s-hint">Jeder Tisch hat einen eigenen Code mit geheimem Schlüssel. So kann niemand von außerhalb „an Tisch 7“ bestellen. Drucken, ausschneiden und auf die Tische stellen.</p>
-        <button className="s-btn primary" onClick={() => window.print()}>Drucken</button>
+        <p className="s-hint">{t('Jeder Tisch hat einen eigenen Code mit geheimem Schlüssel. So kann niemand von außerhalb „an Tisch 7“ bestellen. Drucken, ausschneiden und auf die Tische stellen.')}</p>
+        <button className="s-btn primary" onClick={() => window.print()}>{t('Drucken')}</button>
       </div>
       <div className="s-qr-grid">
-        {svc.data.tables.map((t) => (
-          <figure key={t.id} className="s-qr-card">
-            <figcaption><b>{svc.data.restaurant?.name}</b><span>Tisch {t.number}</span></figcaption>
-            {imgs[t.id] ? <img src={imgs[t.id]} alt={`QR-Code Tisch ${t.number}`} /> : <div className="ph" />}
-            <small>Scannen · Speisekarte · Bestellen</small>
-            <a className="no-print" href={links[t.id]} target="_blank" rel="noreferrer">Link öffnen</a>
+        {svc.data.tables.map((tb) => (
+          <figure key={tb.id} className="s-qr-card">
+            <figcaption><b>{svc.data.restaurant?.name}</b><span>{t('Tisch {n}', { n: tb.number })}</span></figcaption>
+            {imgs[tb.id] ? <img src={imgs[tb.id]} alt={`QR · ${t('Tisch {n}', { n: tb.number })}`} /> : <div className="ph" />}
+            <small>{t('Scannen · Speisekarte · Bestellen')}</small>
+            <a className="no-print" href={links[tb.id]} target="_blank" rel="noreferrer">{t('Link öffnen')}</a>
           </figure>
         ))}
       </div>
