@@ -23,12 +23,16 @@ npm run qa             # comprobación automática (necesita npm run preview en 
 ```
 
 ## Formulario
-Pon la dirección que recibe las solicitudes en `VITE_FORM_ENDPOINT` (archivo `.env`), por ejemplo un webhook de n8n que mande el aviso a info@abwebsolutions.cloud y la confirmación al cliente. Recibe un POST JSON con `name, restaurant, email, phone, paket, message, consent, quelle, zeit`. Sin endpoint, el formulario muestra teléfono y email.
+`VITE_FORM_ENDPOINT` (archivo `.env`, copia de `.env.example`) apunta al webhook de n8n `https://n8n.srv1235017.hstgr.cloud/webhook/gastro-anfrage`. El JSON que envía y el workflow importable están en `../n8n/` (`README.md` y `gastro-anfrage.json`). Sin endpoint, el formulario muestra teléfono y email.
 
-## Pendiente antes de publicar
-- Endpoint del formulario (n8n o Supabase) y prueba real de los dos emails.
-- Datenschutz de abwebsolutions.cloud: añadir Supabase (Frankfurt), asistente de voz y el formulario de Gastro.
-- Subdominio `gastro.abwebsolutions.cloud` (canonical, sitemap y robots ya lo usan).
+## Dominios
+Vienen de `../dominios.json` (un solo sitio para la web y la app). `vite.config.js` los pone en `index.html` (canonical, og), en `site.js` (`__DOMAINS__`) y crea `robots.txt` y `sitemap.xml` al construir.
+
+## Qué se promete
+Cada plan promete solo lo que la app hace hoy (ver `src/content/site.js`): Basic = carta por QR; Pro = además pedido desde la mesa, chat con traducción, pedir la cuenta y app de camarero y cocina. Reservas, conexión con la caja y Chef-Portal están en `comingSoon` («Demnächst»), sin precio. La página `/portal` es una **Vorschau mit Beispieldaten**. No muevas nada de `comingSoon` a los planes hasta que exista en la app.
+
+## Publicar
+Ver `../PUBLICAR.md`.
 
 ## Live-Demo (/demo)
 

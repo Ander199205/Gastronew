@@ -4,7 +4,7 @@
 import { chromium } from 'playwright'
 
 const BASE = process.argv[2] || 'http://localhost:4173'
-const PAGES = ['/', '/funktionen', '/reservierung', '/preise', '/kontakt', '/demo', '/portal']
+const PAGES = ['/', '/funktionen', '/preise', '/kontakt', '/demo', '/portal']
 const WIDTHS = [375, 768, 1200, 1440]
 const SHOTS = process.env.SHOTS || ''
 const host = new URL(BASE).host

@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { m, useReducedMotion } from 'framer-motion'
-import { company, contact, demo, form as formCfg, hero, modules, problems, reservation } from '../content/site.js'
-import { Faq, FinalCta, ModuleGrid, Pricing, ReservationDemo } from '../components/sections.jsx'
+import { company, contact, demo, form as formCfg, hero, modules, problems, site } from '../content/site.js'
+import { ComingSoon, Faq, FinalCta, ModuleGrid, Pricing } from '../components/sections.jsx'
 import { Btn, Checks, Heading, Icon, Reveal, Section } from '../components/ui.jsx'
 
 const img = (p) => import.meta.env.BASE_URL + p
@@ -56,28 +56,20 @@ export function Home() {
       <ModuleGrid />
       <Section>
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-          <div>
-            <Heading eyebrow={reservation.eyebrow} title={reservation.title} highlight={reservation.highlight} lead={reservation.lead} />
-            <Btn to="/reservierung" variant="sec" arrow>So funktioniert die Reservierung</Btn>
-          </div>
-          <Reveal><ReservationDemo note={reservation.demoNote} /></Reveal>
-        </div>
-      </Section>
-      <Section>
-        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
           <Reveal className="order-2 lg:order-1">
             <img src={img('img/risotto.webp')} alt="Risotto mit Pilzen auf einem Teller, Beispielgericht aus der Speisekarte" width="1200" height="801" loading="lazy" className="aspect-[3/2] w-full rounded-bento border border-line2 object-cover shadow-lift" />
           </Reveal>
           <div className="order-1 lg:order-2">
-            <Heading eyebrow="Chef-Portal" title="Alles auf einem Bildschirm." highlight="Deine Kasse bleibt." lead="Tischplan live, Bestellungen, Reservierungen, Anrufe des Sprachassistenten, Umsatz und Team. Auf dem Computer, dem Tablet oder dem Handy. Die Rechnung jedes Tisches geht mit einem Klick an deine Kasse." />
+            <Heading eyebrow="Live-Demo" title="Vom QR-Code bis zur Küche." highlight="Probier es selbst aus." lead="Du bist Gast, Kellnerin und Küche zugleich: Bestellung aufgeben, im Chat schreiben, Rechnung anfordern. Mit dem Beispielrestaurant Casa Lucía." />
             <div className="flex flex-wrap gap-3">
-              <Btn to="/portal" arrow>Chef-Portal ausprobieren</Btn>
-              <Btn to="/demo" variant="sec">Live-Demo: Gast, Kellnerin, Küche</Btn>
+              <Btn to="/demo" arrow>Live-Demo öffnen</Btn>
+              <Btn to="/funktionen" variant="sec">Alle Funktionen</Btn>
             </div>
           </div>
         </div>
       </Section>
       <Pricing />
+      <ComingSoon />
       <Faq />
       <FinalCta />
     </>
@@ -88,36 +80,18 @@ export function Funktionen() {
   return (
     <>
       <section className="container-x pb-2 pt-12 sm:pt-20">
-        <Heading as="h1" eyebrow="Funktionen" title="Alles, was dein Restaurant" highlight="digital braucht." lead="Sechs Bausteine in einem System. Jeder funktioniert allein, zusammen sparen sie dir die meiste Zeit." />
+        <Heading as="h1" eyebrow="Funktionen" title="Alles, was dein Restaurant" highlight="digital braucht." lead="Hier steht, was abWeb Gastro heute kann und in welchem Paket es steckt. Was noch in Entwicklung ist, findest du unten unter „Demnächst“." />
       </section>
       <ModuleGrid detailed />
+      <ComingSoon />
       <FinalCta />
     </>
   )
 }
 
+// Die Reservierung ist noch in Entwicklung: alte Links führen zu „Demnächst“.
 export function Reservierung() {
-  return (
-    <>
-      <section className="container-x grid items-center gap-8 pb-4 pt-12 sm:pt-20 lg:grid-cols-2 lg:gap-14">
-        <Heading as="h1" eyebrow={reservation.eyebrow} title={reservation.title} highlight={reservation.highlight} lead={reservation.lead} />
-        <ReservationDemo note={reservation.demoNote} />
-      </section>
-      <Section>
-        <Heading eyebrow="So läuft es ab" title="Vom Anruf bis zum Tisch" highlight="in vier Schritten." />
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {reservation.steps.map((s, i) => (
-            <Reveal as="li" key={s.title} delay={0.06 * i} className={(i === 1 ? 'tile-blue' : 'glass') + ' flex flex-col gap-2 p-6'}>
-              <i className={'mb-2 grid h-10 w-10 place-items-center rounded-full font-bold not-italic ' + (i === 1 ? 'bg-white text-blue-deep' : 'bg-blue text-white')}>{i + 1}</i>
-              <b className="text-lg">{s.title}</b><span className={i === 1 ? 'text-[#dbe7ff]' : 'text-mut'}>{s.text}</span>
-            </Reveal>
-          ))}
-        </ol>
-      </Section>
-      <Faq items={reservation.faq} title="Fragen zur Reservierung" id="fragen-reservierung" />
-      <FinalCta />
-    </>
-  )
+  return <Navigate to="/funktionen#demnaechst" replace />
 }
 
 export function Preise() {
@@ -128,17 +102,18 @@ export function Preise() {
       </section>
       <Pricing />
       <Section>
-        <Heading eyebrow="Bausteine" title="Was in welchem Paket steckt" />
+        <Heading eyebrow="Bausteine" title="Was in welchem Paket steckt" lead="Reservierung, Kassen-Anbindung und Chef-Portal sind noch in Entwicklung und in keinem Paket enthalten." />
         <div className="glass overflow-x-auto rounded-2xl">
           <table className="w-full min-w-[460px] border-collapse text-[15px]">
             <thead><tr className="text-left text-xs uppercase tracking-[.06em] text-mut">{['Baustein', 'Basic', 'Pro'].map((h) => <th key={h} scope="col" className="border-b border-line px-5 py-3.5 font-semibold">{h}</th>)}</tr></thead>
             <tbody>{modules.map((m) => {
-              const inBasic = ['karte', 'bestellung', 'team'].includes(m.id)
+              const inBasic = m.tag === 'Basic'
               return <tr key={m.id} className="border-b border-line last:border-0"><td className="px-5 py-3.5 font-semibold">{m.title}</td><td className="px-5 py-3.5 text-silver">{inBasic ? 'Inklusive' : '—'}</td><td className="px-5 py-3.5 text-silver">Inklusive</td></tr>
             })}</tbody>
           </table>
         </div>
       </Section>
+      <ComingSoon />
       <Faq />
     </>
   )
@@ -169,7 +144,7 @@ export function Kontakt() {
     try {
       const res = await fetch(formCfg.endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, quelle: 'gastro.abwebsolutions.cloud', zeit: new Date().toISOString() }),
+        body: JSON.stringify({ ...data, quelle: new URL(site.url).host, zeit: new Date().toISOString() }),
       })
       if (!res.ok) throw new Error(res.status)
       setState({ status: 'ok', name: data.name })
@@ -206,10 +181,10 @@ export function Kontakt() {
             </div>
             <F id="paket" label="Interesse an">
               <select id="paket" name="paket" defaultValue={params.get('paket') || 'pilot'} className="field-in">
-                <option value="pilot">Pilotmonat (150 €)</option><option value="basic">Basic</option><option value="pro">Pro</option><option value="reservierung">Nur Reservierung 24/7</option>
+                <option value="pilot">Pilotmonat (150 €)</option><option value="basic">Basic</option><option value="pro">Pro</option><option value="demnaechst">Demnächst: Reservierung, Kasse, Chef-Portal</option>
               </select>
             </F>
-            <F id="message" label="Nachricht"><textarea id="message" name="message" rows="4" className="field-in" placeholder="Zum Beispiel: 60 Plätze, wir haben eine Kasse von …" /></F>
+            <F id="message" label="Nachricht"><textarea id="message" name="message" rows="4" className="field-in" placeholder="Zum Beispiel: 60 Plätze, viele Gäste aus dem Ausland …" /></F>
             <input className="hp absolute -left-[9999px] h-px w-px opacity-0" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" />
             <label className="flex items-start gap-3 text-sm text-silver">
               <input type="checkbox" name="consent" aria-invalid={!!errors.consent} className="mt-0.5 h-5 w-5 shrink-0 accent-blue" />

@@ -28,8 +28,8 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <Suspense fallback={<div className="boot">…</div>}>
         <Routes>
-          {/* portal.abwebsolutions.cloud abre directamente el abWeb Portal */}
-          <Route path="/" element={window.location.hostname.startsWith('portal.') ? <Navigate to="/portal" replace /> : <Home />} />
+          {/* en el dominio de la app (dominios.json, portal.…) la raíz abre directamente el abWeb Portal */}
+          <Route path="/" element={window.location.host === new URL(__DOMAINS__.app).host || window.location.hostname.startsWith('portal.') ? <Navigate to="/portal" replace /> : <Home />} />
           {/* carta del cliente: /r/casalucia/mesa/7?k=CLAVE (el QR de cada mesa) */}
           <Route path="/r/:slug" element={<GuestApp />} />
           <Route path="/r/:slug/bestaetigen" element={<ConfirmPage />} />

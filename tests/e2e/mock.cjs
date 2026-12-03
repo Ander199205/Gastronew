@@ -25,6 +25,7 @@ function filt(rows, params) {
 }
 function visitByToken(t) { return db.visits.find(v => v.guest_token === t); }
 function insertOrder(v, items, note, source, staff) {
+  if (db.restaurants[0].plan !== 'mesa') throw new Error('ordering_disabled');
   const num = db.orders.length + 1;
   const o = { id: id('o'), restaurant_id: 'r1', visit_id: v.id, table_id: v.table_id, number: num, source, created_by: staff, status: source === 'waiter' ? 'accepted' : 'new', note, created_at: now(), accepted_at: source === 'waiter' ? now() : null, ready_at: null, served_at: null };
   for (const l of items) {
@@ -39,6 +40,7 @@ function insertOrder(v, items, note, source, staff) {
 const rpc = {
   guest_open(a) {
     if (!a.p_accept) throw new Error('terms_required');
+    if (db.restaurants[0].plan !== 'mesa') throw new Error('ordering_disabled');
     const t = db.tables.find(t => t.number === a.p_table && t.qr_key === a.p_key);
     if (!t) throw new Error('invalid_table');
     let v = db.visits.find(v => v.table_id === t.id && v.status !== 'closed');

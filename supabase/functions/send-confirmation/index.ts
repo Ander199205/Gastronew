@@ -2,7 +2,7 @@
 // Doble opt-in: cuando un cliente deja su e-mail, la base de datos (pg_net) llama aquí y se le envía
 // un enlace. Hasta que lo pulse no se le reconoce ni el personal ve su ficha.
 // Secretos: RESEND_API_KEY, MAIL_FROM ("Casa Lucía via abWeb <no-reply@abwebsolutions.cloud>"),
-//           PUBLIC_APP_URL (p. ej. https://gastro.abwebsolutions.cloud).
+//           PUBLIC_APP_URL = el dominio «app» de dominios.json (hoy https://portal.abwebsolutions.cloud).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {

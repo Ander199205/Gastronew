@@ -72,6 +72,6 @@ export const errKey = (e: unknown) => {
   return m.split(':')[0].trim();
 };
 
-/** Enlace público a una ruta de la app (en la demo, un dominio de ejemplo). */
+/** Enlace público a una ruta de la app (en la demo, el dominio de la app de dominios.json). */
 export const guestUrl = (path: string) =>
-  import.meta.env.VITE_DEMO === '1' ? `https://gastro.abwebsolutions.cloud${path}` : `${window.location.origin}${path}`;
+  import.meta.env.VITE_DEMO === '1' ? `${__DOMAINS__.app}${path}` : `${window.location.origin}${path}`;

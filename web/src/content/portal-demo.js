@@ -1,4 +1,5 @@
 // ============================================================
+// Seit 03.12.2026: Beispieldaten für die VORSCHAU. Reservierung, Kasse, Umsatz und Personal gibt es im echten Produkt noch nicht.
 // Chef-Portal · Beispieldaten (Demo). Später kommen sie aus Supabase.
 // Module: active=true erscheint unter "Mein Restaurant",
 // active=false unter "Mehr für dein Restaurant" mit "Aktivieren".
@@ -18,7 +19,7 @@ export const portalModules = [
 ]
 
 // Welche Bausteine dieses Restaurant gebucht hat
-export const activeModules = { karte: true, bestellung: true, team: true, reservierung: true, portal: true, kasse: true }
+export const activeModules = { karte: true, verwaltung: true, bestellung: true, chat: true, team: true, reservierung: true, portal: true, kasse: true }
 
 export const kasse = {
   name: 'Deine Cloud-Kasse',

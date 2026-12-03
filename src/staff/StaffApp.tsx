@@ -170,6 +170,8 @@ function Signed({ userId, email }: { userId: string; email: string }) {
   const role = mine.role;
   const isManager = role === 'owner' || role === 'manager';
   const kitchenOnly = role === 'kitchen';
+  // Paket Basic ('carta'): nur Speisekarte. Tische, Bestellungen und Küche gehören zu Pro (die Datenbank blockt Bestellungen auch).
+  const basic = svc.data.restaurant?.plan === 'carta';
   const newCount = svc.data.orders.filter((o) => o.status === 'new').length;
   const unread = svc.data.messages.filter((m) => m.sender === 'guest' && !m.read_by_staff).length;
   const bills = svc.data.visits.filter((v) => v.status === 'bill_requested').length;
@@ -195,20 +197,21 @@ function Signed({ userId, email }: { userId: string; email: string }) {
         </div>
       </header>
       <nav className="s-tabs">
-        {!kitchenOnly && <NavLink to="/app/tische">{t('Tische')}{(unread + bills) > 0 && <i>{unread + bills}</i>}</NavLink>}
-        {!kitchenOnly && <NavLink to="/app/bestellungen">{t('Bestellungen')}{newCount > 0 && <i>{newCount}</i>}</NavLink>}
-        <NavLink to="/app/kueche">{t('Küche')}{kitchenCount > 0 && <i>{kitchenCount}</i>}</NavLink>
+        {!basic && !kitchenOnly && <NavLink to="/app/tische">{t('Tische')}{(unread + bills) > 0 && <i>{unread + bills}</i>}</NavLink>}
+        {!basic && !kitchenOnly && <NavLink to="/app/bestellungen">{t('Bestellungen')}{newCount > 0 && <i>{newCount}</i>}</NavLink>}
+        {!basic && <NavLink to="/app/kueche">{t('Küche')}{kitchenCount > 0 && <i>{kitchenCount}</i>}</NavLink>}
         <NavLink to="/app/karte">{t('Karte')}</NavLink>
         {isManager && <NavLink to="/app/qr">{t('QR-Codes')}</NavLink>}
         {isManager && <NavLink to="/app/verwaltung">{t('Verwaltung')}</NavLink>}
       </nav>
       <main className="s-main">
+        {basic && <div className="s-basic-note" role="note">{t('Paket Basic: Gäste sehen die Speisekarte, bestellen aber noch beim Personal. Bestellen vom Tisch, Chat, Rechnung anfordern sowie Kellner- und Küchen-App gibt es im Paket Pro.')}</div>}
         <Routes>
-          <Route index element={<Navigate to={kitchenOnly ? '/app/kueche' : '/app/tische'} replace />} />
-          <Route path="tische" element={<Tables svc={svc} />} />
-          <Route path="tische/:tableId" element={<Tables svc={svc} />} />
-          <Route path="bestellungen" element={<Orders svc={svc} />} />
-          <Route path="kueche" element={<Kitchen svc={svc} />} />
+          <Route index element={<Navigate to={basic ? '/app/karte' : kitchenOnly ? '/app/kueche' : '/app/tische'} replace />} />
+          <Route path="tische" element={basic ? <Navigate to="/app/karte" replace /> : <Tables svc={svc} />} />
+          <Route path="tische/:tableId" element={basic ? <Navigate to="/app/karte" replace /> : <Tables svc={svc} />} />
+          <Route path="bestellungen" element={basic ? <Navigate to="/app/karte" replace /> : <Orders svc={svc} />} />
+          <Route path="kueche" element={basic ? <Navigate to="/app/karte" replace /> : <Kitchen svc={svc} />} />
           <Route path="karte" element={<MenuToggles svc={svc} />} />
           <Route path="qr" element={isManager ? <QrCodes svc={svc} /> : <Navigate to="/app" replace />} />
           <Route path="verwaltung/*" element={isManager && rid ? <Manage rid={rid} role={role} onChanged={svc.reload} /> : <Navigate to="/app" replace />} />

@@ -96,6 +96,7 @@ export const DICT: Record<string, [string, string]> = {
   'Bestellungen': ['Orders', 'Pedidos'],
   'Küche': ['Kitchen', 'Cocina'],
   'Karte': ['Menu', 'Carta'],
+  'Paket Basic: Gäste sehen die Speisekarte, bestellen aber noch beim Personal. Bestellen vom Tisch, Chat, Rechnung anfordern sowie Kellner- und Küchen-App gibt es im Paket Pro.': ['Basic plan: guests see the menu but still order from your staff. Ordering from the table, chat, asking for the bill and the waiter and kitchen app are part of the Pro plan.', 'Plan Basic: los clientes ven la carta pero piden al personal. Pedir desde la mesa, el chat, pedir la cuenta y la app de camarero y cocina están en el plan Pro.'],
   'QR-Codes': ['QR codes', 'Códigos QR'],
   'Verwaltung': ['Management', 'Gestión'],
   'Inhaber': ['Owner', 'Dueño/a'],
