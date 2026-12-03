@@ -9,12 +9,12 @@ import '../styles/staff.css';
 import '../styles/manage.css';
 
 /**
- * abWeb Portal (portal.abwebsolutions.cloud): el único sitio desde el que abWeb entra a sus productos.
+ * abWeb Portal (dominio «app» de dominios.json): el único sitio desde el que abWeb entra a sus productos.
  * Hoy: abWeb Gastro (restaurantes, altas, montaje y traspaso). Para añadir otro producto, una entrada en PRODUCTS.
  */
 const PRODUCTS: { key: string; name: string; text: string; to?: string; href?: string }[] = [
   { key: 'gastro', name: 'abWeb Gastro', text: 'Restaurants anlegen, Speisekarte einrichten, übergeben. Plan und Status.', to: '/portal/gastro' },
-  { key: 'web', name: 'abwebsolutions.cloud', text: 'Die Website der Agentur.', href: 'https://abwebsolutions.cloud' },
+  { key: 'web', name: new URL(__DOMAINS__.agentur).host, text: 'Die Website der Agentur.', href: __DOMAINS__.agentur },
 ];
 
 export default function PortalApp() {

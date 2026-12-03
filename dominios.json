@@ -1,0 +1,6 @@
+{
+  "_info": "Único sitio con los dominios de abWeb Gastro. Si cambias algo aquí, vuelve a construir las dos partes (ver PUBLICAR.md).",
+  "web": "https://gastro.abwebsolutions.cloud",
+  "app": "https://portal.abwebsolutions.cloud",
+  "agentur": "https://abwebsolutions.cloud"
+}

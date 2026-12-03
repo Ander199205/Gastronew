@@ -7,7 +7,7 @@ Plataforma multi-restaurante de **abWeb solutions**: carta digital por QR, pedid
 | Ruta | Para quién | Idioma |
 |---|---|---|
 | `/r/<restaurante>/mesa/<n>?k=<clave>` | Cliente (QR de la mesa): check-in, carta con fotos y alérgenos, pedido, chat, cuenta, planes cerca | DE, EN, ES, IT, FR, TR |
-| `/r/<restaurante>` | Carta sin pedir (enlace web, plan Carta) | igual |
+| `/r/<restaurante>` | Carta sin pedir (enlace web y plan Basic) | igual |
 | `/app` | Personal: mesas, pedidos, cocina, agotados, QR de las mesas (PWA) | Alemán |
 | `/app/verwaltung` | Dueño o encargado: carta (platos, precios, IVA, fotos, alérgenos, idiomas), restaurante y diseño, mesas, planes cercanos, acceso de abWeb | Alemán |
 | `/portal` | **abWeb Portal** (portal.abwebsolutions.cloud): el único acceso de abWeb. Restaurantes, altas, montaje y traspaso | DE, EN, ES |
@@ -43,11 +43,13 @@ npm run test:e2e         # prueba de la interfaz con un Supabase simulado (neces
 - Restaurante de ejemplo: **Casa Lucía** (`supabase/seed.sql`, generado con `scripts/make_seed.py`; fotos en `public/seed/casalucia/`, licencia Unsplash).
 - Textos del cliente: `src/i18n/guest.ts`, generado con `npm run i18n`.
 
-## Publicar en Vercel
+## Planes
 
-1. Importar este repositorio en Vercel (framework: Vite).
-2. Variables de entorno: `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` (las de `.env.example`).
-3. `vercel.json` ya redirige todas las rutas a la SPA.
-4. Añadir también el dominio `portal.abwebsolutions.cloud` al mismo proyecto: en ese dominio la raíz abre el abWeb Portal.
-5. En Supabase → Authentication → URL Configuration, añadir los dominios a *Redirect URLs* (para el enlace de «Passwort vergessen?»).
-6. Imprimir los QR desde `/app/qr` (usuario con rol de dueño) **después** de publicar, porque el QR lleva el dominio.
+- **Basic** (`plan = 'carta'`): solo la carta. La base de datos no deja abrir mesas ni crear pedidos (`guest_open`, `staff_open_visit` y `_insert_order`), y la app del personal solo enseña Karte, QR-Codes y Verwaltung.
+- **Pro** (`plan = 'mesa'`): además pedido desde la mesa, chat con traducción, pedir la cuenta y app de servicio y cocina.
+
+## Dominios y publicación
+
+- Dominios en un solo sitio: `dominios.json` (web = gastro.abwebsolutions.cloud, app = portal.abwebsolutions.cloud).
+- Publicación en Hostinger: **`PUBLICAR.md`**. Las carpetas finales se crean con `bash scripts/hostinger.sh`.
+- Material para el cliente: `cliente/`. Texto para la Datenschutzerklärung: `DATENSCHUTZ-BAUSTEIN.md`.

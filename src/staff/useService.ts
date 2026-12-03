@@ -12,7 +12,7 @@ export interface ServiceData {
   staff: Staff[];
   menu: MenuItem[];
   cats: Category[];
-  restaurant: { id: string; slug: string; name: string } | null;
+  restaurant: { id: string; slug: string; name: string; plan?: 'carta' | 'mesa' } | null;
 }
 
 const EMPTY: ServiceData = { tables: [], visits: [], orders: [], items: [], messages: [], staff: [], menu: [], cats: [], restaurant: null };
@@ -27,7 +27,7 @@ export function useService(rid: string | null) {
   const load = useCallback(async () => {
     if (!rid) return;
     const [r, t, v, s, m, c] = await Promise.all([
-      supabase.from('restaurants').select('id,slug,name').eq('id', rid).single(),
+      supabase.from('restaurants').select('id,slug,name,plan').eq('id', rid).single(),
       supabase.from('tables').select('id,number,seats,qr_key,waiter_id,label').eq('restaurant_id', rid).eq('active', true).order('number'),
       supabase.from('visits').select('*').eq('restaurant_id', rid).neq('status', 'closed').order('created_at'),
       supabase.from('staff').select('id,restaurant_id,display_name,role').eq('restaurant_id', rid),

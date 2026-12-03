@@ -33,12 +33,12 @@ const check = (c, m) => { if (!c) { console.error('FALLO:', m); process.exitCode
   await g.getByRole('button', { name: 'Pedir la cuenta' }).click();
   await g.getByText('Pasa por caja, por favor.').waitFor();
   check(db.visits.find(v => v.guest_name === 'Marta').pay_at === 'counter', 'cuenta en caja');
-  await g.fill('.g-stay input[type=email]', 'marta@gmail.com');
+  await g.fill('.g-stay input[type=email]', 'marta@example.com');
   await g.locator('.g-stay .g-check input').check();
   await shot(g, '42-stay');
   await g.locator('.g-stay .g-btn').click();
   await g.waitForTimeout(600);
-  check(db.guest_profiles.some(p => p.email === 'marta@gmail.com'), 'perfil de habitual guardado');
+  check(db.guest_profiles.some(p => p.email === 'marta@example.com'), 'perfil de habitual guardado');
   const pk = await g.evaluate(() => localStorage.getItem('abg:pk:casalucia'));
   check(!!pk, 'llave del habitual en el móvil');
 
@@ -84,7 +84,7 @@ const check = (c, m) => { if (!c) { console.error('FALLO:', m); process.exitCode
   check((await s.locator('.s-regular').innerText()).includes('Paella'), 'personal ve ficha y favoritos del habitual');
   // seguridad (auditoría 1-12): otra persona escribe el e-mail de Marta desde otra mesa
   const intr = rpc.guest_open({ p_slug: 'casalucia', p_table: 9, p_key: 'key9', p_accept: true, p_guests: 2, p_lang: 'de' });
-  const fakeKey = rpc.guest_save_profile({ p_token: intr.token, p_email: 'marta@gmail.com', p_consent: true });
+  const fakeKey = rpc.guest_save_profile({ p_token: intr.token, p_email: 'marta@example.com', p_consent: true });
   const intrVisit = db.visits.find(v => v.guest_token === intr.token);
   check(!intrVisit.guest_profile_id, 'quien escribe un e-mail ajeno no queda unido a ese perfil');
   rpc.guest_forget({ p_profile_key: fakeKey });

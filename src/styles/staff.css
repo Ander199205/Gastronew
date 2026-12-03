@@ -170,3 +170,6 @@
 }
 .s-ok { color: #86efac !important; margin: 4px 0 0 !important; }
 .s-link { background: none; border: 0; color: var(--mu); text-decoration: underline; font-size: 13px; margin-top: 12px; cursor: pointer; }
+
+/* Paket Basic: Hinweis über dem Inhalt */
+.s-basic-note { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: rgba(47, 123, 255, .12); border: 1px solid rgba(47, 123, 255, .35); font-size: 14px; line-height: 1.45; }

@@ -1,10 +1,9 @@
-import { useState } from 'react'
-import { AnimatePresence, m } from 'framer-motion'
-import { faq as faqItems, finalCta, modules, modulesIntro, pricing, site } from '../content/site.js'
+import { Link } from 'react-router-dom'
+import { comingSoon, faq as faqItems, finalCta, modules, modulesIntro, pricing, site } from '../content/site.js'
 import { Btn, Checks, eur0, Heading, Icon, Reveal, Section } from './ui.jsx'
 
 // Rejilla bento: el primer bloque grande y azul, los demás de cristal con tamaños distintos
-const SPAN = ['md:col-span-2 md:row-span-2', '', '', 'md:col-span-2', 'md:col-span-2', 'md:col-span-2']
+const SPAN = ['md:col-span-2 md:row-span-2', 'md:col-span-2', '', '', 'md:col-span-4']
 export function ModuleGrid({ detailed }) {
   return (
     <Section id="module">
@@ -98,44 +97,26 @@ export function FinalCta() {
   )
 }
 
-// Widget de reserva (ejemplo, no guarda nada)
-export function ReservationDemo({ note }) {
-  const days = ['Fr 27.11.', 'Sa 28.11.', 'So 29.11.', 'Di 1.12.']
-  const slots = ['18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00']
-  const full = { 'Sa 28.11.': ['19:30', '20:00'] }
-  const [day, setDay] = useState(days[1])
-  const [pax, setPax] = useState(2)
-  const [slot, setSlot] = useState('')
-  const [done, setDone] = useState(false)
-  const chip = (on) => 'min-h-[44px] min-w-[44px] rounded-xl border px-3 text-sm font-semibold tabular-nums transition-colors disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 ' +
-    (on ? 'border-blue bg-blue text-white shadow-glow' : 'border-line2 bg-card2/70 text-ink hover:border-blue-2')
+// Demnächst: in Entwicklung, fuera de los planes y sin precio
+export function ComingSoon() {
   return (
-    <div className="glass-hi grid gap-4 p-5 sm:p-6">
-      <div className="flex items-baseline justify-between border-b border-line pb-3"><b className="font-head text-lg">Casa Lucía</b><span className="text-sm text-mut">Tisch reservieren</span></div>
-      <AnimatePresence mode="wait">
-        {done ? (
-          <m.div key="done" role="status" className="grid justify-items-start gap-3 py-2" initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-good/15 text-good"><Icon name="check" /></span>
-            <b className="text-lg">Reserviert: {day}, {slot} Uhr, {pax} Personen</b>
-            <p className="text-mut">So sieht die Bestätigung für deine Gäste aus. Im echten System bekommen sie eine E-Mail, und du siehst die Reservierung im Chef-Portal.</p>
-            <button type="button" className="btn-sec" onClick={() => { setDone(false); setSlot('') }}>Noch einmal ausprobieren</button>
-          </m.div>
-        ) : (
-          <m.form key="form" className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (slot) setDone(true) }} initial={{ opacity: 0.6 }} animate={{ opacity: 1 }}>
-            <fieldset className="min-w-0"><legend className="lbl mb-2">Tag</legend>
-              <div className="flex flex-wrap gap-2">{days.map((d) => <button type="button" key={d} className={chip(d === day)} aria-pressed={d === day} onClick={() => { setDay(d); setSlot('') }}>{d}</button>)}</div></fieldset>
-            <fieldset className="min-w-0"><legend className="lbl mb-2">Personen</legend>
-              <div className="flex flex-wrap gap-2">{[1, 2, 3, 4, 5, 6].map((n) => <button type="button" key={n} className={chip(n === pax)} aria-pressed={n === pax} onClick={() => setPax(n)}>{n}</button>)}</div></fieldset>
-            <fieldset className="min-w-0"><legend className="lbl mb-2">Uhrzeit</legend>
-              <div className="flex flex-wrap gap-2">{slots.map((s) => {
-                const isFull = (full[day] || []).includes(s)
-                return <button type="button" key={s} className={chip(s === slot)} disabled={isFull} aria-pressed={s === slot} title={isFull ? 'Ausgebucht' : undefined} onClick={() => setSlot(s)}>{s}</button>
-              })}</div></fieldset>
-            <button className="btn-pri w-full" type="submit" disabled={!slot}>{slot ? `Für ${slot} Uhr reservieren` : 'Uhrzeit wählen'}</button>
-            <p className="text-[13.5px] text-mut">{note}</p>
-          </m.form>
-        )}
-      </AnimatePresence>
-    </div>
+    <Section id="demnaechst">
+      <Heading eyebrow={comingSoon.eyebrow} title={comingSoon.title} highlight={comingSoon.highlight} lead={comingSoon.lead} />
+      <div className="grid gap-4 md:grid-cols-3">
+        {comingSoon.items.map((c, i) => (
+          <Reveal key={c.id} delay={0.05 * i}>
+            <article id={'demnaechst-' + c.id} className="flex h-full flex-col gap-3 rounded-bento border border-dashed border-line2 p-6">
+              <div className="flex items-center justify-between">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/5 text-silver"><Icon name={c.icon} /></span>
+                <span className="rounded-full border border-warn/60 px-3 py-0.5 text-xs font-semibold text-warn">{c.tag}</span>
+              </div>
+              <h3 className="text-xl font-bold">{c.title}</h3>
+              <p className="text-mut">{c.text}</p>
+              {c.link && <Link to={c.link.to} className="mt-auto text-[15px] font-semibold text-blue-2 underline">{c.link.label}</Link>}
+            </article>
+          </Reveal>
+        ))}
+      </div>
+    </Section>
   )
 }
