@@ -14,6 +14,8 @@ function filt(rows, params) {
       const x = r[k] === null || r[k] === undefined ? 'null' : String(r[k]);
       if (op === 'eq') return x === val;
       if (op === 'neq') return x !== val;
+      if (op === 'gte') return x >= val;
+      if (op === 'lt') return x < val;
       if (op === 'in') return val.replace(/^\(|\)$/g, '').split(',').map(s => s.replace(/"/g, '')).includes(x);
       return true;
     });
