@@ -7,14 +7,15 @@ import { NearbyEditor, TablesEditor } from './TablesNearbyEditor';
 import TeamEditor from './TeamEditor';
 import RegularsEditor from './RegularsEditor';
 import SupportAccess from './SupportAccess';
+import SalesReport from './SalesReport';
 import type { Staff } from '../../lib/types';
 import '../../styles/manage.css';
 import { t } from '../i18n';
 
-export type ManageTab = 'karte' | 'design' | 'tische' | 'tipps' | 'team' | 'stammgaeste' | 'zugriff';
+export type ManageTab = 'karte' | 'design' | 'tische' | 'tipps' | 'team' | 'stammgaeste' | 'umsatz' | 'zugriff';
 const TABS: [ManageTab, string][] = [
   ['karte', 'Speisekarte'], ['design', 'Restaurant & Design'], ['tische', 'Tische'], ['tipps', 'Tipps in der Nähe'],
-  ['team', 'Team'], ['stammgaeste', 'Stammgäste'], ['zugriff', 'Zugriff von abWeb'],
+  ['team', 'Team'], ['stammgaeste', 'Stammgäste'], ['umsatz', 'Umsatz'], ['zugriff', 'Zugriff von abWeb'],
 ];
 
 /**
@@ -48,6 +49,7 @@ export default function Manage({ rid, role, onChanged, base: path = '/app/verwal
         {tabs.includes('tipps') && <Route path="tipps" element={<NearbyEditor key={rid} rid={rid} languages={languages} base={base} />} />}
         {tabs.includes('stammgaeste') && <Route path="stammgaeste" element={<RegularsEditor key={rid} rid={rid} />} />}
         {tabs.includes('team') && <Route path="team" element={<TeamEditor key={rid} rid={rid} myRole={role} onSaved={onChanged} />} />}
+        {tabs.includes('umsatz') && <Route path="umsatz" element={<SalesReport key={rid} rid={rid} />} />}
         {tabs.includes('zugriff') && <Route path="zugriff" element={<SupportAccess key={rid} rid={rid} />} />}
         <Route path="*" element={<Navigate to={`${path}/${tabs[0]}`} replace />} />
       </Routes>

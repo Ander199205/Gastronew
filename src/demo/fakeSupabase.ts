@@ -50,7 +50,10 @@ class Query {
   neq(c: string, v: unknown) { this.filters.push((r) => String(r[c]) !== String(v)); return this; }
   in(c: string, vs: unknown[]) { const s = vs.map(String); this.filters.push((r) => s.includes(String(r[c]))); return this; }
   order(c: string, o?: { ascending?: boolean }) { this.sort = [c, o?.ascending !== false]; return this; }
+  gte(c: string, v: unknown) { this.filters.push((r) => String(r[c]) >= String(v)); return this; }
+  lt(c: string, v: unknown) { this.filters.push((r) => String(r[c]) < String(v)); return this; }
   limit() { return this; }
+  range() { return this; }
   update(p: unknown) { this.mode = 'update'; this.payload = p; return this; }
   insert(p: unknown) { this.mode = 'insert'; this.payload = p; return this; }
   delete() { this.mode = 'delete'; return this; }

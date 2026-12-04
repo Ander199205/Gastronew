@@ -6,10 +6,10 @@ Plataforma multi-restaurante de **abWeb solutions**: carta digital por QR, pedid
 
 | Ruta | Para quién | Idioma |
 |---|---|---|
-| `/r/<restaurante>/mesa/<n>?k=<clave>` | Cliente (QR de la mesa): check-in, carta con fotos y alérgenos, pedido, chat, cuenta, planes cerca | DE, EN, ES, IT, FR, TR |
+| `/r/<restaurante>/mesa/<n>?k=<clave>` | Cliente (QR de la mesa): check-in, carta con fotos y alérgenos (con filtro "Was vertragen Sie nicht?"), pedido con sugerencias "Passt dazu", chat, cuenta (con cuenta dividida), planes cerca | DE, EN, ES, IT, FR, TR |
 | `/r/<restaurante>` | Carta sin pedir (enlace web y plan Basic) | igual |
 | `/app` | Personal: mesas, pedidos, cocina, agotados, QR de las mesas (PWA) | Alemán |
-| `/app/verwaltung` | Dueño o encargado: carta (platos, precios, IVA, fotos, alérgenos, idiomas), restaurante y diseño, mesas, planes cercanos, acceso de abWeb | Alemán |
+| `/app/verwaltung` | Dueño o encargado: carta (platos, precios, IVA, fotos, alérgenos, idiomas), restaurante y diseño, mesas, planes cercanos, Umsatz (ventas y CSV para el Steuerberater), acceso de abWeb | Alemán |
 | `/portal` | **abWeb Portal** (portal.abwebsolutions.cloud): el único acceso de abWeb. Restaurantes, altas, montaje y traspaso | DE, EN, ES |
 
 ### Traspaso y acceso de soporte
