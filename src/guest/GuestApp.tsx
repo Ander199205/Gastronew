@@ -81,6 +81,15 @@ export default function GuestApp() {
   const [profileKey, setProfileKey] = useState<string | null>(() => store.get(pkKey));
   const [stayEmail, setStayEmail] = useState('');
   const [stayOk, setStayOk] = useState(false);
+  // alérgenos que el cliente evita (se guardan solo en su móvil)
+  const [avoid, setAvoid] = useState<string[]>(() => (store.get('abg:avoid') || '').split(',').filter((x) => /^[A-N]$/.test(x)));
+  const [avoidHide, setAvoidHide] = useState(() => store.get('abg:avoidHide') === '1');
+  const [avoidOpen, setAvoidOpen] = useState(false);
+  // cuenta dividida: solo se calcula en el móvil; se cobra en la caja o el terminal del restaurante
+  const [splitMode, setSplitMode] = useState<'none' | 'equal' | 'mine'>('none');
+  const [splitN, setSplitN] = useState(2);
+  const [mine, setMine] = useState<Record<string, number>>({});
+  const [splitSent, setSplitSent] = useState(false);
 
   const T = GUEST_I18N[lang];
   const g = useCallback((k: string, a?: Record<string, unknown>) => fill(GUEST_I18N[lang][k] ?? GUEST_I18N.de[k] ?? k, a), [lang]);
@@ -269,6 +278,11 @@ export default function GuestApp() {
 
   function changeLang(l: Lang) { store.set('abg:lang', l); setLang(l); }
 
+  function toggleAvoid(k: string) {
+    setAvoid((a) => { const n = a.includes(k) ? a.filter((x) => x !== k) : [...a, k].sort(); store.set('abg:avoid', n.join(',') || null); return n; });
+  }
+  function setHide(v: boolean) { setAvoidHide(v); store.set('abg:avoidHide', v ? '1' : null); }
+
   function toggleSave(id: string) {
     setSaved((s) => { const n = s.includes(id) ? s.filter((x) => x !== id) : [...s, id]; store.set('abg:saved', n.join(',')); return n; });
   }
@@ -278,13 +292,31 @@ export default function GuestApp() {
   const cartLines = Object.entries(cart).filter(([id, q]) => q > 0 && itemById[id]);
   const cartCount = cartLines.reduce((a, [, q]) => a + q, 0);
   const cartSum = cartLines.reduce((a, [id, q]) => a + itemById[id].price_cents * q, 0);
+  const hits = (i: MenuItem) => i.allergens.filter((a) => avoid.includes(a));
+  const fits = (i: MenuItem) => hits(i).length === 0;
+  const shown = (i: MenuItem) => !(avoidHide && avoid.length && !fits(i));
+  // "Passt dazu": bebidas si aún no hay ninguna; luego la siguiente categoría que falta (p. ej. postre tras el principal)
+  const suggestions = useMemo(() => {
+    const inCart = Object.entries(cart).filter(([id, q]) => q > 0 && itemById[id]).map(([id]) => itemById[id]);
+    if (!inCart.length) return [] as MenuItem[];
+    const ok = (i: MenuItem) => !i.sold_out && !cart[i.id] && !i.allergens.some((a) => avoid.includes(a));
+    const catPos = Object.fromEntries(cats.map((c) => [c.id, c.position]));
+    const usedCats = new Set(inCart.map((i) => i.category_id));
+    const out: MenuItem[] = [];
+    if (!inCart.some((i) => i.station === 'bar')) out.push(...items.filter((i) => i.station === 'bar' && ok(i)).slice(0, 2));
+    const maxPos = Math.max(...inCart.map((i) => catPos[i.category_id] ?? 0));
+    const next = cats.filter((c) => !usedCats.has(c.id) && c.position > maxPos)
+      .map((c) => items.find((i) => i.category_id === c.id && i.station === 'kitchen' && ok(i))).find(Boolean);
+    if (next) out.push(next);
+    return out.slice(0, 3);
+  }, [cart, items, cats, avoid, itemById]);
   const bill = useMemo(() => {
-    const lines: Record<string, { name: string; qty: number; cents: number; vat: number; id: string | null }> = {};
+    const lines: Record<string, { key: string; name: string; qty: number; cents: number; vat: number; id: string | null }> = {};
     for (const o of state?.orders || []) {
       if (o.status === 'cancelled') continue;
       for (const l of o.items || []) {
         const k = (l.item_id || l.name) + ':' + l.unit_price_cents;
-        lines[k] ??= { name: l.name, qty: 0, cents: 0, vat: l.vat_rate, id: l.item_id };
+        lines[k] ??= { key: k, name: l.name, qty: 0, cents: 0, vat: l.vat_rate, id: l.item_id };
         lines[k].qty += l.qty; lines[k].cents += l.qty * l.unit_price_cents;
       }
     }
@@ -293,6 +325,15 @@ export default function GuestApp() {
     const vat = (rate: number) => Math.round(arr.filter((l) => Number(l.vat) === rate).reduce((a, l) => a + l.cents, 0) * rate / (100 + rate));
     return { lines: arr, sum, vat7: vat(7), vat19: vat(19) };
   }, [state]);
+
+  async function sendSplit(body: string) {
+    if (!token) return;
+    setBusy(true);
+    const { error } = await supabase.rpc('guest_send_message', { p_token: token, p_body: body.slice(0, 500), p_phrase_key: null });
+    setBusy(false);
+    if (error) { flash(errText(error)); return; }
+    setSplitSent(true); flash(g('splitSentT')); refresh();
+  }
 
   // ------------------------------------------------------------ pantalla
   if (loadErr) return <div className="g-root g-center"><p>{g(loadErr)}</p></div>;
@@ -437,6 +478,56 @@ export default function GuestApp() {
   );
 
   // --- cuenta
+  const tipPct = billRequested ? (state?.visit.tip_percent ?? 0) : tip;
+  const withTip = (c: number) => c + Math.round(c * tipPct / 100);
+  const mineLines = bill.lines.filter((l) => (mine[l.key] || 0) > 0).map((l) => ({ l, q: Math.min(mine[l.key], l.qty) }));
+  const mineSum = mineLines.reduce((a, { l, q }) => a + Math.round(l.cents / l.qty) * q, 0);
+  const perHead = Math.ceil(withTip(bill.sum) / Math.max(1, splitN));
+  const splitEl = state && bill.lines.length > 0 && (
+    <section className="g-split">
+      <div className="g-tip"><span>{g('splitT')}</span>
+        <div className="g-seg">{(['none', 'equal', 'mine'] as const).map((m) => (
+          <button key={m} className={splitMode === m ? 'on' : ''} onClick={() => { setSplitMode(m); setSplitSent(false); if (m === 'equal') setSplitN((n) => (n === 2 && state.visit.guests > 1 ? state.visit.guests : n)); }}>{g(m === 'none' ? 'splitNone' : m === 'equal' ? 'splitEqual' : 'splitMine')}</button>
+        ))}</div>
+      </div>
+      {splitMode === 'equal' && (
+        <div className="g-split-box">
+          <div className="g-row">{g('splitPeople')}
+            <div className="g-step">
+              <button onClick={() => setSplitN((n) => Math.max(2, n - 1))} aria-label={g('less')}>−</button><b>{splitN}</b>
+              <button className="p" onClick={() => setSplitN((n) => Math.min(20, n + 1))} aria-label={g('more')}>+</button>
+            </div>
+          </div>
+          <div className="g-line total"><span /><span>{g('splitEach')}</span><span className="pr">{eur(perHead)}</span></div>
+          <button className="g-btn ghost" disabled={busy || splitSent} onClick={() => sendSplit(g('splitMsgEqual', { n: splitN, e: eur(perHead), t: eur(withTip(bill.sum)) }))}>{splitSent ? g('splitSentT') : g('splitSend')}</button>
+        </div>
+      )}
+      {splitMode === 'mine' && (
+        <div className="g-split-box">
+          <p className="g-muted">{g('splitMineS')}</p>
+          {bill.lines.map((l) => {
+            const q = Math.min(mine[l.key] || 0, l.qty);
+            return (
+              <div className="g-line" key={l.key}>
+                <span className="q">{q}/{l.qty}</span><span>{dishName(l.id, l.name)}</span>
+                <div className="g-step sm">
+                  <button onClick={() => { setSplitSent(false); setMine((m) => ({ ...m, [l.key]: Math.max(0, q - 1) })); }} aria-label={g('less')}>−</button>
+                  <button className="p" onClick={() => { setSplitSent(false); setMine((m) => ({ ...m, [l.key]: Math.min(l.qty, q + 1) })); }} aria-label={g('more')}>+</button>
+                </div>
+                <span className="pr">{eur(Math.round(l.cents / l.qty) * q)}</span>
+              </div>
+            );
+          })}
+          <div className="g-line total"><span /><span>{g('splitMyShare')}</span><span className="pr">{eur(withTip(mineSum))}</span></div>
+          {mineSum > 0 && <p className="g-muted">{g('splitRest', { e: eur(withTip(bill.sum - mineSum)) })}</p>}
+          <button className="g-btn ghost" disabled={busy || splitSent || !mineSum} onClick={() => sendSplit(g('splitMsgMine', {
+            l: mineLines.map(({ l, q }) => `${q}× ${dishName(l.id, l.name)}`).join(', '), e: eur(withTip(mineSum)),
+          }))}>{splitSent ? g('splitSentT') : g('splitSend')}</button>
+        </div>
+      )}
+      {splitMode !== 'none' && <p className="g-legal">{g('splitLegal')}</p>}
+    </section>
+  );
   const billEl = state && (
     <main className="g-col g-pad">
       <p className="g-eb">{g('checkout', { n: table })}</p>
@@ -455,6 +546,7 @@ export default function GuestApp() {
         )}
         <div className="g-line total"><span /><span>{g('total')}</span><span className="pr">{eur(bill.sum + Math.round(bill.sum * (billRequested ? state.visit.tip_percent : tip) / 100))}</span></div>
         <p className="g-legal">{g('preview')}</p>
+        {splitEl}
         {!billRequested && (
           <div className="g-tip"><span>{g('payWhere')}</span>
             <div className="g-seg">{(['table', 'counter'] as const).map((p) => <button key={p} className={payAt === p ? 'on' : ''} onClick={() => setPayAt(p)}>{g(p === 'table' ? 'payTable' : 'payCounter')}</button>)}</div>
@@ -477,7 +569,9 @@ export default function GuestApp() {
   );
 
   // --- carta
-  const visibleCats = cats.filter((c) => items.some((i) => i.category_id === c.id));
+  const visibleCats = cats.filter((c) => items.some((i) => i.category_id === c.id && shown(i)));
+  const menuAllergens = [...new Set(items.flatMap((i) => i.allergens))].filter((k) => /^[A-N]$/.test(k)).sort();
+  const alName = (k: string) => g(`al_${k}`);
   const menuEl = (
     <main className="g-col">
       {showCheckin && (
@@ -507,6 +601,15 @@ export default function GuestApp() {
           ))}
         </section>
       )}
+      {menuAllergens.length > 0 && (
+        <div className="g-avoid-bar g-pad-x">
+          <button className={`g-avoid-btn ${avoid.length ? 'on' : ''}`} onClick={() => setAvoidOpen(true)} aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z" /></svg>
+            {g('avoidBtn')}{avoid.length > 0 && <i>{avoid.length}</i>}
+          </button>
+          {avoid.length > 0 && <span className="g-muted">{g('avoidOk', { n: items.filter(fits).length, t: items.length })}</span>}
+        </div>
+      )}
       <nav className="g-cats" aria-label="Kategorien">
         {visibleCats.map((c) => (
           <a key={c.id} href={`#c-${c.id}`} className={activeCat === c.id ? 'on' : ''} onClick={() => setActiveCat(c.id)}>{tx(c.name, lang)}</a>
@@ -515,17 +618,19 @@ export default function GuestApp() {
       {visibleCats.map((c) => (
         <section key={c.id} id={`c-${c.id}`} className="g-sec">
           <h2>{tx(c.name, lang)}</h2>
-          {items.filter((i) => i.category_id === c.id).map((i) => {
+          {items.filter((i) => i.category_id === c.id && shown(i)).map((i) => {
             const q = cart[i.id] || 0;
+            const bad = hits(i);
             return (
-              <article key={i.id} className={`g-item ${i.sold_out ? 'out' : ''}`}>
+              <article key={i.id} className={`g-item ${i.sold_out ? 'out' : ''} ${bad.length ? 'avoid' : ''}`}>
                 {i.photo_url && <img className="g-ph" src={i.photo_url} alt="" width={104} height={104} loading="lazy" decoding="async" />}
                 <div className="g-item-body">
                   <h3>{itemName(i)}</h3>
                   <p>{tx(i.description, lang)}</p>
                   <div className="g-tags">
                     {i.vegetarian && <span className="veg" title="vegetarisch">{i.vegan ? 'vegan' : 'veg'}</span>}
-                    {i.allergens.length > 0 && <span className="al" title={g('allergens')}>{i.allergens.join(', ')}</span>}
+                    {bad.length > 0 && <span className="warn">⚠ {g('avoidHas', { a: bad.map(alName).join(', ') })}</span>}
+                    {i.allergens.length > 0 && <span className="al" title={i.allergens.map(alName).join(', ')}>{i.allergens.join(', ')}</span>}
                   </div>
                   <div className="g-item-foot">
                     <b>{eur(i.price_cents)}</b>
@@ -578,6 +683,19 @@ export default function GuestApp() {
                 <span className="pr">{eur(itemById[id].price_cents * q)}</span>
               </div>
             )) : <p className="g-muted">{g('noneSel')}</p>}
+            {suggestions.length > 0 && (
+              <div className="g-fits">
+                <p className="g-eb">{g('fitsT')}</p>
+                <div className="g-fits-row">
+                  {suggestions.map((i) => (
+                    <button key={i.id} className="g-fit" onClick={() => setCart((c) => ({ ...c, [i.id]: 1 }))} aria-label={g('add', { n: itemName(i) })}>
+                      {i.photo_url && <img src={i.photo_url} alt="" width={44} height={44} loading="lazy" />}
+                      <span><b>{itemName(i)}</b><small>{eur(i.price_cents)}</small></span><em aria-hidden="true">+</em>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <label className="g-field">{g('noteL')}<textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={2} placeholder={g('notePh')} /></label>
             <div className="g-line total"><span /><span>{g('sum')}</span><span className="pr">{eur(cartSum)}</span></div>
             <button className="g-btn" disabled={busy || !cartLines.length} onClick={sendOrder}>{g('sendOrder')}</button>
@@ -585,6 +703,27 @@ export default function GuestApp() {
         </div>
       )}
 
+      {avoidOpen && (
+        <div className="g-sheet-bg" onClick={() => setAvoidOpen(false)}>
+          <div className="g-sheet" role="dialog" aria-label={g('avoidT')} onClick={(e) => e.stopPropagation()}>
+            <h2 className="g-h sm">{g('avoidT')}</h2>
+            <p className="g-muted">{g('avoidS')}</p>
+            <div className="g-avoid-chips">
+              {menuAllergens.map((k) => (
+                <button key={k} className={avoid.includes(k) ? 'on' : ''} aria-pressed={avoid.includes(k)} onClick={() => toggleAvoid(k)}>
+                  <b>{k}</b> {alName(k)}
+                </button>
+              ))}
+            </div>
+            <label className="g-check"><input type="checkbox" checked={avoidHide} onChange={(e) => setHide(e.target.checked)} /><span>{g('avoidHide')}</span></label>
+            {avoid.length > 0 && <p className="g-muted">{g('avoidOk', { n: items.filter(fits).length, t: items.length })}</p>}
+            <div className="g-row">
+              <button className="g-link" disabled={!avoid.length} onClick={() => { setAvoid([]); store.set('abg:avoid', null); }}>{g('avoidClear')}</button>
+              <button className="g-btn sm" onClick={() => setAvoidOpen(false)}>{g('avoidDone')}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {termsEl}
       {checkedIn && (
         <nav className="g-nav" aria-label="Navigation">

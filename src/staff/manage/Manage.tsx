@@ -6,11 +6,12 @@ import MenuEditor from './MenuEditor';
 import { NearbyEditor, TablesEditor } from './TablesNearbyEditor';
 import TeamEditor from './TeamEditor';
 import RegularsEditor from './RegularsEditor';
+import SalesReport from './SalesReport';
 import type { Staff } from '../../lib/types';
 import '../../styles/manage.css';
 import { t } from '../i18n';
 
-/** Verwaltung für Inhaber und Leitung: Speisekarte, Design, Tische, Tipps, Team. */
+/** Verwaltung für Inhaber und Leitung: Speisekarte, Design, Tische, Tipps, Team, Umsatz. */
 export default function Manage({ rid, role, onChanged }: { rid: string; role: Staff['role']; onChanged: () => void }) {
   const [languages, setLanguages] = useState<string[]>(['de']);
   const [base, setBase] = useState('de');
@@ -32,6 +33,7 @@ export default function Manage({ rid, role, onChanged }: { rid: string; role: St
         <NavLink to="/app/verwaltung/tipps">{t('Tipps in der Nähe')}</NavLink>
         <NavLink to="/app/verwaltung/team">{t('Team')}</NavLink>
         <NavLink to="/app/verwaltung/stammgaeste">{t('Stammgäste')}</NavLink>
+        <NavLink to="/app/verwaltung/umsatz">{t('Umsatz')}</NavLink>
       </nav>
       <Routes>
         <Route index element={<Navigate to="karte" replace />} />
@@ -40,6 +42,7 @@ export default function Manage({ rid, role, onChanged }: { rid: string; role: St
         <Route path="tische" element={<TablesEditor key={rid} rid={rid} onSaved={saved} />} />
         <Route path="tipps" element={<NearbyEditor key={rid} rid={rid} languages={languages} base={base} />} />
         <Route path="stammgaeste" element={<RegularsEditor key={rid} rid={rid} />} />
+        <Route path="umsatz" element={<SalesReport key={rid} rid={rid} />} />
         <Route path="team" element={<TeamEditor key={rid} rid={rid} myRole={role} onSaved={onChanged} />} />
       </Routes>
     </div>
