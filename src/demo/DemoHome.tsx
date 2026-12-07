@@ -12,10 +12,10 @@ const ChefApp = lazy(() => import('../sections/chef/ChefApp'));
 const PortalApp = lazy(() => import('../portal/PortalApp'));
 
 const ROLES = [
-  { k: 'carmen', label: 'Camarera (Carmen)', path: '/kellner/tische' },
-  { k: 'kueche', label: 'Cocina', path: '/kueche' },
-  { k: 'lucia', label: 'Dueña (Lucía): Chef-Portal', path: '/chef' },
-  { k: 'admin', label: 'abWeb (tú): abWeb Portal', path: '/portal/gastro' },
+  { k: 'carmen', label: '2 · Camarera (Carmen)', path: '/kellner/tische' },
+  { k: 'kueche', label: '3 · Cocina', path: '/kueche' },
+  { k: 'lucia', label: '4 · Chef-Portal (Lucía)', path: '/chef' },
+  { k: 'admin', label: '5 · abWeb Portal (tú)', path: '/portal/gastro' },
 ];
 
 /** Demo: el móvil del cliente y la app del personal, lado a lado y conectados (mismo Supabase simulado). */
@@ -31,11 +31,11 @@ export default function DemoHome() {
   return (
     <div className="d-root">
       <header className="d-head">
-        <div className="d-brand"><span className="ab">ab</span><div><b>abWeb Gastro</b><small>Demo con datos de prueba · Casa Lucía, mesa 7</small></div></div>
+        <div className="d-brand"><span className="ab">ab</span><div><b>abWeb Gastro</b><small>Prueba de las 5 secciones · Casa Lucía, mesa 7</small></div></div>
         <button className="d-reset" onClick={reset}>Reiniciar demo</button>
       </header>
       <p className="d-intro">
-        Es la app real con datos de prueba que solo viven en esta página. Pide desde el móvil del cliente y mira cómo llega a la camarera. Cambia a <b>Cocina</b> para marcar el plato como listo, a <b>Dueña</b> para editar la carta, los colores y el equipo, o a <b>abWeb</b> para ver tu panel con todos los restaurantes.
+        Es la app real, ya separada en secciones, con datos de prueba que solo viven en esta página. A la izquierda, <b>1 · Speisekarte</b>: pide desde el móvil del cliente. A la derecha elige quién eres: la <b>camarera</b> recibe el pedido y el chat, la <b>cocina</b> lo marca como listo, en el <b>Chef-Portal</b> cambias carta, estilo de carta, equipo y Umsatz, y en el <b>abWeb Portal</b> ves todos los restaurantes. El personal puede cambiar entre los 6 idiomas (menú ☰).
       </p>
       <div className="d-tabs" role="tablist">
         <button className={tab === 'guest' ? 'on' : ''} onClick={() => setTab('guest')}>Cliente</button>
@@ -43,7 +43,7 @@ export default function DemoHome() {
       </div>
       <main className="d-stage">
         <section className={`d-col phone ${tab === 'guest' ? 'show' : ''}`}>
-          <h2>Cliente <small>ha escaneado el QR de la mesa 7</small></h2>
+          <h2>1 · Speisekarte <small>el cliente ha escaneado el QR de la mesa 7</small></h2>
           <div className="d-frame phone"><div className="d-screen">
             <MemoryRouter key={`g${v}`} initialEntries={['/r/casalucia/mesa/7?k=key7']}>
               <Suspense fallback={null}><Routes><Route path="/r/:slug/mesa/:table" element={<GuestApp />} /></Routes></Suspense>
