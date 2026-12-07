@@ -1,0 +1,22 @@
+/* Chef-Portal: Navigation an der Seite (am Handy aufklappbar), Inhalt rechts */
+.c-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: calc(100vh - 56px); }
+.c-side { position: sticky; top: 56px; align-self: start; height: calc(100vh - 56px); overflow-y: auto; padding: 14px 10px 24px; border-right: 1px solid #1a2840; background: var(--sf); }
+.c-side p { margin: 16px 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); }
+.c-side a { display: block; padding: 9px 12px; border-radius: 10px; color: var(--tx); text-decoration: none; font-size: 14.5px; font-weight: 600; }
+.c-side a:hover { background: var(--sf2); }
+.c-side a.active { background: var(--bl); color: #fff; }
+.c-areas a { color: var(--mu); font-weight: 500; }
+.c-main { padding: 18px 20px 40px; min-width: 0; }
+.c-over { max-width: 980px; }
+.c-over h1 { margin: 4px 0 6px; font-size: 28px; }
+.c-over .r-kpis { margin: 16px 0 6px; }
+.c-navbtn, .c-account-m { display: none; }
+@media (max-width: 860px) {
+  .c-layout { grid-template-columns: 1fr; }
+  .c-navbtn { display: inline-block; }
+  .c-account { display: none; }
+  .c-side { display: none; position: fixed; z-index: 30; inset: 56px 0 0 0; height: auto; border-right: 0; }
+  .c-side.open { display: block; }
+  .c-account-m { display: block; margin: 18px 10px 0; }
+  .c-main { padding: 14px 16px 40px; }
+}

@@ -162,3 +162,12 @@
 .g-split-box { background: color-mix(in srgb, var(--c-text) 4%, var(--c-surface)); border-radius: 16px; padding: 12px 14px; margin-top: 8px; }
 .g-split-box .g-row { margin: 4px 0 8px; }
 .g-split-box .g-btn { margin-top: 12px; }
+
+/* Kartenstil (Chef-Portal → Restaurant & Design) */
+.g-style-gross .g-item { flex-direction: column; padding: 0; overflow: hidden; gap: 0; }
+.g-style-gross .g-ph { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 0; }
+.g-style-gross .g-item-body { padding: 12px 14px 14px; }
+.g-style-gross .g-item h3 { font-family: var(--f-head); font-size: 19px; }
+.g-style-kompakt .g-item { padding: 10px 12px; margin-bottom: 6px; box-shadow: none; border-bottom: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent); border-radius: calc(var(--radius) / 2); }
+.g-style-kompakt .g-item p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.g-style-kompakt .g-item-foot { padding-top: 4px; }

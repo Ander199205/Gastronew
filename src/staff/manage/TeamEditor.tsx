@@ -74,7 +74,7 @@ export default function TeamEditor({ rid, myRole, onSaved }: { rid: string; myRo
   return (
     <div className="m-wrap">
       <div className="m-bar"><div><h2 style={{ margin: 0 }}>{t('Team')}</h2>{badge}</div></div>
-      <p className="m-hint">{t('Jede Person bekommt einen eigenen Zugang. Service sieht Tische und Bestellungen, Küche nur die Küche, Leitung und Inhaber auch die Verwaltung.')}</p>
+      <p className="m-hint">{t('Jede Person bekommt einen eigenen Zugang. Service sieht Tische und Bestellungen, Küche nur die Küche, Leitung und Inhaber auch das Chef-Portal.')}</p>
 
       <form className="m-cat m-addstaff" onSubmit={add}>
         <label className="m-field">{t('Name')}<input value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} maxLength={40} required placeholder={t('z. B. Carmen')} /></label>

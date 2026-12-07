@@ -21,9 +21,8 @@ async function login(ctx, email, errors, path = '/app') {
 
   // 1) Lucía (dueña): Team
   let ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }); await install(ctx);
-  let s = await login(ctx, 'lucia@test', errors);
-  await s.click('a[href="/app/verwaltung"]');
-  await s.click('a[href="/app/verwaltung/team"]');
+  let s = await login(ctx, 'lucia@test', errors, '/chef');
+  await s.click('a[href="/chef/team"]');
   await s.locator('.m-addstaff').waitFor();
   await s.fill('.m-addstaff input[maxlength="40"]', 'Pablo');
   await s.fill('.m-addstaff input[type=email]', 'pablo@test');
@@ -42,7 +41,7 @@ async function login(ctx, email, errors, path = '/app') {
   check(calls.some(c => c.action === 'reset_password' && c.staff_id === 's1'), 'passwort carmen zurückgesetzt');
   await s.click('.m-modal .s-btn.primary');
   await shot(s, '31-team');
-  check(!(await s.locator('a[href="/app/admin"]').count()), 'dueña sin pestaña admin');
+  check(!(await s.locator('a[href^="/portal"]').count()), 'dueña sin enlace al portal de abWeb');
   await ctx.close();
 
   // 2) abWeb: en /app ya no hay panel admin, solo el enlace al abWeb Portal
@@ -87,9 +86,8 @@ async function login(ctx, email, errors, path = '/app') {
 
   // 2c) Lucía da acceso de soporte 24 h desde su Verwaltung
   ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }); await install(ctx);
-  s = await login(ctx, 'lucia@test', errors);
-  await s.click('a[href="/app/verwaltung"]');
-  await s.click('a[href="/app/verwaltung/zugriff"]');
+  s = await login(ctx, 'lucia@test', errors, '/chef');
+  await s.click('a[href="/chef/zugriff"]');
   await s.getByText('abWeb hat keinen Zugriff auf Ihr Restaurant.').waitFor();
   await s.getByRole('button', { name: 'abWeb 24 Stunden Zugriff geben' }).click();
   await s.getByText('abWeb hat Support-Zugriff bis', { exact: false }).waitFor();
@@ -116,8 +114,8 @@ async function login(ctx, email, errors, path = '/app') {
   await s.fill('input[autocomplete=new-password] >> nth=0', 'geheim123');
   await s.fill('input[autocomplete=new-password] >> nth=1', 'geheim123');
   await s.click('button.s-btn.primary');
-  await s.locator('.s-tabs').waitFor({ timeout: 5000 });
-  check(await s.locator('a[href="/app/kueche"]').count() === 1, 'tras cambiar contraseña entra a la app');
+  await s.locator('.kd-cols').waitFor({ timeout: 5000 });
+  check(/\/kueche$/.test(s.url()), 'tras cambiar contraseña la cocina entra a su pantalla (/kueche)');
   await ctx.close();
 
   // 4) chat traducido
@@ -136,12 +134,14 @@ async function login(ctx, email, errors, path = '/app') {
   gm.translation = { de: 'Habt ihr etwas Glutenfreies?' };
   ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }); await install(ctx);
   s = await login(ctx, 'carmen@test', errors);
-  await s.locator('.s-table').first().waitFor({ timeout: 8000 }).catch(async () => { await shot(s, '99-debug'); console.log(await s.locator('body').innerText()); });
-  await s.locator('.s-table', { hasText: '3' }).first().click();
-  await s.getByText('Habt ihr etwas Glutenfreies?').waitFor();
-  check(await s.getByText('Original: ¿Tenéis algo sin gluten?').count() === 1, 'personal ve traducción y original');
-  await s.fill('.s-compose input', 'Ja, die Paella ist glutenfrei.');
-  await s.click('.s-compose .s-btn.primary');
+  await s.locator('.w-t').first().waitFor({ timeout: 8000 }).catch(async () => { await shot(s, '99-debug'); console.log(await s.locator('body').innerText()); });
+  check(/\/kellner\/tische$/.test(s.url()), 'camarera entra directamente en la app del camarero (/kellner)');
+  await s.click('a[href="/kellner/chat"]');
+  await s.locator('.w-chatlist a', { hasText: 'Tisch 3' }).click();
+  await s.locator('.w-chat').getByText('Habt ihr etwas Glutenfreies?').waitFor();
+  const oc = await s.getByText('Original: ¿Tenéis algo sin gluten?').count(); check(oc === 1, 'personal ve traducción y original ' + oc);
+  await s.fill('.w-compose input', 'Ja, die Paella ist glutenfrei.');
+  await s.click('.w-compose form button');
   await s.waitForTimeout(400);
   db.messages.find(m => m.body === 'Ja, die Paella ist glutenfrei.').translation = { es: 'Sí, la paella no lleva gluten.' };
   await shot(s, '35-chat-staff');

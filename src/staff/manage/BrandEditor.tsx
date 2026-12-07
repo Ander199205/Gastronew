@@ -12,6 +12,7 @@ const PRESETS: { name: string; t: Theme }[] = [
   { name: 'Modern dunkel', t: { primary: '#F5C518', accent: '#6C7BFF', bg: '#111216', surface: '#1B1D24', text: '#F3F4F6', muted: '#A1A5B0', font_heading: 'Bricolage Grotesque', font_body: 'Instrument Sans', radius: '20px', mode: 'dark' } },
   { name: 'Frisch', t: { primary: '#0E9F6E', accent: '#F97316', bg: '#F4FBF7', surface: '#FFFFFF', text: '#0F2A1E', muted: '#5B7569', font_heading: 'Bricolage Grotesque', font_body: 'Instrument Sans', radius: '14px', mode: 'light' } },
 ];
+const LAYOUTS: [NonNullable<Theme['layout']>, string][] = [['fotos', 'Kleine Fotos'], ['gross', 'Große Fotos'], ['kompakt', 'Kompakte Liste ohne Fotos']];
 const COLORS: [keyof Theme, string][] = [['primary', 'Hauptfarbe (Buttons)'], ['accent', 'Akzent'], ['bg', 'Hintergrund'], ['surface', 'Karten'], ['text', 'Text'], ['muted', 'Text gedämpft']];
 
 export default function BrandEditor({ rid, onSaved }: { rid: string; onSaved: () => void }) {
@@ -80,6 +81,12 @@ export default function BrandEditor({ rid, onSaved }: { rid: string; onSaved: ()
             <option value="4px">{t('eckig')}</option><option value="10px">{t('leicht rund')}</option><option value="16px">{t('rund')}</option><option value="24px">{t('sehr rund')}</option>
           </select></label>
         </div>
+        <fieldset className="m-checks m-layouts">
+          <legend>{t('Kartenstil')}</legend>
+          {LAYOUTS.map(([k, label]) => (
+            <label key={k}><input type="radio" name="layout" checked={(th.layout || 'fotos') === k} onChange={() => setT({ layout: k })} /> {t(label)}</label>
+          ))}
+        </fieldset>
         <div className="m-photo">
           {th.logo_url ? <img src={th.logo_url} alt="" className="contain" /> : <span className="m-noimg">{t('Logo')}</span>}
           <div>
@@ -91,7 +98,7 @@ export default function BrandEditor({ rid, onSaved }: { rid: string; onSaved: ()
         <div className="m-foot sticky"><span>{saver.badge}</span><button className="s-btn primary" disabled={saver.saving} onClick={save}>{t('Speichern')}</button></div>
       </div>
 
-      <div className="m-preview" style={themeVars(th)} aria-label={t('Vorschau')}>
+      <div className={`m-preview pv-${th.layout || 'fotos'}`} style={themeVars(th)} aria-label={t('Vorschau')}>
         <div className="pv-head">
           {th.logo_url ? <img src={th.logo_url} alt="" /> : <span className="pv-mark">{th.logo_letter || r.name[0]}</span>}
           <div><b>{r.name}</b><small>{tx(r.tagline, r.default_language)}</small></div>

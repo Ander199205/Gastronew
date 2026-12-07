@@ -4,14 +4,17 @@ import { supabase } from '../lib/supabase';
 import { resetDemo } from './fakeSupabase';
 import './demo.css';
 
-const GuestApp = lazy(() => import('../guest/GuestApp'));
+const GuestApp = lazy(() => import('../sections/speisekarte/GuestApp'));
 const StaffApp = lazy(() => import('../staff/StaffApp'));
+const KellnerApp = lazy(() => import('../sections/kellner/KellnerApp'));
+const KuecheApp = lazy(() => import('../sections/kueche/KuecheApp'));
+const ChefApp = lazy(() => import('../sections/chef/ChefApp'));
 const PortalApp = lazy(() => import('../portal/PortalApp'));
 
 const ROLES = [
-  { k: 'carmen', label: 'Camarera (Carmen)', path: '/app/tische' },
-  { k: 'kueche', label: 'Cocina', path: '/app/kueche' },
-  { k: 'lucia', label: 'Dueña (Lucía): panel', path: '/app/verwaltung' },
+  { k: 'carmen', label: 'Camarera (Carmen)', path: '/kellner/tische' },
+  { k: 'kueche', label: 'Cocina', path: '/kueche' },
+  { k: 'lucia', label: 'Dueña (Lucía): Chef-Portal', path: '/chef' },
   { k: 'admin', label: 'abWeb (tú): abWeb Portal', path: '/portal/gastro' },
 ];
 
@@ -53,7 +56,7 @@ export default function DemoHome() {
           </small></h2>
           <div className="d-frame tablet"><div className="d-screen">
             <MemoryRouter key={`s${v}${role.k}`} initialEntries={[`${role.path}?as=${role.k}`]}>
-              <Suspense fallback={null}><Routes><Route path="/app/*" element={<StaffApp />} /><Route path="/portal/*" element={<PortalApp />} /></Routes></Suspense>
+              <Suspense fallback={null}><Routes><Route path="/app/*" element={<StaffApp />} /><Route path="/kellner/*" element={<KellnerApp />} /><Route path="/kueche/*" element={<KuecheApp />} /><Route path="/chef/*" element={<ChefApp />} /><Route path="/portal/*" element={<PortalApp />} /></Routes></Suspense>
             </MemoryRouter>
           </div></div>
         </section>

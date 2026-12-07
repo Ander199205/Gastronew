@@ -173,3 +173,14 @@
 
 /* Paket Basic: Hinweis über dem Inhalt */
 .s-basic-note { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: rgba(47, 123, 255, .12); border: 1px solid rgba(47, 123, 255, .35); font-size: 14px; line-height: 1.45; }
+
+/* /app: Bereich wählen (Inhaber und Leitung) */
+.s-start { max-width: 460px; }
+.s-start-list { display: grid; gap: 10px; margin: 6px 0 18px; text-align: left; }
+.s-start-tile { display: block; padding: 14px 16px; border-radius: 16px; background: var(--sf2); color: var(--tx); text-decoration: none; border: 1px solid #1f2f47; }
+.s-start-tile:hover { border-color: var(--bl); }
+.s-start-tile b { display: block; font: 700 18px 'Bricolage Grotesque Variable', sans-serif; }
+.s-start-tile span { color: var(--mu); font-size: 14px; }
+.s-start .s-account { justify-content: center; }
+.s-start .s-account .s-btn { width: auto; margin: 0; padding: 7px 12px; }
+.s-account { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

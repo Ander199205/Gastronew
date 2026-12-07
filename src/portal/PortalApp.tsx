@@ -3,7 +3,7 @@ import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-rou
 import { supabase } from '../lib/supabase';
 import AdminPanel from '../staff/admin/AdminPanel';
 import Manage, { type ManageTab } from '../staff/manage/Manage';
-import { ChangePassword, LangSwitch, Login, useAuth } from '../staff/StaffApp';
+import { ChangePassword, LangSwitch, Login, useAuth } from '../staff/shared/auth';
 import { t, useStaffLang } from '../staff/i18n';
 import '../styles/staff.css';
 import '../styles/manage.css';

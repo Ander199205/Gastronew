@@ -13,17 +13,19 @@ import '../../styles/manage.css';
 import { t } from '../i18n';
 
 export type ManageTab = 'karte' | 'design' | 'tische' | 'tipps' | 'team' | 'stammgaeste' | 'umsatz' | 'zugriff';
-const TABS: [ManageTab, string][] = [
+export const TABS: [ManageTab, string][] = [
   ['karte', 'Speisekarte'], ['design', 'Restaurant & Design'], ['tische', 'Tische'], ['tipps', 'Tipps in der Nähe'],
   ['team', 'Team'], ['stammgaeste', 'Stammgäste'], ['umsatz', 'Umsatz'], ['zugriff', 'Zugriff von abWeb'],
 ];
 
 /**
- * Verwaltung für Inhaber und Leitung: Speisekarte, Design, Tische, Tipps, Team, Stammgäste, Zugriff von abWeb.
+ * Verwaltung für Inhaber und Leitung (Chef-Portal): Speisekarte, Design, Tische, Tipps, Team, Stammgäste, Umsatz, Zugriff von abWeb.
  * Im abWeb Portal mit anderer Adresse (base) und nur den Bereichen, die abWeb gerade sehen darf (tabs).
  */
-export default function Manage({ rid, role, onChanged, base: path = '/app/verwaltung', tabs = TABS.map(([k]) => k) }: {
+export default function Manage({ rid, role, onChanged, base: path = '/chef', tabs = TABS.map(([k]) => k), hideNav }: {
   rid: string; role: Staff['role']; onChanged: () => void; base?: string; tabs?: ManageTab[];
+  /** Im Chef-Portal steht die Navigation an der Seite, nicht hier. */
+  hideNav?: boolean;
 }) {
   const [languages, setLanguages] = useState<string[]>(['de']);
   const [base, setBase] = useState('de');
@@ -38,9 +40,9 @@ export default function Manage({ rid, role, onChanged, base: path = '/app/verwal
   const saved = () => { setV((x) => x + 1); onChanged(); };
   return (
     <div>
-      <nav className="m-subnav">
+      {!hideNav && <nav className="m-subnav">
         {TABS.filter(([k]) => tabs.includes(k)).map(([k, label]) => <NavLink key={k} to={`${path}/${k}`}>{t(label)}</NavLink>)}
-      </nav>
+      </nav>}
       <Routes>
         <Route index element={<Navigate to={tabs[0]} replace />} />
         {tabs.includes('karte') && <Route path="karte" element={<MenuEditor key={rid} rid={rid} languages={languages} base={base} />} />}

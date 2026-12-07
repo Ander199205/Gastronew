@@ -7,10 +7,13 @@ import '@fontsource-variable/bricolage-grotesque';
 import './styles/base.css';
 import Home from './Home';
 
-const GuestApp = lazy(() => import('./guest/GuestApp'));
-const ConfirmPage = lazy(() => import('./guest/ConfirmPage'));
+const GuestApp = lazy(() => import('./sections/speisekarte/GuestApp'));
+const ConfirmPage = lazy(() => import('./sections/speisekarte/ConfirmPage'));
 const StaffApp = lazy(() => import('./staff/StaffApp'));
 const PortalApp = lazy(() => import('./portal/PortalApp'));
+const KellnerApp = lazy(() => import('./sections/kellner/KellnerApp'));
+const KuecheApp = lazy(() => import('./sections/kueche/KuecheApp'));
+const ChefApp = lazy(() => import('./sections/chef/ChefApp'));
 const DemoHome = lazy(() => import('./demo/DemoHome'));
 const DEMO = import.meta.env.VITE_DEMO === '1';
 
@@ -30,14 +33,20 @@ createRoot(document.getElementById('root')!).render(
         <Routes>
           {/* en el dominio de la app (dominios.json, portal.…) la raíz abre directamente el abWeb Portal */}
           <Route path="/" element={window.location.host === new URL(__DOMAINS__.app).host || window.location.hostname.startsWith('portal.') ? <Navigate to="/portal" replace /> : <Home />} />
-          {/* carta del cliente: /r/casalucia/mesa/7?k=CLAVE (el QR de cada mesa) */}
+          {/* 1 · Speisekarte del cliente: /r/casalucia/mesa/7?k=CLAVE (el QR de cada mesa) */}
           <Route path="/r/:slug" element={<GuestApp />} />
           <Route path="/r/:slug/bestaetigen" element={<ConfirmPage />} />
           <Route path="/r/:slug/mesa/:table" element={<GuestApp />} />
           <Route path="/r/:slug/tisch/:table" element={<GuestApp />} />
-          {/* app del personal (PWA, en alemán) */}
+          {/* 2 · app del camarero */}
+          <Route path="/kellner/*" element={<KellnerApp />} />
+          {/* 3 · pantalla de cocina */}
+          <Route path="/kueche/*" element={<KuecheApp />} />
+          {/* 4 · Chef-Portal: carta, diseño, mesas, QR, equipo, Umsatz */}
+          <Route path="/chef/*" element={<ChefApp />} />
+          {/* entrada del personal: lleva a cada uno a su sección (y las direcciones antiguas /app/… a las nuevas) */}
           <Route path="/app/*" element={<StaffApp />} />
-          {/* abWeb Portal: el único acceso de abWeb (restaurantes, montaje y traspaso) */}
+          {/* 5 · abWeb Portal: el único acceso de abWeb (restaurantes, montaje y traspaso) */}
           <Route path="/portal/*" element={<PortalApp />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -5,6 +5,7 @@ const B = 'http://localhost:4173';
 const shot = (p, n) => p.screenshot({ path: `${__dirname}/shots/${n}.png`, fullPage: false });
 (async () => {
   const browser = await chromium.launch();
+  db.staff.push({ id: 's3', restaurant_id: 'r1', display_name: 'Küche', role: 'kitchen', user_id: 'u3', active: true });
   const errors = [];
   const guestCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES' });
   await install(guestCtx);
@@ -39,32 +40,43 @@ const shot = (p, n) => p.screenshot({ path: `${__dirname}/shots/${n}.png`, fullP
   await s.goto(`${B}/app`);
   await s.fill('input[type=email]', 'carmen@test'); await s.fill('input[type=password]', 'x');
   await s.click('button.s-btn.primary');
-  await s.locator('.s-table').first().waitFor();
+  await s.locator('.w-t').first().waitFor();
   await shot(s, '10-tables');
-  await s.locator('.s-table', { hasText: '7' }).filter({ hasText: 'Ana' }).click();
-  await s.waitForTimeout(400);
-  await s.locator('.s-chips button').first().click();
+  await s.locator('.w-t.new').first().click();
   await s.waitForTimeout(400);
   await shot(s, '11-table7');
-  await s.getByText('Bestätigen → Küche').first().click();
+  await s.getByText('Annehmen · an Küche').first().click();
   await s.waitForTimeout(400);
-  await s.click('a[href="/app/kueche"]');
+  // chat con el cliente
+  await s.click('a[href="/kellner/chat"]');
+  await s.locator('.w-chatlist a').first().click();
+  await s.locator('.w-compose .chips button').first().click();
   await s.waitForTimeout(400);
-  await shot(s, '12-kitchen');
-  await s.getByText('Fertig ✓').first().click();
+  await shot(s, '11b-chat');
+  // cocina en su propia pantalla
+  const kCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await install(kCtx);
+  const k = await kCtx.newPage();
+  k.on('pageerror', e => errors.push('kitchen: ' + e.message));
+  await k.goto(`${B}/kueche`);
+  await k.fill('input[type=email]', 'kueche@test'); await k.fill('input[type=password]', 'x');
+  await k.click('button.s-btn.primary');
+  await k.locator('.kd-tk').first().waitFor();
+  await shot(k, '12-kitchen');
+  await k.getByText('Fertig · abholen').first().click();
+  await k.waitForTimeout(500);
   // pedido de papel en mesa 5
-  await s.click('a[href="/app/tische"]');
-  await s.locator('.s-table').nth(4).click();
+  await s.click('a[href="/kellner/tische"]');
+  await s.locator('.w-t').nth(4).click();
   await s.getByText('Bestellung aufnehmen').click();
-  await s.locator('.s-pad-item .p').first().click();
-  await s.locator('.s-pad-item .p').first().click();
+  await s.locator('.w-pick .p').first().click();
+  await s.locator('.w-pick .p').first().click();
   await shot(s, '13-pad');
-  await s.locator('.s-pad .s-btn.primary.wide').click();
+  await s.locator('.w-sticky .wbtn').click();
   await s.waitForTimeout(500);
-  await s.click('a[href="/app/bestellungen"]');
+  await s.click('a[href="/kellner/bestellungen"]');
   await s.waitForTimeout(400);
   await shot(s, '14-orders');
-  await s.click('a[href="/app/qr"]').catch(() => {});
 
   // cliente ve estado y pide cuenta
   await g.waitForTimeout(4500);
@@ -77,8 +89,8 @@ const shot = (p, n) => p.screenshot({ path: `${__dirname}/shots/${n}.png`, fullP
   await g.waitForTimeout(600);
   await shot(g, '08-billreq');
   // camarero cierra
-  await s.click('a[href="/app/tische"]');
-  await s.locator('.s-table.st-bill').click();
+  await s.click('a[href="/kellner/tische"]');
+  await s.locator('.w-t.bill').click();
   s.on('dialog', d => d.accept());
   await s.getByText('Bezahlt · Tisch freigeben').click();
   await s.waitForTimeout(500);

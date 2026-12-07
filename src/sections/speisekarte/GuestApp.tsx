@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
-import { GUEST_I18N, GUEST_LANGS, type Lang } from '../i18n/guest';
-import type { Category, GuestState, MenuItem, NearbyPlace, OrderStatus, Restaurant } from '../lib/types';
-import { errKey, eur, fill, themeVars, timeHM, tx } from '../lib/util';
-import '../styles/guest.css';
+import { supabase } from '../../lib/supabase';
+import { GUEST_I18N, GUEST_LANGS, type Lang } from '../../i18n/guest';
+import type { Category, GuestState, MenuItem, NearbyPlace, OrderStatus, Restaurant } from '../../lib/types';
+import { errKey, eur, fill, themeVars, timeHM, tx } from '../../lib/util';
+import '../../styles/guest.css';
 
 type Screen = 'menu' | 'chat' | 'bill';
 const POLL_MS = 4000;          // sin tiempo real (respaldo rápido)
@@ -573,7 +573,7 @@ export default function GuestApp() {
   const menuAllergens = [...new Set(items.flatMap((i) => i.allergens))].filter((k) => /^[A-N]$/.test(k)).sort();
   const alName = (k: string) => g(`al_${k}`);
   const menuEl = (
-    <main className="g-col">
+    <main className={`g-col g-style-${r.theme.layout || 'fotos'}`}>
       {showCheckin && (
         <section className="g-pad g-checkin">
           <p className="g-eb">{g('scanned')}</p>
@@ -623,7 +623,7 @@ export default function GuestApp() {
             const bad = hits(i);
             return (
               <article key={i.id} className={`g-item ${i.sold_out ? 'out' : ''} ${bad.length ? 'avoid' : ''}`}>
-                {i.photo_url && <img className="g-ph" src={i.photo_url} alt="" width={104} height={104} loading="lazy" decoding="async" />}
+                {i.photo_url && r.theme.layout !== 'kompakt' && <img className="g-ph" src={i.photo_url} alt="" width={104} height={104} loading="lazy" decoding="async" />}
                 <div className="g-item-body">
                   <h3>{itemName(i)}</h3>
                   <p>{tx(i.description, lang)}</p>

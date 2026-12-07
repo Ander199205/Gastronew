@@ -111,7 +111,7 @@ const rpc = {
 };
 function b64(o) { return Buffer.from(JSON.stringify(o)).toString('base64url'); }
 const exp = Math.floor(Date.now() / 1000) + 3600;
-const users = { 'carmen@test': 'u1', 'lucia@test': 'u2', 'admin@test': 'u9', 'neu@test': 'u10' };
+const users = { 'carmen@test': 'u1', 'lucia@test': 'u2', 'kueche@test': 'u3', 'admin@test': 'u9', 'neu@test': 'u10' };
 const meta = { u10: { must_change_password: true } };
 const mkUser = (email) => ({ id: users[email] || 'u1', aud: 'authenticated', role: 'authenticated', email, app_metadata: {}, user_metadata: meta[users[email]] || {}, created_at: now() });
 const calls = [];
