@@ -13,10 +13,10 @@ const shot = (p, n) => p.screenshot({ path: `${__dirname}/shots/${n}.png` });
   const s = await ctx.newPage();
   s.on('pageerror', e => errors.push(e.message));
   s.on('dialog', d => d.accept());
-  await s.goto(`${B}/app`);
+  await s.goto(`${B}/chef`);
   await s.fill('input[type=email]', 'lucia@test'); await s.fill('input[type=password]', 'x');
   await s.click('button.s-btn.primary');
-  await s.click('a[href="/app/verwaltung"]');
+  await s.click('a[href="/chef/karte"]');
   await s.locator('.m-cat').first().waitFor();
   await shot(s, '20-menu-editor');
   // editar precio y alérgeno de Bruschetta
@@ -37,20 +37,20 @@ const shot = (p, n) => p.screenshot({ path: `${__dirname}/shots/${n}.png` });
   await s.waitForTimeout(400);
   console.log('new item', JSON.stringify(db.menu_items.find(i => i.name.de === 'Patatas Bravas')));
   // diseño
-  await s.click('a[href="/app/verwaltung/design"]');
+  await s.click('a[href="/chef/design"]');
   await s.locator('.m-presets button', { hasText: 'Modern dunkel' }).click();
   await shot(s, '22-design');
   await s.locator('.m-foot .s-btn.primary').click();
   await s.waitForTimeout(400);
   console.log('theme', db.restaurants[0].theme.primary, db.restaurants[0].theme.mode);
   // mesas
-  await s.click('a[href="/app/verwaltung/tische"]');
+  await s.click('a[href="/chef/tische"]');
   await s.locator('.m-bar .s-btn.primary').click();
   await s.waitForTimeout(400);
   await shot(s, '23-tables');
   console.log('tables', db.tables.length);
   // tipps
-  await s.click('a[href="/app/verwaltung/tipps"]');
+  await s.click('a[href="/chef/tipps"]');
   await s.waitForTimeout(300);
   await shot(s, '24-tipps');
   // carta del cliente con el nuevo tema

@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react';
 
+import { MORE } from './i18n-more';
+
 /**
- * Idioma de la app del personal (servicio, cocina, gestión y admin): alemán, inglés o español.
+ * Idioma de la app del personal (Kellner-App, Küche, Chef-Portal y abWeb Portal): los 6 idiomas de la carta.
  * Las claves son el texto en alemán; cada persona elige su idioma y se guarda en este dispositivo.
  */
-export type StaffLang = 'de' | 'en' | 'es';
-export const STAFF_LANGS: StaffLang[] = ['de', 'en', 'es'];
-export const STAFF_LANG_LABEL: Record<StaffLang, string> = { de: 'Deutsch', en: 'English', es: 'Español' };
+export type StaffLang = 'de' | 'en' | 'es' | 'it' | 'fr' | 'tr';
+export const STAFF_LANGS: StaffLang[] = ['de', 'en', 'es', 'it', 'fr', 'tr'];
+export const STAFF_LANG_LABEL: Record<StaffLang, string> = { de: 'Deutsch', en: 'English', es: 'Español', it: 'Italiano', fr: 'Français', tr: 'Türkçe' };
 
 const KEY = 'abg:staff-lang';
 const isLang = (s: unknown): s is StaffLang => typeof s === 'string' && (STAFF_LANGS as string[]).includes(s);
@@ -25,7 +27,7 @@ export function setStaffLang(l: StaffLang, remember = true) {
   document.documentElement.lang = l;
   subs.forEach((f) => f());
 }
-/** Si la persona no ha elegido idioma en este dispositivo, usar el idioma principal del restaurante (si es DE, EN o ES). */
+/** Si la persona no ha elegido idioma en este dispositivo, usar el idioma principal del restaurante. */
 export function applyRestaurantLang(def: string | null | undefined) {
   if (def && isLang(def) && !stored() && def !== lang) setStaffLang(def, false);
 }
@@ -34,14 +36,17 @@ export function useStaffLang(): StaffLang {
   return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, getStaffLang, getStaffLang);
 }
 /** Formato de fecha según el idioma. */
-export const locale = () => (lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'de-DE');
+const LOCALE: Record<StaffLang, string> = { de: 'de-DE', en: 'en-GB', es: 'es-ES', it: 'it-IT', fr: 'fr-FR', tr: 'tr-TR' };
+export const locale = () => LOCALE[lang];
 export const day = (s: string) => new Date(s).toLocaleDateString(locale());
 
 /** Traduce un texto alemán al idioma elegido y rellena {clave}. */
 export function t(de: string, args: Record<string, unknown> = {}): string {
   const row = DICT[de];
-  if (!row && lang !== 'de' && import.meta.env.DEV) console.warn('[i18n] falta', de);
-  const s = lang === 'de' || !row ? de : row[lang === 'en' ? 0 : 1];
+  const more = MORE[de];
+  if ((!row || (!more && lang in IDX)) && lang !== 'de' && import.meta.env.DEV) console.warn('[i18n] falta', de);
+  // IT, FR, TR en i18n-more.ts; si falta una frase, inglés (mejor que alemán para quien no lo habla)
+  const s = lang === 'de' || !row ? de : lang === 'en' ? row[0] : lang === 'es' ? row[1] : more?.[IDX[lang]] || row[0];
   return s.replace(/\{(\w+)\}/g, (_, k) => (args[k] === undefined || args[k] === null ? '' : String(args[k])));
 }
 
@@ -49,8 +54,40 @@ export function t(de: string, args: Record<string, unknown> = {}): string {
 export const langName = (code: string) => t(LANG_DE[code] || code.toUpperCase());
 const LANG_DE: Record<string, string> = { de: 'Deutsch', en: 'Englisch', es: 'Spanisch', it: 'Italienisch', fr: 'Französisch', tr: 'Türkisch' };
 
-// Alemán → [inglés, español]
+const IDX: Record<string, 0 | 1 | 2> = { it: 0, fr: 1, tr: 2 };
+
+// Alemán → [inglés, español]   (italiano, francés y turco: i18n-more.ts)
 export const DICT: Record<string, [string, string]> = {
+  // Umsatz (2026-12-04)
+  'Umsatz': ['Sales', 'Ventas'],
+  'Heute': ['Today', 'Hoy'],
+  '7 Tage': ['7 days', '7 días'],
+  '30 Tage': ['30 days', '30 días'],
+  'Dieser Monat': ['This month', 'Este mes'],
+  'Letzter Monat': ['Last month', 'Mes pasado'],
+  'Bestellungen aus der App ({d}), ohne stornierte. Das ist kein Kassenbericht: maßgeblich für das Finanzamt bleibt Ihre Kasse (TSE).': ['Orders from the app ({d}), excluding cancelled ones. This is not a till report: for the tax office your till (TSE) is what counts.', 'Pedidos de la app ({d}), sin los anulados. No es un informe de caja: para Hacienda cuenta tu caja (TSE).'],
+  'Konnte nicht geladen werden. Bitte später noch einmal versuchen.': ['Could not be loaded. Please try again later.', 'No se ha podido cargar. Inténtalo más tarde.'],
+  'Umsatz brutto': ['Gross sales', 'Ventas brutas'],
+  'Ø pro Bestellung': ['Avg. per order', 'Media por pedido'],
+  'netto, MwSt {v}': ['net, VAT {v}', 'neto, IVA {v}'],
+  'Pro Tag': ['Per day', 'Por día'],
+  'Meistverkauft': ['Best sellers', 'Lo más vendido'],
+  '{n}×': ['{n}×', '{n}×'],
+  'In diesem Zeitraum gab es noch keine Bestellungen.': ['No orders in this period yet.', 'Todavía no hay pedidos en este periodo.'],
+  'Für die Steuerberatung': ['For your accountant', 'Para tu asesor fiscal'],
+  'CSV-Dateien zum Öffnen in Excel oder DATEV-Import: Tagessummen mit MwSt-Sätzen und alle Positionen einzeln.': ['CSV files for Excel or DATEV import: daily totals by VAT rate and every line item.', 'Archivos CSV para Excel o DATEV: totales por día con tipos de IVA y todas las líneas.'],
+  'Tagesübersicht (CSV)': ['Daily summary (CSV)', 'Resumen diario (CSV)'],
+  'Alle Positionen (CSV)': ['All line items (CSV)', 'Todas las líneas (CSV)'],
+  'Datum': ['Date', 'Fecha'],
+  'Uhrzeit': ['Time', 'Hora'],
+  'Bestellung': ['Order', 'Pedido'],
+  'Gericht': ['Dish', 'Plato'],
+  'Menge': ['Qty', 'Cantidad'],
+  'Einzelpreis': ['Unit price', 'Precio unidad'],
+  'MwSt-Satz': ['VAT rate', 'Tipo de IVA'],
+  'Brutto': ['Gross', 'Bruto'],
+  'Netto': ['Net', 'Neto'],
+  'MwSt': ['VAT', 'IVA'],
   // Idiomas
   'Deutsch': ['German', 'Alemán'],
   'Englisch': ['English', 'Inglés'],
@@ -96,8 +133,8 @@ export const DICT: Record<string, [string, string]> = {
   'Bestellungen': ['Orders', 'Pedidos'],
   'Küche': ['Kitchen', 'Cocina'],
   'Karte': ['Menu', 'Carta'],
+  'Paket Basic: Gäste sehen die Speisekarte, bestellen aber noch beim Personal. Bestellen vom Tisch, Chat, Rechnung anfordern sowie Kellner- und Küchen-App gibt es im Paket Pro.': ['Basic plan: guests see the menu but still order from your staff. Ordering from the table, chat, asking for the bill and the waiter and kitchen app are part of the Pro plan.', 'Plan Basic: los clientes ven la carta pero piden al personal. Pedir desde la mesa, el chat, pedir la cuenta y la app de camarero y cocina están en el plan Pro.'],
   'QR-Codes': ['QR codes', 'Códigos QR'],
-  'Verwaltung': ['Management', 'Gestión'],
   'Inhaber': ['Owner', 'Dueño/a'],
   'Leitung': ['Manager', 'Encargado/a'],
   'Service': ['Service', 'Sala'],
@@ -124,15 +161,11 @@ export const DICT: Record<string, [string, string]> = {
   'Gäste': ['Guests', 'Clientes'],
   '{n} Pers.': ['{n} ppl.', '{n} pers.'],
   'seit {t}': ['since {t}', 'desde {t}'],
-  '{n} neu': ['{n} new', '{n} nuevo(s)'],
-  '{n} fertig': ['{n} ready', '{n} listo(s)'],
-  'Zurück': ['Back', 'Atrás'],
   'Tisch {n}': ['Table {n}', 'Mesa {n}'],
   'Tisch {n} bezahlt und freigeben?': ['Table {n} paid? Release it?', '¿Mesa {n} pagada? ¿Liberarla?'],
   'per QR': ['via QR', 'por QR'],
   'vom Service': ['by staff', 'por el camarero'],
   'spricht {l}': ['speaks {l}', 'habla {l}'],
-  'Frei': ['Free', 'Libre'],
   '★ Stammgast: {n}': ['★ Regular: {n}', '★ Habitual: {n}'],
   'ohne Namen': ['no name', 'sin nombre'],
   '{n}. Besuch · Gast seit {d}': ['Visit no. {n} · guest since {d}', 'Visita n.º {n} · cliente desde {d}'],
@@ -143,28 +176,19 @@ export const DICT: Record<string, [string, string]> = {
   '＋ Bestellung aufnehmen': ['＋ Take order', '＋ Tomar pedido'],
   'Chat mit dem Gast': ['Chat with the guest', 'Chat con el cliente'],
   '(Gast liest auf {l}, Nachrichten werden übersetzt)': ['(guest reads in {l}, messages are translated)', '(el cliente lee en {l}, los mensajes se traducen)'],
-  'Nachricht an den Gast': ['Message to the guest', 'Mensaje al cliente'],
   'Senden': ['Send', 'Enviar'],
   'Summe': ['Total', 'Total'],
   'Trinkgeld ({p} %)': ['Tip ({p} %)', 'Propina ({p} %)'],
   'Abrechnung über Ihre Kasse. Diese App erstellt keine Belege.': ['Payment goes through your till. This app does not issue receipts.', 'El cobro se hace en tu caja. Esta app no emite tickets.'],
   'Bezahlt · Tisch freigeben': ['Paid · release table', 'Pagado · liberar mesa'],
-  'Fertig ✓': ['Ready ✓', 'Listo ✓'],
-  'Bestätigen → Küche': ['Confirm → kitchen', 'Confirmar → cocina'],
   'Bestätigen': ['Confirm', 'Confirmar'],
-  'Küche bereitet zu…': ['Kitchen is preparing…', 'Cocina preparando…'],
   'Bestellung #{n} stornieren?': ['Cancel order #{n}?', '¿Anular el pedido #{n}?'],
   'Stornieren': ['Cancel order', 'Anular'],
-  'Bestellung für Tisch {n}': ['Order for table {n}', 'Pedido para la mesa {n}'],
   'Personen': ['Guests', 'Personas'],
   'aus': ['out', 'agotado'],
   'Hinweis für die Küche (optional)': ['Note for the kitchen (optional)', 'Nota para cocina (opcional)'],
-  '{n} Positionen senden · {s}': ['Send {n} items · {s}', 'Enviar {n} platos · {s}'],
   'Gerichte wählen': ['Choose dishes', 'Elige platos'],
-  'Fertig zum Servieren': ['Ready to serve', 'Listo para servir'],
   'In Arbeit': ['In progress', 'En preparación'],
-  'Nichts offen.': ['Nothing open.', 'Nada pendiente.'],
-  'Keine offenen Bestellungen. 👨‍🍳': ['No open orders. 👨‍🍳', 'No hay pedidos pendientes. 👨‍🍳'],
   'Tippen Sie auf ein Gericht, um es für heute als ausverkauft zu markieren. Gäste sehen es sofort.': ['Tap a dish to mark it as sold out for today. Guests see it right away.', 'Toca un plato para marcarlo como agotado hoy. Los clientes lo ven al momento.'],
   'Ausverkauft': ['Sold out', 'Agotado'],
   'Verfügbar': ['Available', 'Disponible'],
@@ -313,7 +337,7 @@ export const DICT: Record<string, [string, string]> = {
   'Kopiert ✓': ['Copied ✓', 'Copiado ✓'],
   'Kopieren': ['Copy', 'Copiar'],
   'Neues Passwort für {n} erstellen? Das alte gilt dann nicht mehr.': ['Create a new password for {n}? The old one will stop working.', '¿Crear una contraseña nueva para {n}? La anterior dejará de valer.'],
-  'Jede Person bekommt einen eigenen Zugang. Service sieht Tische und Bestellungen, Küche nur die Küche, Leitung und Inhaber auch die Verwaltung.': ['Each person gets their own account. Service sees tables and orders, kitchen only the kitchen, managers and owners also management.', 'Cada persona tiene su propio acceso. Sala ve mesas y pedidos, cocina solo la cocina, y encargados y dueños también la gestión.'],
+  'Jede Person bekommt einen eigenen Zugang. Service sieht Tische und Bestellungen, Küche nur die Küche, Leitung und Inhaber auch das Chef-Portal.': ['Each person gets their own account. Service sees tables and orders, kitchen only the kitchen, managers and owners also the Chef-Portal.', 'Cada persona tiene su propio acceso. Sala ve mesas y pedidos, cocina solo la cocina, y encargados y dueños también el Chef-Portal.'],
   'z. B. Carmen': ['e.g. Carmen', 'p. ej. Carmen'],
   'Rolle': ['Role', 'Rol'],
   'Zugang anlegen': ['Create account', 'Crear acceso'],
@@ -343,4 +367,166 @@ export const DICT: Record<string, [string, string]> = {
   'Inhaber-Zugang': ["Owner's account", 'Acceso del dueño'],
   'Anlegen': ['Create', 'Crear'],
   'Restaurant angelegt': ['Restaurant created', 'Restaurante creado'],
+
+  // Passwort vergessen
+  'Bitte zuerst Ihre E-Mail eingeben.': ['Please enter your e-mail first.', 'Escribe primero tu e-mail.'],
+  'Wenn es ein Konto mit dieser E-Mail gibt, kommt gleich ein Link zum Zurücksetzen.': ['If there is an account with this e-mail, a reset link is on its way.', 'Si hay una cuenta con ese e-mail, te llegará un enlace para cambiar la contraseña.'],
+  'Passwort vergessen?': ['Forgot your password?', '¿Has olvidado la contraseña?'],
+
+  // abWeb Portal
+  'Diese App ist für das Team der Restaurants. Für abWeb geht es im abWeb Portal weiter.': ['This app is for restaurant teams. abWeb continues in the abWeb Portal.', 'Esta app es para el equipo de los restaurantes. abWeb sigue en abWeb Portal.'],
+  'Zum abWeb Portal': ['Go to abWeb Portal', 'Ir a abWeb Portal'],
+  '{email} hat keinen Zugang zum abWeb Portal. Restaurants nutzen die Service-App.': ['{email} has no access to abWeb Portal. Restaurants use the staff app.', '{email} no tiene acceso a abWeb Portal. Los restaurantes usan la app del personal.'],
+  'Zur Service-App': ['Go to the staff app', 'Ir a la app del personal'],
+  'Alle Produkte von abWeb solutions an einem Ort.': ['All abWeb solutions products in one place.', 'Todos los productos de abWeb solutions en un solo sitio.'],
+  'Der Zugang für abWeb solutions.': ['The sign-in for abWeb solutions.', 'El acceso de abWeb solutions.'],
+  'abWeb Portal · abWeb solutions': ['abWeb Portal · abWeb solutions', 'abWeb Portal · abWeb solutions'],
+  'Restaurants anlegen, Speisekarte einrichten, übergeben. Plan und Status.': ['Create restaurants, set up the menu, hand over. Plan and status.', 'Dar de alta restaurantes, montar la carta y entregarla. Plan y estado.'],
+  'Die Website der Agentur.': ["The agency's website.", 'La web de la agencia.'],
+  'Dieses Restaurant wurde übergeben. abWeb hat keinen Zugriff mehr. Für Support muss der Inhaber den Zugriff in seiner Verwaltung freigeben.': ['This restaurant has been handed over. abWeb no longer has access. For support, the owner must grant access in their management area.', 'Este restaurante ya está entregado. abWeb ya no tiene acceso. Para dar soporte, el dueño tiene que darte acceso desde su panel.'],
+  'Support-Zugriff bis {d}. Alles, was Sie ändern, sieht der Inhaber im Protokoll.': ['Support access until {d}. The owner sees every change in the log.', 'Acceso de soporte hasta {d}. El dueño ve en el registro todo lo que cambies.'],
+
+  // Übergabe
+  '{n} übergeben? Danach hat abWeb keinen Zugriff mehr auf Speisekarte, Team, Bestellungen und Gäste. Das lässt sich nicht rückgängig machen. Für Support muss der Inhaber den Zugriff freigeben.': ['Hand over {n}? Afterwards abWeb has no access to the menu, team, orders or guests. This cannot be undone. For support, the owner must grant access.', '¿Entregar {n}? Después abWeb no tendrá acceso a la carta, el equipo, los pedidos ni los clientes. No se puede deshacer. Para dar soporte, el dueño tendrá que darte acceso.'],
+  'in Einrichtung': ['being set up', 'en montaje'],
+  'In Einrichtung': ['Being set up', 'En montaje'],
+  'Support-Zugriff bis {d}': ['Support access until {d}', 'Acceso de soporte hasta {d}'],
+  'Übergeben am {d}': ['Handed over on {d}', 'Entregado el {d}'],
+  'Übergeben': ['Hand over', 'Entregar'],
+
+  // Zugriff von abWeb (Verwaltung)
+  'Zugriff von abWeb': ['abWeb access', 'Acceso de abWeb'],
+  'Restaurant von abWeb übergeben. abWeb hat seitdem keinen Zugriff mehr.': ['Restaurant handed over by abWeb. abWeb has had no access since.', 'abWeb entregó el restaurante. Desde entonces abWeb no tiene acceso.'],
+  'Support-Zugriff für abWeb freigegeben (bis {d}).': ['Support access granted to abWeb (until {d}).', 'Acceso de soporte para abWeb concedido (hasta {d}).'],
+  'Support-Zugriff beendet.': ['Support access ended.', 'Acceso de soporte terminado.'],
+  'abWeb hat etwas geändert: {a}': ['abWeb changed something: {a}', 'abWeb cambió algo: {a}'],
+  'abWeb richtet Ihr Restaurant gerade ein und hat bis zur Übergabe Zugriff. Danach hat abWeb keinen Zugriff mehr auf Ihre Speisekarte und Ihre Daten.': ['abWeb is setting up your restaurant and has access until the handover. After that, abWeb has no access to your menu or your data.', 'abWeb está montando tu restaurante y tiene acceso hasta la entrega. Después, abWeb no tendrá acceso a tu carta ni a tus datos.'],
+  'abWeb hat Support-Zugriff bis {d}.': ['abWeb has support access until {d}.', 'abWeb tiene acceso de soporte hasta {d}.'],
+  'abWeb hat keinen Zugriff auf Ihr Restaurant.': ['abWeb has no access to your restaurant.', 'abWeb no tiene acceso a tu restaurante.'],
+  'Brauchen Sie Hilfe? Geben Sie abWeb für 24 Stunden Zugriff. abWeb sieht dann nur Speisekarte, Design, Tische und Tipps. Bestellungen, Chat, Team und Gäste bleiben gesperrt.': ['Need help? Give abWeb access for 24 hours. abWeb will only see the menu, design, tables and tips. Orders, chat, team and guests stay locked.', '¿Necesitas ayuda? Da acceso a abWeb durante 24 horas. abWeb solo verá la carta, el diseño, las mesas y los planes cercanos. Pedidos, chat, equipo y clientes siguen bloqueados.'],
+  'Zugriff jetzt beenden': ['End access now', 'Quitar el acceso ahora'],
+  'abWeb 24 Stunden Zugriff geben': ['Give abWeb access for 24 hours', 'Dar acceso a abWeb 24 horas'],
+  'Protokoll': ['Log', 'Registro'],
+  'Noch keine Einträge.': ['No entries yet.', 'Todavía no hay nada.'],
+  // Secciones separadas (2026-12-07): Kellner-App, Küche, Chef-Portal
+  'Kein Zugriff': ['No access', 'Sin acceso'],
+  'Als {r} nutzen Sie einen anderen Bereich.': ['As {r} you use a different area.', 'Como {r} usas otra sección.'],
+  'Zu meinem Bereich': ['Go to my area', 'Ir a mi sección'],
+  'Kartenstil': ['Menu style', 'Estilo de la carta'],
+  'Kleine Fotos': ['Small photos', 'Fotos pequeñas'],
+  'Große Fotos': ['Large photos', 'Fotos grandes'],
+  'Kompakte Liste ohne Fotos': ['Compact list without photos', 'Lista compacta sin fotos'],
+  'Menü': ['Menu', 'Menú'],
+  'Chat': ['Chat', 'Chat'],
+  'Neue Bestellung': ['New order', 'Pedido nuevo'],
+  'Abholbereit': ['Ready for pickup', 'Listo para llevar'],
+  'frei': ['free', 'libre'],
+  'besetzt': ['occupied', 'ocupada'],
+  'neue Bestellung': ['new order', 'pedido nuevo'],
+  'abholbereit': ['ready', 'listo'],
+  'will zahlen': ['wants to pay', 'quiere pagar'],
+  'Tippen Sie auf einen Tisch, um Bestellungen zu sehen, aufzunehmen oder zu kassieren.': ['Tap a table to see orders, take an order or settle the bill.', 'Toca una mesa para ver pedidos, tomar uno o cobrar.'],
+  'Alle Tische': ['All tables', 'Todas las mesas'],
+  'möchte zahlen': ['wants to pay', 'quiere pagar'],
+  'Noch keine Bestellung an diesem Tisch.': ['No order at this table yet.', 'Todavía no hay pedidos en esta mesa.'],
+  'Hinweis': ['Note', 'Nota'],
+  'vom Gast per QR': ['by the guest via QR', 'del cliente por QR'],
+  'vom Service aufgenommen': ['taken by service', 'tomado por el camarero'],
+  'Annehmen · an Küche': ['Accept · to kitchen', 'Aceptar · a cocina'],
+  'Direkt serviert': ['Served directly', 'Servido directamente'],
+  'Bestellung aufnehmen': ['Take order', 'Tomar pedido'],
+  'Tisch {n} · geht direkt an die Küche': ['Table {n} · goes straight to the kitchen', 'Mesa {n} · va directo a cocina'],
+  'Weniger': ['Less', 'Menos'],
+  'Mehr': ['More', 'Más'],
+  'An Küche senden · {n} · {s}': ['Send to kitchen · {n} · {s}', 'Enviar a cocina · {n} · {s}'],
+  'Keine offenen Bestellungen. Sobald ein Gast bestellt, erscheint sie hier.': ['No open orders. As soon as a guest orders, it shows up here.', 'No hay pedidos abiertos. En cuanto un cliente pida, aparecerá aquí.'],
+  'Noch keine Nachrichten von Gästen.': ['No messages from guests yet.', 'Todavía no hay mensajes de clientes.'],
+  'Alle Chats': ['All chats', 'Todos los chats'],
+  'Antwort an Tisch {n}': ['Reply to table {n}', 'Respuesta a la mesa {n}'],
+  'Antwort': ['Reply', 'Respuesta'],
+  'Ton an': ['Sound on', 'Sonido sí'],
+  'Ton aus': ['Sound off', 'Sonido no'],
+  'Neu beim Kellner': ['New, with the waiter', 'Nuevo, con el camarero'],
+  'Keine Bons.': ['No tickets.', 'Sin comandas.'],
+  'gerade eben': ['just now', 'ahora mismo'],
+  '{n} Min.': ['{n} min', '{n} min'],
+  'Fertig · abholen': ['Done · pick up', 'Listo · recoger'],
+  'Chef-Portal': ['Chef portal', 'Chef-Portal'],
+  'Kellner-App': ['Waiter app', 'App del camarero'],
+  'Speisekarte ansehen': ['View menu', 'Ver la carta'],
+  'Tische, Bestellungen und Chat mit den Gästen.': ['Tables, orders and chat with guests.', 'Mesas, pedidos y chat con los clientes.'],
+  'Bons der Küche: annehmen, zubereiten, fertig melden.': ['Kitchen tickets: accept, cook, mark as done.', 'Comandas de cocina: aceptar, preparar, marcar como listo.'],
+  'Speisekarte, Team, Tische, Design und Umsatz.': ['Menu, team, tables, design and sales.', 'Carta, equipo, mesas, diseño y ventas.'],
+  'Übersicht': ['Overview', 'Resumen'],
+  'Gerichte & Preise': ['Dishes & prices', 'Platos y precios'],
+  'Zahlen': ['Figures', 'Cifras'],
+  'Guten Tag, {n}': ['Hello, {n}', 'Hola, {n}'],
+  'Hier pflegen Sie alles rund um Ihr Restaurant. Der laufende Service läuft in der Kellner-App und in der Küche.': ['Manage everything about your restaurant here. Live service runs in the waiter app and the kitchen.', 'Aquí gestionas todo sobre tu restaurante. El servicio en marcha va en la app del camarero y en cocina.'],
+  'Tische besetzt': ['Tables occupied', 'Mesas ocupadas'],
+  'Gäste gerade da': ['Guests right now', 'Clientes ahora'],
+  'Offene Bestellungen': ['Open orders', 'Pedidos abiertos'],
+  'Wollen zahlen': ['Want to pay', 'Quieren pagar'],
+  'Ausverkauft heute': ['Sold out today', 'Agotado hoy'],
+  'Gerichte, Fotos, Allergene und Übersetzungen pflegen.': ['Manage dishes, photos, allergens and translations.', 'Gestiona platos, fotos, alérgenos y traducciones.'],
+  'Farben, Schrift, Logo und Kartenstil der Gästekarte.': ['Colours, fonts, logo and style of the guest menu.', 'Colores, letra, logo y estilo de la carta.'],
+  'Tische anlegen und Plätze festlegen.': ['Create tables and set seats.', 'Crear mesas y fijar plazas.'],
+  'Codes für jeden Tisch drucken.': ['Print codes for every table.', 'Imprimir los códigos de cada mesa.'],
+  'Zugänge für Service und Küche anlegen.': ['Create logins for service and kitchen.', 'Crear accesos para sala y cocina.'],
+  'Verkäufe pro Tag, Bestseller und CSV für den Steuerberater.': ['Sales per day, bestsellers and CSV for your tax adviser.', 'Ventas por día, lo más vendido y CSV para el asesor fiscal.'],
+  // Bewertungen (2026-12-08)
+  "Bewertung": ["Rating", "Valoración"],
+  "Kommentar des Gastes": ["Guest's comment", "Comentario del cliente"],
+  "Was passiert ist:": ["What happened:", "Qué pasó:"],
+  "Tisch {t}, {g} Gäste, Service: {w}.": ["Table {t}, {g} guests, served by: {w}.", "Mesa {t}, {g} personas, atendió: {w}."],
+  "niemand zugeteilt": ["nobody assigned", "nadie asignado"],
+  "Besuch von {a} bis {b} ({m} Min.).": ["Visit from {a} to {b} ({m} min).", "Visita de {a} a {b} ({m} min)."],
+  "Besuch ab {a}.": ["Visit from {a}.", "Visita desde las {a}."],
+  "angenommen nach {m} Min.": ["accepted after {m} min", "aceptado a los {m} min"],
+  "fertig nach {m} Min.": ["ready after {m} min", "listo a los {m} min"],
+  "serviert nach {m} Min.": ["served after {m} min", "servido a los {m} min"],
+  "Bestellung #{n} um {h}": ["Order #{n} at {h}", "Pedido #{n} a las {h}"],
+  "storniert": ["cancelled", "anulado"],
+  "Bestellung #{n} wurde storniert.": ["Order #{n} was cancelled.", "El pedido #{n} se anuló."],
+  "Service: Bestellung #{n} wurde erst nach {m} Min. angenommen.": ["Service: order #{n} was only accepted after {m} min.", "Sala: el pedido #{n} no se aceptó hasta los {m} min."],
+  "Küche: Bestellung #{n} brauchte {m} Min. bis fertig (Schnitt an dem Tag: {a} Min.).": ["Kitchen: order #{n} took {m} min to be ready (average that day: {a} min).", "Cocina: el pedido #{n} tardó {m} min en estar listo (media de ese día: {a} min)."],
+  "Küche: Bestellung #{n} brauchte {m} Min. bis fertig.": ["Kitchen: order #{n} took {m} min to be ready.", "Cocina: el pedido #{n} tardó {m} min en estar listo."],
+  "Service: Bestellung #{n} stand {m} Min. fertig an der Ausgabe.": ["Service: order #{n} sat ready at the pass for {m} min.", "Sala: el pedido #{n} estuvo listo en el pase {m} min."],
+  "Keine Bestellung über die App.": ["No order through the app.", "Ningún pedido por la app."],
+  "Rechnung: {m} Min. vom Wunsch bis zum Bezahlen.": ["Bill: {m} min from request to payment.", "Cuenta: {m} min desde que la pidió hasta pagar."],
+  "Bezahlen: {m} Min. Wartezeit auf die Rechnung.": ["Paying: {m} min waiting for the bill.", "Pago: {m} min esperando la cuenta."],
+  "Mögliche Ursachen:": ["Possible causes:", "Posibles causas:"],
+  "In den Daten der App ist nichts Auffälliges zu sehen. Am besten kurz mit {w} sprechen.": ["Nothing unusual shows in the app data. Best to have a quick word with {w}.", "En los datos de la app no se ve nada raro. Lo mejor es hablar un momento con {w}."],
+  "dem Team": ["the team", "el equipo"],
+  "Nächster Schritt:": ["Next step:", "Siguiente paso:"],
+  "Im Team besprechen, was wir ändern.": ["Discuss with the team what we change.", "Hablar con el equipo qué cambiamos."],
+  "{n} ist Stammgast ({v} Besuche): persönlich melden und entschuldigen.": ["{n} is a regular ({v} visits): get in touch personally and apologise.", "{n} es cliente habitual ({v} visitas): contactar en persona y pedir disculpas."],
+  "Der Gast": ["The guest", "El cliente"],
+  "Bewertungen": ["Reviews", "Valoraciones"],
+  "Am Ende des Besuchs geben die Gäste Sterne und können schreiben, was wir besser machen können. Bei 1 bis 3 Sternen bekommen Sie hier einen Hinweis mit einer vorbereiteten Begründung aus den Daten des Besuchs. Sie können sie ändern und speichern.": ["At the end of their visit, guests give stars and can write what we could do better. For 1 to 3 stars you get an alert here with an explanation already prepared from the visit data. You can change it and save it.", "Al final de la visita, los clientes dan estrellas y pueden escribir en qué podemos mejorar. Con 1 a 3 estrellas te llega aquí un aviso con una justificación ya preparada con los datos de la visita. Puedes cambiarla y guardarla."],
+  "Ø Sterne (90 Tage)": ["Ø stars (90 days)", "Ø estrellas (90 días)"],
+  "Schlecht (1–3 ★)": ["Bad (1–3 ★)", "Malas (1–3 ★)"],
+  "Offen": ["Open", "Pendientes"],
+  "Noch keine Bewertungen.": ["No reviews yet.", "Aún no hay valoraciones."],
+  "Keine schlechten Bewertungen offen. Gut so!": ["No open bad reviews. Well done!", "No hay valoraciones malas pendientes. ¡Bien!"],
+  "Gespeichert.": ["Saved.", "Guardado."],
+  "Stammgast": ["Regular", "Cliente habitual"],
+  "Ohne Namen": ["Without name", "Sin nombre"],
+  "{n} von 5 Sternen": ["{n} of 5 stars", "{n} de 5 estrellas"],
+  "Erledigt": ["Done", "Resuelta"],
+  "Ohne Kommentar.": ["No comment.", "Sin comentario."],
+  "Begründung ausblenden": ["Hide explanation", "Ocultar justificación"],
+  "Begründung ansehen": ["View explanation", "Ver justificación"],
+  "Begründung vorbereitet – ansehen": ["Explanation prepared – view", "Justificación preparada: ver"],
+  "Begründung": ["Explanation", "Justificación"],
+  "Speichern & erledigt": ["Save & mark done", "Guardar y resolver"],
+  "Nur speichern": ["Save only", "Solo guardar"],
+  "Vorschlag neu erstellen": ["Rebuild suggestion", "Volver a crear la propuesta"],
+  "Zuletzt gespeichert: {d}": ["Last saved: {d}", "Guardado por última vez: {d}"],
+  "Schlechte": ["Bad ones", "Malas"],
+  "Alle": ["All", "Todas"],
+  "{n} offen": ["{n} open", "{n} pendientes"],
+  "1 schlechte Bewertung wartet auf Sie": ["1 bad review is waiting for you", "Te espera 1 valoración mala"],
+  "{n} schlechte Bewertungen warten auf Sie": ["{n} bad reviews are waiting for you", "Te esperan {n} valoraciones malas"],
+  "Die Begründung ist schon vorbereitet. Ansehen →": ["The explanation is already prepared. View →", "La justificación ya está preparada. Ver →"],
+  "Sterne und Kommentare der Gäste, mit Begründung bei schlechten.": ["Guest stars and comments, with an explanation for bad ones.", "Estrellas y comentarios de los clientes, con justificación en las malas."],
 };

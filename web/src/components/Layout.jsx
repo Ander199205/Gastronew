@@ -59,7 +59,7 @@ function Footer() {
       <div className="container-x grid gap-8 pt-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-[36ch] text-[15px] text-mut">Digitale Speisekarte, Bestellung vom Tisch und Reservierung 24/7. Ein Bereich von <a className="text-blue-2" href={company.mainSite}>{company.brand}</a>, persönlich betreut aus {company.city}.</p>
+          <p className="mt-4 max-w-[36ch] text-[15px] text-mut">Digitale QR-Speisekarte und Bestellung vom Tisch für Restaurants. Ein Bereich von <a className="text-blue-2" href={company.mainSite}>{company.brand}</a>, persönlich betreut aus {company.city}.</p>
         </div>
         <div><h4 className={h}>Seiten</h4><ul className="grid gap-2 text-[15px]">{site.nav.map((n) => <li key={n.to}><Link className={a} to={n.to}>{n.label}</Link></li>)}<li><Link className={a} to="/kontakt">Kontakt</Link></li></ul></div>
         <div><h4 className={h}>Rechtliches</h4><ul className="grid gap-2 text-[15px]"><li><a className={a} href={company.impressum}>Impressum</a></li><li><a className={a} href={company.datenschutz}>Datenschutz</a></li></ul></div>

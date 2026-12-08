@@ -114,3 +114,48 @@
 
 /* Passwort */
 .s-pw small { color: var(--mu); }
+.a-state { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--sf2); color: var(--mu); }
+.a-state.setup { background: rgba(245, 158, 11, .15); color: #fbbf24; }
+.a-state.support { background: rgba(22, 140, 255, .18); color: #7cc0ff; }
+.a-state.done { background: rgba(34, 197, 94, .14); color: #86efac; }
+
+/* abWeb Portal */
+.p-home { max-width: 900px; margin: 0 auto; }
+.p-home h1 { margin: 8px 0 4px; font-size: 30px; }
+.p-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 18px; }
+.p-tile { display: block; background: var(--sf); border-radius: 20px; padding: 18px; color: var(--tx); text-decoration: none; border: 1px solid #1a2840; }
+.p-tile:hover { border-color: var(--bl); }
+.p-tile b { display: block; font-family: 'Bricolage Grotesque Variable', sans-serif; font-size: 20px; margin-bottom: 4px; }
+.p-tile span { color: var(--mu); font-size: 14px; line-height: 1.4; }
+.p-tile.soon { opacity: .55; pointer-events: none; }
+.p-crumb { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; color: var(--mu); font-size: 14px; flex-wrap: wrap; }
+.p-crumb a { color: var(--mu); }
+
+/* Umsatz (2026-12-04) */
+.m-seg { display: flex; gap: 4px; flex-wrap: wrap; background: var(--sf); padding: 4px; border-radius: 999px; }
+.m-seg button { border: 0; background: transparent; color: var(--mu); padding: 7px 12px; border-radius: 999px; font: 600 13px inherit; font-family: inherit; cursor: pointer; }
+.m-seg button.on { background: var(--bl); color: #fff; }
+.r-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.r-kpis > div { background: var(--sf); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.r-kpis b { font: 700 24px 'Bricolage Grotesque Variable', sans-serif; }
+.r-kpis span { color: var(--mu); font-size: 13px; }
+.r-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.r-card h3 { margin: 4px 4px 10px; font-size: 16px; }
+.r-day { display: grid; grid-template-columns: 92px 1fr 84px; align-items: center; gap: 10px; padding: 5px 4px; font-size: 13px; }
+.r-day span { color: var(--mu); }
+.r-day i { display: block; height: 10px; min-width: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--bl), var(--cy)); }
+.r-day b { text-align: right; font-variant-numeric: tabular-nums; }
+.r-top { margin: 0; padding: 0 4px 0 24px; }
+.r-top li { padding: 6px 0; border-bottom: 1px solid var(--sf2); font-size: 14px; }
+.r-top li > * { vertical-align: middle; }
+.r-top li { display: list-item; }
+.r-top li span { display: inline-block; width: calc(100% - 140px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r-top li em { display: inline-block; width: 50px; font-style: normal; color: var(--mu); text-align: right; }
+.r-top li b { display: inline-block; width: 86px; text-align: right; font-variant-numeric: tabular-nums; }
+.r-actions { display: flex; gap: 10px; flex-wrap: wrap; padding: 0 4px 6px; }
+
+/* Kartenstil in der Vorschau */
+.pv-gross .pv-card { flex-direction: column; }
+.pv-gross .pv-ph { width: 100%; height: 90px; }
+.pv-kompakt .pv-ph { display: none; }
+.pv-kompakt .pv-card { padding: 8px 10px; margin-bottom: 4px; }

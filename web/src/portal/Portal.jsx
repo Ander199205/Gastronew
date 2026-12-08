@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, m } from 'framer-motion'
 import { CalendarDays, ChefHat, LayoutGrid, Mic, MoreHorizontal, Receipt, ShoppingBag, Table2, UtensilsCrossed, Users, X } from 'lucide-react'
 import * as D from '../content/portal-demo.js'
-import { modules as MOD } from '../content/site.js'
+import { comingSoon, modules } from '../content/site.js'
 import { Aurora, CountUp, eur, Icon, Logo, useSeo } from '../components/ui.jsx'
 
+// Bausteine von heute und von „Demnächst“ (die Vorschau zeigt beide)
+const MOD = [...modules, ...comingSoon.items]
 const ICON = { uebersicht: LayoutGrid, tische: Table2, bestellungen: ShoppingBag, reservierungen: CalendarDays, anrufe: Mic, kasse: Receipt, speisekarte: UtensilsCrossed, personal: Users, module: ChefHat }
 const STATE_PILL = { neu: 'p-warn', kocht: 'p-blue', fertig: 'p-good', ruf: 'p-bad' }
 const STATE_TXT = { neu: 'Neu', kocht: 'Kocht', fertig: 'Fertig', ruf: 'Ruf' }
@@ -155,7 +157,7 @@ export default function Portal() {
       <section className="glass-hi flex flex-wrap items-center gap-4 p-5">
         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-blue/15 text-blue-2"><Icon name={m.icon} /></span>
         <div className="min-w-[200px] flex-1"><h3 className="mb-1 text-lg font-bold">{m.title} ist nicht in deinem Paket</h3><p className="text-mut">{m.text}</p></div>
-        <button type="button" className="btn-pri" onClick={() => { setActive({ ...active, [m.id]: true }); say(`${m.title} aktiviert (Demo). Im echten Portal geht eine Anfrage an abWeb.`) }}>Aktivieren</button>
+        <button type="button" className="btn-pri" onClick={() => { setActive({ ...active, [m.id]: true }); say(`${m.title} aktiviert (Vorschau mit Beispieldaten).`) }}>Aktivieren</button>
       </section>
     )
   }
@@ -222,7 +224,7 @@ export default function Portal() {
     ),
     module: () => (
       <Card title="Meine Bausteine">
-        <p className="mb-3 text-mut">Jeder Baustein funktioniert allein. Schalte hier frei, was du brauchst (Demo).</p>
+        <p className="mb-3 text-mut">Jeder Baustein funktioniert allein. Schalte hier frei, was du brauchst (Vorschau).</p>
         {MOD.map((m) => (
           <Row key={m.id}>
             <span className="flex min-w-0 items-start gap-3"><span className="mt-0.5 text-blue-2"><Icon name={m.icon} size={20} /></span><span className="min-w-0"><b>{m.title}</b><small className="block text-mut">{m.text}</small></span></span>
@@ -260,7 +262,7 @@ export default function Portal() {
     <div className="relative min-h-screen pb-24 md:pb-0">
       <Aurora />
       <div className="bg-warn/15 px-4 py-1.5 text-center text-[13px] font-semibold text-warn" style={{ paddingTop: 'calc(6px + env(safe-area-inset-top, 0px))' }}>
-        Demo mit Beispieldaten. Nichts wird gespeichert. <Link to="/" className="ml-1 underline">Zurück zur Website</Link>
+        Vorschau mit Beispieldaten: So soll das Chef-Portal aussehen. Es ist noch in Entwicklung und nicht in Basic oder Pro enthalten. Nichts wird gespeichert. <Link to="/" className="ml-1 underline">Zurück zur Website</Link>
       </div>
       <div className="md:grid md:grid-cols-[84px_minmax(0,1fr)] lg:grid-cols-[248px_minmax(0,1fr)]">
         {/* Menú lateral: completo en escritorio, solo iconos en tablet, oculto en móvil */}

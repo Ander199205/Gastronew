@@ -3,7 +3,8 @@ const fx = require('./fixtures.json');
 const db = {
   restaurants: [{ ...fx.restaurant, active: true }], menu_categories: fx.cats.map(c => ({ ...c, restaurant_id: 'r1', active: true })),
   menu_items: fx.items.map(i => ({ ...i, restaurant_id: 'r1' })), nearby_places: fx.nearby.map(n => ({ ...n, restaurant_id: 'r1', active: true })),
-  tables: fx.tables, staff: fx.staff, platform_admins: [{ user_id: 'u9' }], visits: [], orders: [], order_items: [], messages: [], guest_profiles: [], guest_profile_keys: [],
+  tables: fx.tables, staff: fx.staff, platform_admins: [{ user_id: 'u9' }], visits: [], orders: [], order_items: [], messages: [], guest_profiles: [], guest_profile_keys: [], visit_feedback: [],
+  restaurant_access: [{ restaurant_id: 'r1', handed_over_at: null, support_until: null }], access_log: [],
 };
 let seq = 1; const id = p => `${p}${seq++}`; const now = () => new Date().toISOString();
 function filt(rows, params) {
@@ -14,6 +15,8 @@ function filt(rows, params) {
       const x = r[k] === null || r[k] === undefined ? 'null' : String(r[k]);
       if (op === 'eq') return x === val;
       if (op === 'neq') return x !== val;
+      if (op === 'gte') return x >= val;
+      if (op === 'lt') return x < val;
       if (op === 'in') return val.replace(/^\(|\)$/g, '').split(',').map(s => s.replace(/"/g, '')).includes(x);
       return true;
     });
@@ -24,6 +27,7 @@ function filt(rows, params) {
 }
 function visitByToken(t) { return db.visits.find(v => v.guest_token === t); }
 function insertOrder(v, items, note, source, staff) {
+  if (db.restaurants[0].plan !== 'mesa') throw new Error('ordering_disabled');
   const num = db.orders.length + 1;
   const o = { id: id('o'), restaurant_id: 'r1', visit_id: v.id, table_id: v.table_id, number: num, source, created_by: staff, status: source === 'waiter' ? 'accepted' : 'new', note, created_at: now(), accepted_at: source === 'waiter' ? now() : null, ready_at: null, served_at: null };
   for (const l of items) {
@@ -38,6 +42,7 @@ function insertOrder(v, items, note, source, staff) {
 const rpc = {
   guest_open(a) {
     if (!a.p_accept) throw new Error('terms_required');
+    if (db.restaurants[0].plan !== 'mesa') throw new Error('ordering_disabled');
     const t = db.tables.find(t => t.number === a.p_table && t.qr_key === a.p_key);
     if (!t) throw new Error('invalid_table');
     let v = db.visits.find(v => v.table_id === t.id && v.status !== 'closed');
@@ -82,19 +87,49 @@ const rpc = {
   },
   staff_regular(a) { const v = db.visits.find(x => x.id === a.p_visit); const pr = v && db.guest_profiles.find(x => x.id === v.guest_profile_id && x.confirmed_at); return pr ? { id: pr.id, name: pr.name, visits: pr.visits, since: pr.created_at, note: pr.note, favorites: ['Paella de Marisco'] } : null; },
   guest_request_bill(a) { const v = visitByToken(a.p_token); v.status = 'bill_requested'; v.pay_at = a.p_pay_at || 'table'; v.tip_percent = a.p_tip_percent; db.messages.push({ id: id('m'), restaurant_id: 'r1', visit_id: v.id, sender: 'system', phrase_key: 'sys_bill', phrase_args: { tip: a.p_tip_percent }, body: null, read_by_staff: false, created_at: now() }); return null; },
-  guest_rate(a) { visitByToken(a.p_token).rating = a.p_stars; return null; },
+  guest_rate(a) { return rpc.guest_feedback({ p_token: a.p_token, p_stars: a.p_stars }); },
+  guest_feedback(a) {
+    const v = visitByToken(a.p_token); const stars = Math.max(1, Math.min(5, a.p_stars | 0)); v.rating = stars;
+    const pr = a.p_with_profile && db.guest_profiles.find(x => x.id === v.guest_profile_id && x.confirmed_at);
+    let f = db.visit_feedback.find(x => x.visit_id === v.id);
+    if (!f) { f = { id: id('fb'), restaurant_id: 'r1', visit_id: v.id, profile_id: null, comment: null, language: v.language, created_at: now(), status: 'neu', note: null, note_by: null, note_at: null }; db.visit_feedback.push(f); }
+    f.rating = stars; if (a.p_comment) f.comment = String(a.p_comment).slice(0, 600); if (pr) f.profile_id = pr.id; if (stars <= 3) f.status = 'neu';
+    return null;
+  },
+  staff_feedback_list() {
+    return db.visit_feedback.slice().reverse().map(f => {
+      const v = db.visits.find(x => x.id === f.visit_id); const p = db.guest_profiles.find(x => x.id === f.profile_id);
+      return { ...f, note_by: f.note_by ? 'Lucía' : null, profile: p ? { name: p.name, visits: p.visits || 1 } : null,
+        visit: { table: (db.tables.find(t => t.id === v.table_id) || {}).number, waiter: 'Carmen', guests: v.guests, created_at: v.created_at, bill_requested_at: v.bill_requested_at, closed_at: v.closed_at, tip_percent: v.tip_percent },
+        orders: db.orders.filter(o => o.visit_id === v.id).map(o => ({ ...o, items: db.order_items.filter(i => i.order_id === o.id).map(i => ({ name: i.name, qty: i.qty })) })),
+        day_avg_ready: 18 };
+    });
+  },
+  staff_feedback_save(a) { const f = db.visit_feedback.find(x => x.id === a.p_id); f.note = a.p_note || null; f.status = a.p_done ? 'erledigt' : 'neu'; f.note_at = now(); f.note_by = 's2'; return null; },
   staff_set_order_status(a) { const o = db.orders.find(o => o.id === a.p_order); o.status = a.p_status; if (a.p_status === 'accepted') o.accepted_at = now(); return null; },
   staff_send_message(a) { db.messages.push({ id: id('m'), restaurant_id: 'r1', visit_id: a.p_visit, sender: 'staff', staff_id: 's1', phrase_key: a.p_phrase_key, phrase_args: null, body: a.p_body, read_by_staff: true, created_at: now() }); return null; },
   staff_mark_read(a) { db.messages.filter(m => m.visit_id === a.p_visit).forEach(m => m.read_by_staff = true); return null; },
   staff_close_visit(a) { const v = db.visits.find(v => v.id === a.p_visit); v.status = 'closed'; v.closed_at = now(); db.messages = db.messages.filter(m => m.visit_id !== v.id); v.guest_name = null; return null; },
   staff_open_visit(a) { let v = db.visits.find(v => v.table_id === a.p_table && v.status !== 'closed'); if (!v) { v = { id: id('v'), restaurant_id: 'r1', table_id: a.p_table, waiter_id: 's1', guest_token: id('tok'), guest_name: null, guests: a.p_guests, language: 'de', opened_by: 'waiter', status: 'open', tip_percent: 0, created_at: now() }; db.visits.push(v); } return v.id; },
   staff_place_order(a) { return insertOrder(db.visits.find(v => v.id === a.p_visit), a.p_items, a.p_note, 'waiter', 's1'); },
-  admin_overview() { return db.restaurants.map(r => ({ ...r, staff: db.staff.filter(x => x.restaurant_id === r.id && x.active !== false).length, tables: db.tables.filter(x => (x.restaurant_id || 'r1') === r.id).length, items: db.menu_items.filter(x => x.restaurant_id === r.id).length, visits_30d: 0, orders_30d: 0, last_activity: null, created_at: r.created_at || now() })); },
+  admin_overview() {
+    return db.restaurants.map(r => {
+      const a = db.restaurant_access.find(x => x.restaurant_id === r.id) || {}; const setup = !a.handed_over_at;
+      return { ...r, handed_over_at: a.handed_over_at || null, support_until: a.support_until && a.support_until > now() ? a.support_until : null, created_at: r.created_at || now(),
+        staff: setup ? db.staff.filter(x => x.restaurant_id === r.id && x.active !== false).length : null,
+        tables: setup ? db.tables.filter(x => (x.restaurant_id || 'r1') === r.id).length : null,
+        items: setup ? db.menu_items.filter(x => x.restaurant_id === r.id).length : null };
+    });
+  },
+  admin_hand_over(a) { const x = db.restaurant_access.find(r => r.restaurant_id === a.p_restaurant); if (x.handed_over_at) throw new Error('already_handed_over'); x.handed_over_at = now(); x.support_until = null; db.access_log.push({ id: seq++, restaurant_id: a.p_restaurant, at: now(), action: 'handed_over', detail: null }); return x.handed_over_at; },
+  admin_set_restaurant(a) { const r = db.restaurants.find(r => r.id === a.p_restaurant); if (a.p_plan) r.plan = a.p_plan; if (a.p_active !== null && a.p_active !== undefined) r.active = a.p_active; return null; },
+  owner_grant_support(a) { const x = db.restaurant_access.find(r => r.restaurant_id === a.p_restaurant); if (!x.handed_over_at) throw new Error('not_handed_over'); x.support_until = new Date(Date.now() + (a.p_hours || 24) * 3600e3).toISOString(); db.access_log.push({ id: seq++, restaurant_id: a.p_restaurant, at: now(), action: 'support_granted', detail: x.support_until.slice(0, 16).replace('T', ' ') }); return x.support_until; },
+  owner_revoke_support(a) { db.restaurant_access.find(r => r.restaurant_id === a.p_restaurant).support_until = null; db.access_log.push({ id: seq++, restaurant_id: a.p_restaurant, at: now(), action: 'support_revoked', detail: null }); return null; },
   staff_set_sold_out(a) { db.menu_items.find(i => i.id === a.p_item).sold_out = a.p_sold_out; return null; },
 };
 function b64(o) { return Buffer.from(JSON.stringify(o)).toString('base64url'); }
 const exp = Math.floor(Date.now() / 1000) + 3600;
-const users = { 'carmen@test': 'u1', 'lucia@test': 'u2', 'admin@test': 'u9', 'neu@test': 'u10' };
+const users = { 'carmen@test': 'u1', 'lucia@test': 'u2', 'kueche@test': 'u3', 'admin@test': 'u9', 'neu@test': 'u10' };
 const meta = { u10: { must_change_password: true } };
 const mkUser = (email) => ({ id: users[email] || 'u1', aud: 'authenticated', role: 'authenticated', email, app_metadata: {}, user_metadata: meta[users[email]] || {}, created_at: now() });
 const calls = [];
@@ -108,6 +143,7 @@ const fn = {
       const rid = id('r'); db.restaurants.push({ ...db.restaurants[0], id: rid, slug: b.slug, name: b.name, plan: b.plan, city: b.city, active: true });
       for (let i = 1; i <= b.tables; i++) db.tables.push({ id: id('t'), restaurant_id: rid, number: i, seats: 4, qr_key: 'k' + i });
       db.staff.push({ id: id('s'), restaurant_id: rid, user_id: id('u'), display_name: b.owner_name, role: 'owner', email: b.owner_email, active: true });
+      db.restaurant_access.push({ restaurant_id: rid, handed_over_at: null, support_until: null });
       return { restaurant_id: rid, slug: b.slug, email: b.owner_email, password: 'owne-rpas-swd2', existing: false };
     }
   },

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
-import { GUEST_I18N, type Lang } from '../i18n/guest';
-import { fill } from '../lib/util';
-import '../styles/guest.css';
+import { supabase } from '../../lib/supabase';
+import { GUEST_I18N, type Lang } from '../../i18n/guest';
+import { fill } from '../../lib/util';
+import '../../styles/guest.css';
 
 /** Enlace del correo de doble opt-in: /r/<slug>/bestaetigen?t=<token> */
 export default function ConfirmPage() {

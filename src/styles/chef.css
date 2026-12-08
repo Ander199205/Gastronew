@@ -1,0 +1,48 @@
+/* Chef-Portal: Navigation an der Seite (am Handy aufklappbar), Inhalt rechts */
+.c-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: calc(100vh - 56px); }
+.c-side { position: sticky; top: 56px; align-self: start; height: calc(100vh - 56px); overflow-y: auto; padding: 14px 10px 24px; border-right: 1px solid #1a2840; background: var(--sf); }
+.c-side p { margin: 16px 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); }
+.c-side a { display: block; padding: 9px 12px; border-radius: 10px; color: var(--tx); text-decoration: none; font-size: 14.5px; font-weight: 600; }
+.c-side a:hover { background: var(--sf2); }
+.c-side a.active { background: var(--bl); color: #fff; }
+.c-areas a { color: var(--mu); font-weight: 500; }
+.c-main { padding: 18px 20px 40px; min-width: 0; }
+.c-over { max-width: 980px; }
+.c-over h1 { margin: 4px 0 6px; font-size: 28px; }
+.c-over .r-kpis { margin: 16px 0 6px; }
+.c-navbtn, .c-account-m { display: none; }
+@media (max-width: 860px) {
+  .c-layout { grid-template-columns: 1fr; }
+  .c-navbtn { display: inline-block; }
+  .c-account { display: none; }
+  .c-side { display: none; position: fixed; z-index: 30; inset: 56px 0 0 0; height: auto; border-right: 0; }
+  .c-side.open { display: block; }
+  .c-account-m { display: block; margin: 18px 10px 0; }
+  .c-main { padding: 14px 16px 40px; }
+}
+
+/* Bewertungen */
+.c-fb { max-width: 900px; }
+.c-fb h1 { margin: 4px 0 6px; font-size: 26px; }
+.c-fb .r-kpis { margin: 16px 0 12px; }
+.c-kpi-alert { outline: 2px solid #e5484d; }
+.c-kpi-alert b { color: #ff6b70; }
+.c-fb-filter { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+.c-fb-card { background: var(--sf); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; border-left: 4px solid transparent; }
+.c-fb-card.bad.neu { border-left-color: #e5484d; }
+.c-fb-card.bad.erledigt { border-left-color: var(--mu); }
+.c-fb-card header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.c-fb-stars { color: #f5b301; font-size: 20px; letter-spacing: 2px; }
+.c-fb-meta { color: var(--mu); font-size: 13.5px; }
+.c-fb-badge { margin-left: auto; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--sf2); }
+.c-fb-badge.neu { background: #e5484d; color: #fff; }
+.c-fb-who { margin: 6px 0 0; font-size: 13.5px; color: var(--mu); }
+.c-fb-card blockquote { margin: 10px 0 0; font-size: 16px; line-height: 1.45; }
+.c-fb-card blockquote small { color: var(--mu); font-size: 12px; }
+.c-fb-none { margin: 8px 0 0; color: var(--mu); font-style: italic; }
+.c-fb-note textarea { width: 100%; box-sizing: border-box; margin-top: 10px; font: inherit; font-size: 14px; line-height: 1.5; padding: 10px 12px; border-radius: 12px; border: 1px solid #2a3a55; background: var(--sf2); color: var(--tx); resize: vertical; }
+.c-fb-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.c-alert { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 4px; padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, #e5484d 16%, var(--sf)); border: 1px solid #e5484d; color: var(--tx); text-decoration: none; }
+.c-alert b { font-size: 15px; }
+.c-alert span { color: var(--mu); font-size: 13.5px; }
+.c-side a .c-count { float: right; background: #e5484d; color: #fff; font-size: 11.5px; border-radius: 999px; padding: 1px 7px; }

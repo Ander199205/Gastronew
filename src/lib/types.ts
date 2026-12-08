@@ -13,6 +13,8 @@ export interface Theme {
   mode?: 'light' | 'dark';
   logo_url?: string;
   logo_letter?: string;
+  /** Kartenstil der Gästekarte: kleine Fotos (Standard), große Fotos oder kompakte Liste ohne Fotos. */
+  layout?: 'fotos' | 'gross' | 'kompakt';
 }
 
 export interface Restaurant {

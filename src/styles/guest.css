@@ -135,3 +135,48 @@
 .g-stay { margin-top: 18px; padding: 16px; border-radius: var(--radius, 16px); background: var(--c-surface); box-shadow: 0 1px 6px rgba(0,0,0,.06); text-align: left; }
 .g-stay h3 { margin: 0 0 4px; font-family: var(--f-head); }
 .g-stay .g-check { font-size: 13px; }
+
+/* Filtro de alérgenos y "Passt dazu" (2026-12-04) */
+.g-avoid-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 12px; font-size: 13px; }
+.g-avoid-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 999px; background: var(--c-surface); color: var(--c-text); font: 600 14px var(--f-body); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 12%, transparent); cursor: pointer; }
+.g-avoid-btn.on { background: var(--c-primary); color: var(--c-on-primary); box-shadow: none; }
+.g-avoid-btn i { font-style: normal; min-width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; background: var(--c-on-primary); color: var(--c-primary); font-size: 12px; }
+.g-avoid-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.g-avoid-chips button { padding: 9px 13px; border-radius: 999px; border: 0; background: color-mix(in srgb, var(--c-text) 7%, transparent); color: var(--c-text); font: 500 14px var(--f-body); cursor: pointer; }
+.g-avoid-chips button b { opacity: .6; margin-right: 2px; }
+.g-avoid-chips button.on { background: var(--c-primary); color: var(--c-on-primary); }
+.g-avoid-chips button.on b { opacity: .85; }
+.g-item.avoid { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #c0392b 55%, transparent); }
+.g-item.avoid .g-ph { filter: grayscale(.6); }
+.g-tags { flex-wrap: wrap; }
+.g-tags .warn { background: color-mix(in srgb, #c0392b 14%, transparent); color: color-mix(in srgb, #c0392b 85%, var(--c-text)); font-weight: 600; }
+.g-fits { margin: 16px 0 4px; }
+.g-fits-row { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.g-fit { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--c-accent) 10%, var(--c-surface)); color: var(--c-text); text-align: left; font: inherit; cursor: pointer; }
+.g-fit img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: none; }
+.g-fit span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.g-fit b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-fit small { color: var(--c-muted); font-size: 13px; }
+.g-fit em { font-style: normal; width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--c-primary); color: var(--c-on-primary); font-size: 18px; }
+.g-split { margin-top: 14px; }
+.g-split-box { background: color-mix(in srgb, var(--c-text) 4%, var(--c-surface)); border-radius: 16px; padding: 12px 14px; margin-top: 8px; }
+.g-split-box .g-row { margin: 4px 0 8px; }
+.g-split-box .g-btn { margin-top: 12px; }
+
+/* Kartenstil (Chef-Portal → Restaurant & Design) */
+.g-style-gross .g-item { flex-direction: column; padding: 0; overflow: hidden; gap: 0; }
+.g-style-gross .g-ph { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 0; }
+.g-style-gross .g-item-body { padding: 12px 14px 14px; }
+.g-style-gross .g-item h3 { font-family: var(--f-head); font-size: 19px; }
+.g-style-kompakt .g-item { padding: 10px 12px; margin-bottom: 6px; box-shadow: none; border-bottom: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent); border-radius: calc(var(--radius) / 2); }
+.g-style-kompakt .g-item p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.g-style-kompakt .g-item-foot { padding-top: 4px; }
+
+/* Valoración al final: pregunta, comentario y envío */
+.g-fbq { margin: 18px 0 0; font-size: 17px; }
+.g-fb { text-align: left; max-width: 420px; margin: 4px auto 18px; display: grid; gap: 8px; }
+.g-fb > label:first-child { font-weight: 700; font-size: 15px; }
+.g-fb textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--c-text) 18%, transparent); background: var(--c-surface); color: var(--c-text); resize: vertical; }
+.g-fb .g-check { margin: 0; }
+.g-small { font-size: 13px; margin: 0; }
+.g-fb-ok { margin: 6px auto 18px; max-width: 420px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--c-primary) 10%, transparent); font-weight: 600; }
