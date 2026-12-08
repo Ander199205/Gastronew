@@ -79,6 +79,11 @@ export default function GuestApp() {
   const [payAt, setPayAt] = useState<'table' | 'counter'>('table');
   const pkKey = `abg:pk:${slug}`;
   const [profileKey, setProfileKey] = useState<string | null>(() => store.get(pkKey));
+  const [fbStars, setFbStars] = useState(0);
+  const [fbText, setFbText] = useState('');
+  const [fbProfile, setFbProfile] = useState(true);
+  const [fbSent, setFbSent] = useState(false);
+  useEffect(() => { setFbSent(!!token && store.get(`abg:fb:${token}`) === '1'); setFbText(''); setFbStars(0); }, [token]);
   const [stayEmail, setStayEmail] = useState('');
   const [stayOk, setStayOk] = useState(false);
   // alérgenos que el cliente evita (se guardan solo en su móvil)
@@ -268,7 +273,21 @@ export default function GuestApp() {
 
   async function rate(stars: number) {
     if (!token) return;
+    setFbStars(stars);
     await supabase.rpc('guest_rate', { p_token: token, p_stars: stars });
+    refresh();
+  }
+
+  // Kommentar am Ende: geht an Inhaber/Leitung (bei wenigen Sternen als Hinweis im Chef-Portal)
+  async function sendFeedback() {
+    const stars = fbStars || state?.visit.rating || 0;
+    if (!token) return;
+    if (!stars) { flash(g('fbPick')); return; }
+    setBusy(true);
+    const { error } = await supabase.rpc('guest_feedback', { p_token: token, p_stars: stars, p_comment: fbText.trim() || null, p_with_profile: !!state?.visit.regular && fbProfile });
+    setBusy(false);
+    if (error) { flash(errText(error)); return; }
+    store.set(`abg:fb:${token}`, '1'); setFbSent(true);
     refresh();
   }
 
@@ -432,14 +451,25 @@ export default function GuestApp() {
           <p className="g-eb">{g('checkedout', { n: table })}</p>
           <h2 className="g-h">{g('thanks')}</h2>
           <p className="g-muted">{g('thanksTxt', { name: state.visit.guest_name ? ', ' + state.visit.guest_name : '' })}</p>
+          <h3 className="g-fbq">{g('fbQ')}</h3>
           <div className="g-stars">
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} aria-label={g('stars', { n })} className={(state.visit.rating || 0) >= n ? 'on' : ''} onClick={() => rate(n)}>
+              <button key={n} aria-label={g('stars', { n })} className={(fbStars || state.visit.rating || 0) >= n ? 'on' : ''} onClick={() => rate(n)}>
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" /></svg>
               </button>
             ))}
           </div>
-          {state.visit.rating && <p className="g-muted">{g('rated')}</p>}
+          {fbSent ? <p className="g-fb-ok" role="status">{g('fbSent')}</p> : (
+            <div className="g-fb">
+              <label htmlFor="g-fb-text">{g('fbImprove')}</label>
+              <textarea id="g-fb-text" rows={3} maxLength={600} placeholder={g('fbPh')} value={fbText} onChange={(e) => setFbText(e.target.value)} />
+              {state.visit.regular
+                ? <label className="g-check"><input type="checkbox" checked={fbProfile} onChange={(e) => setFbProfile(e.target.checked)} /> {g('fbProfile')}</label>
+                : <p className="g-muted g-small">{g('fbAnon')}</p>}
+              <button className="g-btn" disabled={busy} onClick={sendFeedback}>{g('fbSend')}</button>
+              {state.visit.rating && !fbText && <p className="g-muted">{g('rated')}</p>}
+            </div>
+          )}
           {stayEl}
           <button className="g-btn ghost" onClick={newVisit}>{g('newvisit')}</button>
           {nearbyEl(g('whereNow'), g('nearRest', { r: r.name }))}

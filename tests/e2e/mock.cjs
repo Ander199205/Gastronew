@@ -3,7 +3,7 @@ const fx = require('./fixtures.json');
 const db = {
   restaurants: [{ ...fx.restaurant, active: true }], menu_categories: fx.cats.map(c => ({ ...c, restaurant_id: 'r1', active: true })),
   menu_items: fx.items.map(i => ({ ...i, restaurant_id: 'r1' })), nearby_places: fx.nearby.map(n => ({ ...n, restaurant_id: 'r1', active: true })),
-  tables: fx.tables, staff: fx.staff, platform_admins: [{ user_id: 'u9' }], visits: [], orders: [], order_items: [], messages: [], guest_profiles: [], guest_profile_keys: [],
+  tables: fx.tables, staff: fx.staff, platform_admins: [{ user_id: 'u9' }], visits: [], orders: [], order_items: [], messages: [], guest_profiles: [], guest_profile_keys: [], visit_feedback: [],
   restaurant_access: [{ restaurant_id: 'r1', handed_over_at: null, support_until: null }], access_log: [],
 };
 let seq = 1; const id = p => `${p}${seq++}`; const now = () => new Date().toISOString();
@@ -87,7 +87,25 @@ const rpc = {
   },
   staff_regular(a) { const v = db.visits.find(x => x.id === a.p_visit); const pr = v && db.guest_profiles.find(x => x.id === v.guest_profile_id && x.confirmed_at); return pr ? { id: pr.id, name: pr.name, visits: pr.visits, since: pr.created_at, note: pr.note, favorites: ['Paella de Marisco'] } : null; },
   guest_request_bill(a) { const v = visitByToken(a.p_token); v.status = 'bill_requested'; v.pay_at = a.p_pay_at || 'table'; v.tip_percent = a.p_tip_percent; db.messages.push({ id: id('m'), restaurant_id: 'r1', visit_id: v.id, sender: 'system', phrase_key: 'sys_bill', phrase_args: { tip: a.p_tip_percent }, body: null, read_by_staff: false, created_at: now() }); return null; },
-  guest_rate(a) { visitByToken(a.p_token).rating = a.p_stars; return null; },
+  guest_rate(a) { return rpc.guest_feedback({ p_token: a.p_token, p_stars: a.p_stars }); },
+  guest_feedback(a) {
+    const v = visitByToken(a.p_token); const stars = Math.max(1, Math.min(5, a.p_stars | 0)); v.rating = stars;
+    const pr = a.p_with_profile && db.guest_profiles.find(x => x.id === v.guest_profile_id && x.confirmed_at);
+    let f = db.visit_feedback.find(x => x.visit_id === v.id);
+    if (!f) { f = { id: id('fb'), restaurant_id: 'r1', visit_id: v.id, profile_id: null, comment: null, language: v.language, created_at: now(), status: 'neu', note: null, note_by: null, note_at: null }; db.visit_feedback.push(f); }
+    f.rating = stars; if (a.p_comment) f.comment = String(a.p_comment).slice(0, 600); if (pr) f.profile_id = pr.id; if (stars <= 3) f.status = 'neu';
+    return null;
+  },
+  staff_feedback_list() {
+    return db.visit_feedback.slice().reverse().map(f => {
+      const v = db.visits.find(x => x.id === f.visit_id); const p = db.guest_profiles.find(x => x.id === f.profile_id);
+      return { ...f, note_by: f.note_by ? 'Lucía' : null, profile: p ? { name: p.name, visits: p.visits || 1 } : null,
+        visit: { table: (db.tables.find(t => t.id === v.table_id) || {}).number, waiter: 'Carmen', guests: v.guests, created_at: v.created_at, bill_requested_at: v.bill_requested_at, closed_at: v.closed_at, tip_percent: v.tip_percent },
+        orders: db.orders.filter(o => o.visit_id === v.id).map(o => ({ ...o, items: db.order_items.filter(i => i.order_id === o.id).map(i => ({ name: i.name, qty: i.qty })) })),
+        day_avg_ready: 18 };
+    });
+  },
+  staff_feedback_save(a) { const f = db.visit_feedback.find(x => x.id === a.p_id); f.note = a.p_note || null; f.status = a.p_done ? 'erledigt' : 'neu'; f.note_at = now(); f.note_by = 's2'; return null; },
   staff_set_order_status(a) { const o = db.orders.find(o => o.id === a.p_order); o.status = a.p_status; if (a.p_status === 'accepted') o.accepted_at = now(); return null; },
   staff_send_message(a) { db.messages.push({ id: id('m'), restaurant_id: 'r1', visit_id: a.p_visit, sender: 'staff', staff_id: 's1', phrase_key: a.p_phrase_key, phrase_args: null, body: a.p_body, read_by_staff: true, created_at: now() }); return null; },
   staff_mark_read(a) { db.messages.filter(m => m.visit_id === a.p_visit).forEach(m => m.read_by_staff = true); return null; },

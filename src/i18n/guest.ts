@@ -168,7 +168,15 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "splitSentT": "Der Service weiß Bescheid.",
   "splitMsgEqual": "Wir zahlen getrennt: {n} Personen, je {e} (gesamt {t}).",
   "splitMsgMine": "Ich zahle getrennt: {l} = {e}.",
-  "splitLegal": "Bezahlt wird wie immer beim Service oder an der Kasse – jede Person bekommt dort ihren eigenen Beleg."
+  "splitLegal": "Bezahlt wird wie immer beim Service oder an der Kasse – jede Person bekommt dort ihren eigenen Beleg.",
+  "fbQ": "Hat Ihnen der Service gefallen?",
+  "fbImprove": "Was können wir besser machen?",
+  "fbPh": "Ihr Kommentar (freiwillig)",
+  "fbSend": "Kommentar senden",
+  "fbSent": "Danke! Ihr Kommentar ist beim Restaurant angekommen.",
+  "fbProfile": "Mit meinem Stammgast-Profil senden",
+  "fbAnon": "Ihr Kommentar geht ohne Namen an das Restaurant.",
+  "fbPick": "Bitte zuerst Sterne wählen."
  },
  "en": {
   "tisch": "Table",
@@ -335,7 +343,15 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "splitSentT": "Our team has been told.",
   "splitMsgEqual": "We’re paying separately: {n} people, {e} each (total {t}).",
   "splitMsgMine": "I’m paying separately: {l} = {e}.",
-  "splitLegal": "You pay as usual with our team or at the till – everyone gets their own receipt there."
+  "splitLegal": "You pay as usual with our team or at the till – everyone gets their own receipt there.",
+  "fbQ": "Did you enjoy the service?",
+  "fbImprove": "What can we do better?",
+  "fbPh": "Your comment (optional)",
+  "fbSend": "Send comment",
+  "fbSent": "Thank you! Your comment has reached the restaurant.",
+  "fbProfile": "Send with my regular-guest profile",
+  "fbAnon": "Your comment goes to the restaurant without your name.",
+  "fbPick": "Please choose your stars first."
  },
  "es": {
   "tisch": "Mesa",
@@ -502,7 +518,15 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "splitSentT": "El equipo ya lo sabe.",
   "splitMsgEqual": "Pagamos por separado: {n} personas, {e} cada una (total {t}).",
   "splitMsgMine": "Pago por separado: {l} = {e}.",
-  "splitLegal": "Se paga como siempre con nuestro equipo o en caja; allí cada persona recibe su propio ticket."
+  "splitLegal": "Se paga como siempre con nuestro equipo o en caja; allí cada persona recibe su propio ticket.",
+  "fbQ": "¿Te ha gustado el servicio?",
+  "fbImprove": "¿En qué podemos mejorar?",
+  "fbPh": "Tu comentario (opcional)",
+  "fbSend": "Enviar comentario",
+  "fbSent": "¡Gracias! Tu comentario ha llegado al restaurante.",
+  "fbProfile": "Enviar con mi perfil de cliente habitual",
+  "fbAnon": "Tu comentario llega al restaurante sin tu nombre.",
+  "fbPick": "Elige primero las estrellas."
  },
  "it": {
   "tisch": "Tavolo",
@@ -669,7 +693,15 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "splitSentT": "Lo staff è stato avvisato.",
   "splitMsgEqual": "Paghiamo separati: {n} persone, {e} a testa (totale {t}).",
   "splitMsgMine": "Pago separato: {l} = {e}.",
-  "splitLegal": "Si paga come sempre con lo staff o alla cassa: lì ognuno riceve il proprio scontrino."
+  "splitLegal": "Si paga come sempre con lo staff o alla cassa: lì ognuno riceve il proprio scontrino.",
+  "fbQ": "Ti è piaciuto il servizio?",
+  "fbImprove": "Cosa possiamo migliorare?",
+  "fbPh": "Il tuo commento (facoltativo)",
+  "fbSend": "Invia commento",
+  "fbSent": "Grazie! Il tuo commento è arrivato al ristorante.",
+  "fbProfile": "Invia con il mio profilo di cliente abituale",
+  "fbAnon": "Il tuo commento arriva al ristorante senza il tuo nome.",
+  "fbPick": "Scegli prima le stelle."
  },
  "fr": {
   "tisch": "Table",
@@ -836,7 +868,15 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "splitSentT": "L’équipe est prévenue.",
   "splitMsgEqual": "Nous payons séparément : {n} personnes, {e} chacune (total {t}).",
   "splitMsgMine": "Je paie séparément : {l} = {e}.",
-  "splitLegal": "Le paiement se fait comme d’habitude auprès de l’équipe ou à la caisse ; chacun y reçoit son propre ticket."
+  "splitLegal": "Le paiement se fait comme d’habitude auprès de l’équipe ou à la caisse ; chacun y reçoit son propre ticket.",
+  "fbQ": "Le service vous a-t-il plu ?",
+  "fbImprove": "Que pouvons-nous améliorer ?",
+  "fbPh": "Votre commentaire (facultatif)",
+  "fbSend": "Envoyer le commentaire",
+  "fbSent": "Merci ! Votre commentaire est bien arrivé au restaurant.",
+  "fbProfile": "Envoyer avec mon profil d’habitué",
+  "fbAnon": "Votre commentaire est envoyé au restaurant sans votre nom.",
+  "fbPick": "Choisissez d’abord les étoiles."
  },
  "tr": {
   "tisch": "Masa",
@@ -1003,6 +1043,14 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "splitSentT": "Ekibe haber verildi.",
   "splitMsgEqual": "Ayrı ödüyoruz: {n} kişi, kişi başı {e} (toplam {t}).",
   "splitMsgMine": "Ayrı ödüyorum: {l} = {e}.",
-  "splitLegal": "Ödeme her zamanki gibi ekibimize veya kasaya yapılır; herkes orada kendi fişini alır."
+  "splitLegal": "Ödeme her zamanki gibi ekibimize veya kasaya yapılır; herkes orada kendi fişini alır.",
+  "fbQ": "Hizmetten memnun kaldınız mı?",
+  "fbImprove": "Neyi daha iyi yapabiliriz?",
+  "fbPh": "Yorumunuz (isteğe bağlı)",
+  "fbSend": "Yorumu gönder",
+  "fbSent": "Teşekkürler! Yorumunuz restorana ulaştı.",
+  "fbProfile": "Daimi misafir profilimle gönder",
+  "fbAnon": "Yorumunuz restorana isimsiz gönderilir.",
+  "fbPick": "Lütfen önce yıldızları seçin."
  }
 };

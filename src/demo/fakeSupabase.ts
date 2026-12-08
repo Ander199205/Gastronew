@@ -15,7 +15,7 @@ function freshDb(): Db {
     nearby_places: fx.nearby.map((n, i) => ({ ...n, restaurant_id: 'r1', active: true, position: i })),
     tables: fx.tables as Row[], staff: fx.staff.map((x) => ({ ...x, email: `${x.user_id === 'u1' ? 'carmen' : x.user_id === 'u2' ? 'lucia' : 'kueche'}@casalucia.demo` })) as Row[],
     platform_admins: [{ id: 'pa1', user_id: 'u4' }],
-    visits: [], orders: [], order_items: [], messages: [], guest_profiles: [], guest_profile_keys: [],
+    visits: [], orders: [], order_items: [], messages: [], guest_profiles: [], guest_profile_keys: [], visit_feedback: [],
     restaurant_access: [{ id: 'r1', restaurant_id: 'r1', handed_over_at: null, support_until: null }], access_log: [],
   } as unknown as Db;
 }
@@ -161,7 +161,27 @@ const RPC: Record<string, (a: Record<string, unknown>) => unknown> = {
     T().orders.filter((o) => vids.includes(o.visit_id as string)).forEach((o) => T().order_items.filter((i) => i.order_id === o.id).forEach((i) => { count[i.name as string] = (count[i.name as string] || 0) + (i.qty as number); }));
     return { id: pr.id, name: pr.name, visits: pr.visits, since: pr.created_at, note: pr.note, language: pr.language, favorites: Object.entries(count).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([n]) => n) };
   },
-  guest_rate(a) { visitByToken(a.p_token)!.rating = a.p_stars; return null; },
+  guest_rate(a) { return RPC.guest_feedback({ p_token: a.p_token, p_stars: a.p_stars }); },
+  guest_feedback(a) {
+    const v = visitByToken(a.p_token)!; const stars = Math.max(1, Math.min(5, Number(a.p_stars) | 0)); v.rating = stars;
+    const pr = a.p_with_profile ? T().guest_profiles.find((x) => x.id === v.guest_profile_id && x.confirmed_at) : undefined;
+    const fbs = (T().visit_feedback ??= []);
+    let f = fbs.find((x) => x.visit_id === v.id);
+    if (!f) { f = { id: id('fb'), restaurant_id: 'r1', visit_id: v.id, profile_id: null, comment: null, language: v.language, created_at: now(), status: 'neu', note: null, note_by: null, note_at: null }; fbs.push(f); }
+    f.rating = stars; if (a.p_comment) f.comment = String(a.p_comment).slice(0, 600); if (pr) f.profile_id = pr.id; if (stars <= 3) f.status = 'neu';
+    return null;
+  },
+  staff_feedback_list() {
+    return (T().visit_feedback ?? []).slice().reverse().map((f) => {
+      const v = T().visits.find((x) => x.id === f.visit_id)!; const p = T().guest_profiles.find((x) => x.id === f.profile_id);
+      const ready = T().orders.filter((o) => o.ready_at).map((o) => (Date.parse(o.ready_at as string) - Date.parse(o.created_at as string)) / 60000);
+      return { ...f, note_by: T().staff.find((s) => s.id === f.note_by)?.display_name ?? null, profile: p ? { name: p.name, visits: p.visits || 1 } : null,
+        visit: { table: T().tables.find((t) => t.id === v.table_id)?.number, waiter: T().staff.find((s) => s.id === v.waiter_id)?.display_name ?? null, guests: v.guests, created_at: v.created_at, bill_requested_at: v.bill_requested_at, closed_at: v.closed_at, tip_percent: v.tip_percent },
+        orders: T().orders.filter((o) => o.visit_id === v.id).map((o) => ({ ...o, items: T().order_items.filter((i) => i.order_id === o.id).map((i) => ({ name: i.name, qty: i.qty })) })),
+        day_avg_ready: ready.length ? Math.round(ready.reduce((x, y) => x + y, 0) / ready.length) : null };
+    });
+  },
+  staff_feedback_save(a) { const f = (T().visit_feedback ?? []).find((x) => x.id === a.p_id)!; f.note = a.p_note || null; f.status = a.p_done ? 'erledigt' : 'neu'; f.note_at = now(); f.note_by = myStaff(); return null; },
   staff_set_order_status(a) { const o = T().orders.find((o) => o.id === a.p_order)!; o.status = a.p_status; o[`${a.p_status}_at`] = now(); return null; },
   staff_send_message(a) { msg(a.p_visit as string, 'staff', { staff_id: myStaff(), phrase_key: a.p_phrase_key, body: a.p_body, read_by_staff: true }); return null; },
   staff_mark_read(a) { T().messages.filter((m) => m.visit_id === a.p_visit).forEach((m) => { m.read_by_staff = true; }); return null; },

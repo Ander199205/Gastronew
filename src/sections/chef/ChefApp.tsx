@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { guestUrl } from '../../lib/util';
 import Manage from '../../staff/manage/Manage';
@@ -6,11 +6,12 @@ import { QrCodes } from '../../staff/views';
 import { AccountBar, StaffGate, type StaffCtx } from '../../staff/shared/StaffGate';
 import { ROLE } from '../../staff/shared/auth';
 import { t } from '../../staff/i18n';
+import Feedback, { isBad, loadFeedback } from './Feedback';
 import '../../styles/chef.css';
 
 /**
  * Chef-Portal (/chef): eigene Seite für Inhaber und Leitung.
- * Alles außer dem laufenden Service: Speisekarte, Design, Tische, QR-Codes, Team, Stammgäste, Umsatz, Zugriff von abWeb.
+ * Alles außer dem laufenden Service: Speisekarte, Design, Tische, QR-Codes, Team, Stammgäste, Umsatz, Bewertungen, Zugriff von abWeb.
  */
 export default function ChefApp() {
   return <StaffGate area="chef">{(ctx) => <Chef ctx={ctx} />}</StaffGate>;
@@ -21,13 +22,14 @@ const NAV: { group: string; items: [string, string][] }[] = [
   { group: '', items: [['uebersicht', 'Übersicht']] },
   { group: 'Speisekarte', items: [['karte', 'Gerichte & Preise'], ['design', 'Restaurant & Design'], ['tipps', 'Tipps in der Nähe']] },
   { group: 'Restaurant', items: [['tische', 'Tische'], ['qr', 'QR-Codes'], ['team', 'Team'], ['stammgaeste', 'Stammgäste']] },
-  { group: 'Zahlen', items: [['umsatz', 'Umsatz']] },
+  { group: 'Zahlen', items: [['umsatz', 'Umsatz'], ['bewertungen', 'Bewertungen']] },
   { group: 'abWeb', items: [['zugriff', 'Zugriff von abWeb']] },
 ];
 
 function Chef({ ctx }: { ctx: StaffCtx }) {
   const { svc, me, rid } = ctx;
   const [navOpen, setNavOpen] = useState(false);
+  const bad = useBadFeedback(rid);
   return (
     <div className="s-root c-root">
       <header className="s-top">
@@ -44,7 +46,7 @@ function Chef({ ctx }: { ctx: StaffCtx }) {
           {NAV.map((g) => (
             <div key={g.group || 'start'}>
               {g.group && <p>{t(g.group)}</p>}
-              {g.items.map(([k, label]) => <NavLink key={k} to={`${B}/${k}`}>{t(label)}</NavLink>)}
+              {g.items.map(([k, label]) => <NavLink key={k} to={`${B}/${k}`}>{t(label)}{k === 'bewertungen' && bad > 0 && <span className="c-count" aria-label={t('{n} offen', { n: bad })}>{bad}</span>}</NavLink>)}
             </div>
           ))}
           <div className="c-areas">
@@ -58,7 +60,8 @@ function Chef({ ctx }: { ctx: StaffCtx }) {
         <main className="c-main">
           <Routes>
             <Route index element={<Navigate to="uebersicht" replace />} />
-            <Route path="uebersicht" element={<Overview ctx={ctx} />} />
+            <Route path="uebersicht" element={<Overview ctx={ctx} bad={bad} />} />
+            <Route path="bewertungen" element={<Feedback key={rid} rid={rid} />} />
             <Route path="qr" element={<QrCodes svc={svc} />} />
             <Route path="*" element={<Manage hideNav base={B} rid={rid} role={me.role} onChanged={svc.reload} />} />
           </Routes>
@@ -68,7 +71,20 @@ function Chef({ ctx }: { ctx: StaffCtx }) {
   );
 }
 
-function Overview({ ctx }: { ctx: StaffCtx }) {
+/** Schlechte Bewertungen (1–3 ★), die der Chef noch nicht erledigt hat. */
+function useBadFeedback(rid: string) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let live = true;
+    const load = () => loadFeedback(rid, 30).then((l) => { if (live) setN(l.filter((f) => isBad(f) && f.status === 'neu').length); }).catch(() => {});
+    load();
+    const iv = window.setInterval(load, 60000);
+    return () => { live = false; window.clearInterval(iv); };
+  }, [rid]);
+  return n;
+}
+
+function Overview({ ctx, bad }: { ctx: StaffCtx; bad: number }) {
   const { svc } = ctx;
   const d = svc.data;
   const guests = d.visits.reduce((a, v) => a + (v.guests || 0), 0);
@@ -82,11 +98,18 @@ function Overview({ ctx }: { ctx: StaffCtx }) {
     ['qr', 'QR-Codes', 'Codes für jeden Tisch drucken.'],
     ['team', 'Team', 'Zugänge für Service und Küche anlegen.'],
     ['umsatz', 'Umsatz', 'Verkäufe pro Tag, Bestseller und CSV für den Steuerberater.'],
+    ['bewertungen', 'Bewertungen', 'Sterne und Kommentare der Gäste, mit Begründung bei schlechten.'],
   ];
   return (
     <div className="c-over">
       <h1>{t('Guten Tag, {n}', { n: ctx.me.display_name })}</h1>
       <p className="s-hint">{t('Hier pflegen Sie alles rund um Ihr Restaurant. Der laufende Service läuft in der Kellner-App und in der Küche.')}</p>
+      {bad > 0 && (
+        <Link className="c-alert" to={`${B}/bewertungen`}>
+          <b>⚠ {bad === 1 ? t('1 schlechte Bewertung wartet auf Sie') : t('{n} schlechte Bewertungen warten auf Sie', { n: bad })}</b>
+          <span>{t('Die Begründung ist schon vorbereitet. Ansehen →')}</span>
+        </Link>
+      )}
       {!ctx.basic && (
         <div className="r-kpis">
           <div><b>{d.visits.length} / {d.tables.length}</b><span>{t('Tische besetzt')}</span></div>
