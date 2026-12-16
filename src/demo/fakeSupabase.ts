@@ -49,6 +49,8 @@ function shared(): Shared {
   if (!w.__abgDemo) w.__abgDemo = { db: freshDb(), listeners: new Set(), seq: 1, blobs: {} };
   return w.__abgDemo;
 }
+/** Dentro del abWeb Portal: la vista previa lleva el nombre del restaurante del cliente. */
+export function nombreDemo(name: string) { const r = shared().db.restaurants[0]; if (r && name && r.name !== name) { r.name = name.slice(0, 60); shared().listeners.forEach((l) => l()); } }
 export function resetDemo() { const s = shared(); s.db = freshDb(); s.listeners.forEach((l) => l()); }
 
 const S = () => shared();

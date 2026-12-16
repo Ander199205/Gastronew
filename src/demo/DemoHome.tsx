@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { resetDemo } from './fakeSupabase';
+import { nombreDemo, resetDemo } from './fakeSupabase';
 import './demo.css';
 
 const GuestApp = lazy(() => import('../sections/speisekarte/GuestApp'));
@@ -19,8 +19,37 @@ const ROLES = [
   { k: 'kunde', label: 'Portal de un cliente (Be-keen)', path: '/portal' },
 ];
 
+const VISTAS: Record<string, string> = {
+  gast: '/r/casalucia/mesa/7?k=key7',
+  kellner: '/kellner/tische?as=carmen',
+  kueche: '/kueche?as=kueche',
+  chef: '/chef?as=lucia',
+};
+
+/** Una sola parte a pantalla completa, para meterla dentro del abWeb Portal: ?vista=chef|kellner|kueche|gast */
+function Vista({ v }: { v: string }) {
+  return (
+    <div className="d-vista">
+      <MemoryRouter initialEntries={[VISTAS[v]]}>
+        <Suspense fallback={null}><Routes>
+          <Route path="/r/:slug/mesa/:table" element={<GuestApp />} />
+          <Route path="/kellner/*" element={<KellnerApp />} />
+          <Route path="/kueche/*" element={<KuecheApp />} />
+          <Route path="/chef/*" element={<ChefApp />} />
+        </Routes></Suspense>
+      </MemoryRouter>
+    </div>
+  );
+}
+
 /** Demo: el móvil del cliente y la app del personal, lado a lado y conectados (mismo Supabase simulado). */
 export default function DemoHome() {
+  const vista = new URLSearchParams(window.location.search).get('vista');
+  if (vista && VISTAS[vista]) { nombreDemo(new URLSearchParams(window.location.search).get('nombre') || ''); return <Vista v={vista} />; }
+  return <DemoFull />;
+}
+
+function DemoFull() {
   const [role, setRole] = useState(ROLES[0]);
   const [v, setV] = useState(0);
   const [tab, setTab] = useState<'guest' | 'staff'>('guest');

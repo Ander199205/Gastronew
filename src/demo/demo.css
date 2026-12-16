@@ -39,3 +39,6 @@ body { background: var(--d-bg); color: var(--d-fg); }
   .d-frame .g-nav { left: 6px; right: 6px; bottom: 6px; }
   .d-frame .g-sheet-bg, .d-frame .m-modal-bg { inset: 6px; }
 }
+
+/* ?vista=…: una parte sola, dentro del abWeb Portal */
+.d-vista { min-height: 100vh; min-height: 100dvh; }
