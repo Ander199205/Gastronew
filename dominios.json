@@ -1,6 +1,6 @@
 {
-  "_info": "Único sitio con los dominios de abWeb Gastro. Si cambias algo aquí, vuelve a construir las dos partes (ver PUBLICAR.md).",
-  "web": "https://gastro.abwebsolutions.cloud",
+  "_info": "Único sitio con los dominios de abWeb. La web de Gastro es la sección /gastro de la web principal (fase 2, 16-12-2026); gastro.abwebsolutions.cloud solo redirige (redirecciones/gastro-subdominio). Si cambias algo aquí, vuelve a construir (ver PUBLICAR.md).",
+  "web": "https://abwebsolutions.cloud/gastro",
   "app": "https://portal.abwebsolutions.cloud",
   "agentur": "https://abwebsolutions.cloud"
 }

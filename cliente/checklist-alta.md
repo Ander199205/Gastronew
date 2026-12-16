@@ -4,7 +4,7 @@ Marca cada punto. Lo que lleva ⚠️ no se puede saltar.
 
 ## Antes de la primera visita
 - [ ] Solicitud recibida (formulario n8n o teléfono). Respondido en 24 h.
-- [ ] Llevar: presentación, kit del piloto, demo en el móvil (https://gastro.abwebsolutions.cloud/demo), un QR de prueba de Casa Lucía.
+- [ ] Llevar: presentación, kit del piloto, demo en el móvil (https://abwebsolutions.cloud/demo/#restaurant), un QR de prueba de Casa Lucía.
 - [ ] Decir claro lo que hay hoy: **Basic** = carta por QR. **Pro** = además pedir desde la mesa, chat con traducción, pedir la cuenta, app de camarero y cocina. Reservas, conexión con la caja y Chef-Portal son **«Demnächst»**: no prometerlos ni con fecha.
 
 ## Contrato (antes de montar nada)

@@ -7,7 +7,7 @@
         "path": "gastro-anfrage",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "https://gastro.abwebsolutions.cloud"
+          "allowedOrigins": "https://abwebsolutions.cloud,https://gastro.abwebsolutions.cloud"
         }
       },
       "id": "a1",

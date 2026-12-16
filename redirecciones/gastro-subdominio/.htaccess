@@ -1,0 +1,17 @@
+# gastro.abwebsolutions.cloud → abwebsolutions.cloud/gastro/ (301, permanente)
+# Se sube SOLO este archivo a la carpeta del subdominio gastro en Hostinger.
+# Así los enlaces y QR antiguos siguen funcionando y Google pasa la posición a la web principal.
+RewriteEngine On
+
+# Páginas de la antigua web de venta → su sitio en la web principal
+RewriteRule ^preise/?$          https://abwebsolutions.cloud/gastro/#preise [R=301,L,NE]
+RewriteRule ^funktionen/?$      https://abwebsolutions.cloud/gastro/#bausteine [R=301,L,NE]
+RewriteRule ^demo/?$            https://abwebsolutions.cloud/demo/#restaurant [R=301,L,NE]
+RewriteRule ^kontakt/?$         https://abwebsolutions.cloud/kontakt/ [R=301,L]
+RewriteRule ^impressum/?$       https://abwebsolutions.cloud/impressum.html [R=301,L]
+RewriteRule ^datenschutz/?$     https://abwebsolutions.cloud/datenschutz.html [R=301,L]
+RewriteRule ^(en|es)/?$         https://abwebsolutions.cloud/$1/gastro/ [R=301,L]
+RewriteRule ^portal(/.*)?$      https://portal.abwebsolutions.cloud/portal$1 [R=301,L]
+
+# Todo lo demás → la sección Gastro
+RewriteRule ^ https://abwebsolutions.cloud/gastro/ [R=301,L]

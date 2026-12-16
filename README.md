@@ -54,6 +54,6 @@ npm run test:e2e         # prueba de la interfaz con un Supabase simulado (neces
 
 ## Dominios y publicación
 
-- Dominios en un solo sitio: `dominios.json` (web = gastro.abwebsolutions.cloud, app = portal.abwebsolutions.cloud).
+- Dominios en un solo sitio: `dominios.json` (web = abwebsolutions.cloud/gastro, app = portal.abwebsolutions.cloud; gastro.abwebsolutions.cloud solo redirige).
 - Publicación en Hostinger: **`PUBLICAR.md`**. Las carpetas finales se crean con `bash scripts/hostinger.sh`.
 - Material para el cliente: `cliente/`. Texto para la Datenschutzerklärung: `DATENSCHUTZ-BAUSTEIN.md`.

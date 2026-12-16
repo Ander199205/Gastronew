@@ -1,11 +1,12 @@
-# Publicar abWeb Gastro en Hostinger
+# Publicar abWeb en Hostinger (web, portal y Gastro)
 
 Guía paso a paso. Hazla en este orden. Tarda más o menos una hora la primera vez.
 
 | Qué | Dominio | Carpeta / ZIP |
 |---|---|---|
 | App (carta por QR, app del personal, abWeb Portal) | https://portal.abwebsolutions.cloud | `hostinger/portal/` → `portal.zip` |
-| Web de venta | https://gastro.abwebsolutions.cloud | `hostinger/gastro/` → `gastro.zip` |
+| Web de la agencia, con la sección Gastro (/gastro) y la demo (/demo#restaurant) | https://abwebsolutions.cloud | `hostinger/agentur/` → `agentur.zip` |
+| Redirección: el antiguo subdominio de Gastro manda a la web principal (301) | https://gastro.abwebsolutions.cloud | `hostinger/gastro-301/` → `gastro-301.zip` |
 
 Los dominios están en **un solo sitio**: `dominios.json` (raíz del repositorio). Si algún día cambian, se cambian ahí y se vuelven a crear los ZIP (`bash scripts/hostinger.sh`). El dominio `abwebportal.cloud` no se usa.
 
@@ -13,7 +14,7 @@ Los dominios están en **un solo sitio**: `dominios.json` (raíz del repositorio
 
 ## 0. Antes de empezar
 
-1. Fusiona primero el **PR 8** (abWeb Portal y traspaso) y después este PR. Este PR está construido encima del 8.
+1. Fusiona en orden: PR 11 (que ya trae el 8, 9 y 10), después el 12 (estilo común) y después el 13 (Gastro dentro de la web).
 2. Los ZIP de este PR ya están hechos. Si después cambias código, vuelve a crearlos con `bash scripts/hostinger.sh` (necesita Node 20+ y `zip`), o pídemelo.
 
 ## 1. Supabase (base de datos)
@@ -33,39 +34,37 @@ Abre el editor SQL: https://supabase.com/dashboard/project/krwpycovvjwljgqocszu/
    - `PUBLIC_APP_URL` = `https://portal.abwebsolutions.cloud` (enlace del e-mail de confirmación de clientes habituales; antes ponía gastro.).
    - Comprueba que existen `RESEND_API_KEY`, `MAIL_FROM` y `ANTHROPIC_API_KEY`. Sin ellas no salen los e-mails de habituales ni se traduce el chat.
 
-## 2. Hostinger: los dos subdominios
+## 2. Hostinger: dominio y subdominios
 
 En hPanel → **Domains → Subdomains** (de abwebsolutions.cloud):
 
-1. Crea `portal` y `gastro`. Hostinger crea una carpeta para cada uno (algo como `public_html/portal` y `public_html/gastro`; apunta la ruta exacta que te enseña).
-2. **Security → SSL**: activa el certificado gratis para `portal.abwebsolutions.cloud` y `gastro.abwebsolutions.cloud`. Espera a que diga «Active» (a veces 10 a 30 minutos).
+1. Crea `portal` y `gastro` si aún no existen. Hostinger crea una carpeta para cada uno (algo como `public_html/portal` y `public_html/gastro`; apunta la ruta exacta).
+2. **Security → SSL**: el certificado gratis tiene que estar «Active» para `abwebsolutions.cloud`, `portal.abwebsolutions.cloud` y `gastro.abwebsolutions.cloud` (a veces tarda 10 a 30 minutos).
 
 ## 3. Subir los archivos
 
-Para cada subdominio, en hPanel → **File Manager**:
+En hPanel → **File Manager** (activa «Show hidden files» en Settings para ver los `.htaccess`):
 
-1. Entra en la carpeta del subdominio. Si hay un `default.php` o `index.php` de Hostinger, bórralo.
-2. Sube el ZIP (`portal.zip` a la carpeta de portal, `gastro.zip` a la de gastro).
-3. Clic derecho en el ZIP → **Extract** → en la misma carpeta. Después borra el ZIP.
-4. Comprueba que está el archivo **`.htaccess`** (en el File Manager: Settings → «Show hidden files»). Es el que hace que los enlaces de las mesas no den error 404 y activa HTTPS y las cabeceras de seguridad.
+1. **Web principal** (`public_html`): haz antes una copia de lo que hay (clic derecho → Compress). Sube `agentur.zip`, **Extract** en la misma carpeta y borra el ZIP. Así se actualizan la web, `/gastro` y `/demo`.
+2. **portal** (`public_html/portal`): borra `default.php`/`index.php` de Hostinger si los hay, sube `portal.zip`, **Extract**, borra el ZIP.
+3. **gastro** (`public_html/gastro`): **borra todo lo que haya** (era la antigua web de venta), sube `gastro-301.zip`, **Extract**. Solo debe quedar el archivo `.htaccess`.
 
-Dentro de la carpeta tiene que quedar `index.html`, `.htaccess`, `assets/` y lo demás, **no** una subcarpeta `portal/` o `gastro/` dentro.
+Dentro de cada carpeta tiene que quedar `index.html`, `.htaccess`, etc., **no** una subcarpeta `agentur/` o `portal/` dentro.
 
-## 4. Formulario de la web (n8n)
+## 4. Formularios (n8n)
 
-1. En tu n8n (https://n8n.srv1235017.hstgr.cloud): *Workflows → Import from File* → `n8n/gastro-anfrage.json`.
-2. En los dos nodos de e-mail elige tu credencial SMTP de info@abwebsolutions.cloud (sustituye «BITTE AUSWÄHLEN»).
-3. Activa el workflow.
-4. Detalles y el JSON que manda la web: `n8n/README.md`.
+La web principal ya manda sus formularios a tus workflows `abweb-contacto` y `abweb-check`; no hay que cambiar nada.
+El workflow `n8n/gastro-anfrage.json` era el de la antigua web de venta: ya no hace falta. Si lo tienes activo, déjalo (acepta los dos dominios) o desactívalo.
 
 ## 5. Probar
 
 ### La web (en el ordenador y en el móvil)
-- https://gastro.abwebsolutions.cloud abre con candado (HTTPS).
-- Recarga en https://gastro.abwebsolutions.cloud/preise : no debe dar 404.
-- «Login» arriba a la derecha lleva a https://portal.abwebsolutions.cloud/app
-- Envía el formulario de **Kontakt** con tu propio e-mail: te llegan el aviso a info@ y la confirmación en alemán.
-- https://gastro.abwebsolutions.cloud/robots.txt y /sitemap.xml muestran el dominio gastro.
+- https://abwebsolutions.cloud/gastro/ abre con candado (HTTPS), también en /en/gastro/ y /es/gastro/.
+- https://abwebsolutions.cloud/demo/#restaurant baja a la demo del restaurante y la demo se puede usar.
+- https://gastro.abwebsolutions.cloud lleva a https://abwebsolutions.cloud/gastro/ (y /preise a la sección de precios, /demo a la demo).
+- http://www.abwebsolutions.cloud lleva a https://abwebsolutions.cloud
+- El botón «Portal» lleva a https://portal.abwebsolutions.cloud/
+- Envía el formulario de **Kontakt** con tu propio e-mail: te llega el aviso.
 
 ### La app con Casa Lucía en el móvil
 1. En el ordenador entra en https://portal.abwebsolutions.cloud/app con la cuenta de dueña de Casa Lucía (lucia@…, la que ya tienes).
