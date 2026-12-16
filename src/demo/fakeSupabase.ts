@@ -44,13 +44,16 @@ function freshDb(): Db {
 }
 
 function shared(): Shared {
+  // La ventana más alta del mismo origen (p. ej. el abWeb Portal que contiene las vistas): ahí viven los datos compartidos.
   let w: Window & { __abgDemo?: Shared } = window;
-  try { if (window.top && window.top !== window && (window.top as Window & { __abgDemo?: Shared }).location.href) w = window.top as typeof w; } catch { /* otro origen */ }
+  try { while (w.parent && w.parent !== w && (w.parent as Window).location.href) w = w.parent as typeof w; } catch { /* otro origen: hasta aquí */ }
   if (!w.__abgDemo) w.__abgDemo = { db: freshDb(), listeners: new Set(), seq: 1, blobs: {} };
   return w.__abgDemo;
 }
 /** Dentro del abWeb Portal: la vista previa lleva el nombre del restaurante del cliente. */
 export function nombreDemo(name: string) { const r = shared().db.restaurants[0]; if (r && name && r.name !== name) { r.name = name.slice(0, 60); shared().listeners.forEach((l) => l()); } }
+/** El abWeb Portal genera los códigos QR con la misma librería que la app. */
+export function exponerQr() { const sh = shared() as Shared & { qr?: unknown }; if (!sh.qr) import('qrcode').then((m) => { sh.qr = (text: string) => m.toDataURL(text, { margin: 1, width: 260 }); }); }
 export function resetDemo() { const s = shared(); s.db = freshDb(); s.listeners.forEach((l) => l()); }
 
 const S = () => shared();

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { nombreDemo, resetDemo } from './fakeSupabase';
+import { exponerQr, nombreDemo, resetDemo } from './fakeSupabase';
 import './demo.css';
 
 const GuestApp = lazy(() => import('../sections/speisekarte/GuestApp'));
@@ -45,6 +45,8 @@ function Vista({ v }: { v: string }) {
 /** Demo: el móvil del cliente y la app del personal, lado a lado y conectados (mismo Supabase simulado). */
 export default function DemoHome() {
   const vista = new URLSearchParams(window.location.search).get('vista');
+  // ?vista=init: no pinta nada; solo prepara los datos compartidos para las páginas de Gastro del abWeb Portal.
+  if (vista === 'init') { nombreDemo(new URLSearchParams(window.location.search).get('nombre') || ''); exponerQr(); return null; }
   if (vista && VISTAS[vista]) { nombreDemo(new URLSearchParams(window.location.search).get('nombre') || ''); return <Vista v={vista} />; }
   return <DemoFull />;
 }

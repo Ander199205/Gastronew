@@ -1316,7 +1316,7 @@ async function cargarAdmin() {
   render();
 }
 function salir() { S.sesion = ''; S.perfil = null; S.admin = null; S.vw = null; S.como = ''; S.paso = 'login'; store.set('portal-sesion', null); store.set('portal-como', null); if (location.hash) history.replaceState(null, '', location.pathname); render(); }
-async function verComo(id) { S.como = id === S.perfil.usuario.cliente_id ? '' : id; store.set('portal-como', S.como || null); S.perfil = null; S.admin = null; render(); await cargarPerfil(); if (S.gaGo) { S.gaGo = false; S.gaTab = 'app'; location.hash = '#/gastro'; } else location.hash = '#/home'; }
+async function verComo(id) { S.como = id === S.perfil.usuario.cliente_id ? '' : id; store.set('portal-como', S.como || null); S.perfil = null; S.admin = null; render(); await cargarPerfil(); if (S.gaGo) { S.gaGo = false; S.gaTab = 'hoy'; location.hash = '#/gastro'; } else location.hash = '#/home'; }
 
 async function enviar(fn) { if (S.busy) return; S.busy = true; S.err = ''; render(); try { await fn(); } finally { S.busy = false; render(); } }
 
@@ -3810,7 +3810,7 @@ function gaCardA(r, enFicha) {
   const todo = gaTodo(r);
   return `<article class="gacard"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 8px;align-items:start"><b>${esc(r.restaurante || r.nombre)}</b><span class="pill p-blue">${esc(gaPlanA(r.plan))} · ${eur(r.precio)}</span></div>
     <div class="gabar" aria-hidden="true"><i style="width:${Math.round(r.hechos / r.total * 100)}%"></i></div><span class="mut small">${t('gaAdSteps', { h: r.hechos, t: r.total })} · ${t('gaAdCarta')}: ${t('gaAdC_' + r.carta)}</span>
-    ${todo ? `<span class="todo">${t('gaAdTodo')}: ${esc(todo)}</span>` : ''}<div class="vw-acts">${acts}${enFicha ? '' : `<a class="btn small" href="#/cliente/${encodeURIComponent(r.cliente_id)}">${t('gaAdFicha')}</a>`}<button class="btn small primary" data-as="${esc(r.cliente_id)}" data-gogastro="1">Gastro-App</button><button class="btn small" data-as="${esc(r.cliente_id)}">${t('gaAdAs')}</button></div></article>`;
+    ${todo ? `<span class="todo">${t('gaAdTodo')}: ${esc(todo)}</span>` : ''}<div class="vw-acts">${acts}${enFicha ? '' : `<a class="btn small" href="#/cliente/${encodeURIComponent(r.cliente_id)}">${t('gaAdFicha')}</a>`}<button class="btn small primary" data-as="${esc(r.cliente_id)}" data-gogastro="1">Gastro öffnen</button><button class="btn small" data-as="${esc(r.cliente_id)}">${t('gaAdAs')}</button></div></article>`;
 }
 function vRestaurantes() {
   const X = S.gaAdm; if (!X) return topbar() + head(t('gaAdT'), t('gaAdS')) + `<p class="mut">${t('loading')}</p>`;
@@ -14292,6 +14292,7 @@ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', d3Apli
 })();
 
 </script>
+<script src="gastro-im-portal.js?v=20261216"></script>
 <script>(function(){var b=document.createElement('button');b.className='totop';b.type='button';b.setAttribute('aria-label','↑');b.textContent='↑';
 b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};document.body.appendChild(b);
 var f=function(){b.classList.toggle('on',window.scrollY>500)};window.addEventListener('scroll',f,{passive:true});f();})();</script>

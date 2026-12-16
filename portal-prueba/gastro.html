@@ -836,7 +836,7 @@ async function cargarAdmin() {
   render();
 }
 function salir() { S.sesion = ''; S.perfil = null; S.admin = null; S.vw = null; S.como = ''; S.paso = 'login'; store.set('portal-sesion', null); store.set('portal-como', null); if (location.hash) history.replaceState(null, '', location.pathname); render(); }
-async function verComo(id) { S.como = id === S.perfil.usuario.cliente_id ? '' : id; store.set('portal-como', S.como || null); S.perfil = null; S.admin = null; render(); await cargarPerfil(); if (S.gaGo) { S.gaGo = false; S.gaTab = 'app'; location.hash = '#/gastro'; } else location.hash = '#/home'; }
+async function verComo(id) { S.como = id === S.perfil.usuario.cliente_id ? '' : id; store.set('portal-como', S.como || null); S.perfil = null; S.admin = null; render(); await cargarPerfil(); if (S.gaGo) { S.gaGo = false; S.gaTab = 'hoy'; location.hash = '#/gastro'; } else location.hash = '#/home'; }
 
 async function enviar(fn) { if (S.busy) return; S.busy = true; S.err = ''; render(); try { await fn(); } finally { S.busy = false; render(); } }
 
@@ -13349,6 +13349,7 @@ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', d3Apli
 })();
 
 </script>
+<script src="gastro-im-portal.js?v=20261216"></script>
 <script>(function(){var b=document.createElement('button');b.className='totop';b.type='button';b.setAttribute('aria-label','↑');b.textContent='↑';
 b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};document.body.appendChild(b);
 var f=function(){b.classList.toggle('on',window.scrollY>500)};window.addEventListener('scroll',f,{passive:true});f();})();</script>
