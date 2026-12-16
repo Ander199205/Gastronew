@@ -1,0 +1,447 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>abWeb Portal · prueba</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap">
+<style>
+/* Layout: una columna de trabajo; arriba las puertas (admin / Kevin / restaurante), debajo la hoja de pruebas por bloques. Mismos tokens que el portal. */
+:root{
+  --bg:#050a18; --panel:#070e22; --card:#0d1836; --line:#1d2d55; --ink:#e8edf5; --mut:#93a0b8;
+  --blue:#2f7bff; --blue2:#5ea0ff; --blue-soft:rgba(47,123,255,.14);
+  --good:#2fbf71; --good-soft:rgba(47,191,113,.14); --bad:#ff6b6b; --bad-soft:rgba(255,107,107,.14); --warn:#e8a93a; --warn-soft:rgba(232,169,58,.15);
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --f-head:"Inter Tight","Inter",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#eef3f9; --panel:#ffffff; --card:#ffffff; --line:#d6e1ee; --ink:#17253a; --mut:#5b6b82;
+  --blue:#0868d8; --blue2:#0878e8; --blue-soft:rgba(8,120,232,.10);
+  --good:#15803d; --good-soft:rgba(21,128,61,.10); --bad:#c62828; --bad-soft:rgba(198,40,40,.10); --warn:#a16207; --warn-soft:rgba(202,138,4,.13);
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#eef3f9; --panel:#ffffff; --card:#ffffff; --line:#d6e1ee; --ink:#17253a; --mut:#5b6b82;
+  --blue:#0868d8; --blue2:#0878e8; --blue-soft:rgba(8,120,232,.10);
+  --good:#15803d; --good-soft:rgba(21,128,61,.10); --bad:#c62828; --bad-soft:rgba(198,40,40,.10); --warn:#a16207; --warn-soft:rgba(202,138,4,.13);
+  color-scheme:light; }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);margin:0}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.6rem,4vw,2.1rem)} h2{font-size:1.2rem} h3{font-size:1rem}
+p{margin:0}
+.mut{color:var(--mut)} .small{font-size:.86rem}
+.eyebrow{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue2);font-weight:700}
+header{display:grid;gap:10px}
+header p{max-width:65ch}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.door{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px;align-content:start}
+.door dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:.9rem}
+.door dt{color:var(--mut)} .door dd{margin:0;min-width:0;overflow-wrap:anywhere}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--blue-soft);padding:1px 6px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 .95rem var(--f-body);text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:focus-visible,.st button:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.btn:hover{filter:brightness(1.08)}
+.note{background:var(--warn-soft);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:.9rem}
+.tests{display:grid;gap:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.count{font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--mut)}
+.count b{color:var(--ink)}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.blk h3{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.blk h3 span{font:500 .82rem var(--f-body);color:var(--mut)}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li .txt{min-width:0}
+li .txt small{display:block;color:var(--mut);font-size:.82rem;margin-top:2px}
+li[data-s="ok"]{box-shadow:inset 3px 0 0 var(--good)} li[data-s="ko"]{box-shadow:inset 3px 0 0 var(--bad)}
+.st{display:flex;gap:4px;flex-wrap:nowrap}
+.st button{font:600 .8rem var(--f-body);min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
+.st button[aria-pressed="true"][data-v="ok"]{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.st button[aria-pressed="true"][data-v="ko"]{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+@media (max-width:560px){ li{grid-template-columns:1fr} }
+.foot{display:grid;gap:12px}
+.confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:.9rem}
+@media (prefers-reduced-motion: no-preference){ .btn,.st button{transition:filter .15s,background .15s} }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">abWeb solutions · portal de prueba</div>
+    <h1>Prueba el portal nuevo antes de subir el zip</h1>
+    <p class="mut">Es la versión nueva completa (tu admin, el portal de Kevin y un restaurante de ejemplo con Gastro) con los datos reales de tu hoja del 02/12. Todo se puede pulsar, pero no llega nada a la hoja, ni a n8n, ni a ningún email. Lo que hagas en un lado se ve en el otro, así que puedes probar «Kevin pide algo → tú lo ves».</p>
+  </header>
+
+  <section class="doors" aria-label="Entrar">
+    <div class="door">
+      <h2>Tu admin</h2>
+      <dl>
+        <dt>Correo</dt><dd><code>info@abwebsolutions.cloud</code></dd>
+        <dt>Contraseña</dt><dd>la que quieras</dd>
+        <dt>Código</dt><dd>6 cifras cualquiera, p. ej. <code>123456</code></dd>
+      </dl>
+      <a class="btn primary" href="admin.html">Entrar como Ander</a>
+    </div>
+    <div class="door">
+      <h2>Portal de Kevin (Be-keen Services)</h2>
+      <dl>
+        <dt>Correo</dt><dd><code>info@bekeenservices.de</code></dd>
+        <dt>Contraseña</dt><dd>la que quieras</dd>
+        <dt>Código</dt><dd>6 cifras cualquiera, p. ej. <code>123456</code></dd>
+      </dl>
+      <a class="btn primary" href="cliente.html">Entrar como Kevin</a>
+    </div>
+    <div class="door">
+      <h2>Restaurante de ejemplo (Gastro)</h2>
+      <dl>
+        <dt>Correo</dt><dd><code>marco@example.com</code></dd>
+        <dt>Contraseña</dt><dd>la que quieras</dd>
+        <dt>Código</dt><dd>6 cifras cualquiera, p. ej. <code>123456</code></dd>
+      </dl>
+      <a class="btn primary" href="gastro.html">Entrar como el restaurante</a>
+    </div>
+    <div class="door">
+      <h2>Elli Care (Personenbegleitung)</h2>
+      <dl>
+        <dt>Jefa</dt><dd><code>chefin@ellicare-beispiel.de</code></dd>
+        <dt>Trabajador (tú)</dt><dd><code>ander@ellicare-beispiel.de</code></dd>
+        <dt>Contraseña y código</dt><dd>la que quieras · <code>123456</code></dd>
+      </dl>
+      <a class="btn primary" href="cliente.html">Entrar por la misma puerta</a>
+    </div>
+    <div class="door">
+      <h2>Salon Lea (peluquería)</h2>
+      <dl>
+        <dt>Jefa</dt><dd><code>lea@salon-beispiel.de</code></dd>
+        <dt>Peluqueros</dt><dd><code>mia@salon-beispiel.de</code> · <code>jonas@salon-beispiel.de</code></dd>
+        <dt>Contraseña y código</dt><dd>la que quieras · <code>123456</code></dd>
+      </dl>
+      <a class="btn primary" href="cliente.html">Mismo portal, otro modelo</a>
+    </div>
+  </section>
+
+  <p class="note">Truco: abre el admin en una pestaña y lo de Kevin en otra. Si en una pestaña haces algo, la otra se actualiza sola. Chrome puede ofrecerte autorrellenar otro correo: bórralo y escribe el de arriba.</p>
+
+  <section class="tests" aria-labelledby="t-h">
+    <div class="bar">
+      <h2 id="t-h">Lista de pruebas</h2>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="blocks"></div>
+    <div class="foot">
+      <p class="mut small">Marca cada prueba con «Funciona» o «Falla». Al terminar, pulsa «Copiar resultado» y pégamelo en el chat: con eso arreglo lo que falle antes de preparar el zip.</p>
+      <div class="confirm">
+        <button class="btn primary" type="button" id="copy">Copiar resultado</button>
+        <button class="btn" type="button" id="reset">Reiniciar datos de la prueba</button>
+        <span id="ask" hidden class="confirm"><span class="small">¿Volver a los datos del 02/12? Se pierde lo que has probado.</span><button class="btn" type="button" id="yes">Sí, reiniciar</button><button class="btn" type="button" id="no">Cancelar</button></span>
+      </div>
+      <textarea id="out" hidden readonly rows="8" style="width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px ui-monospace,Menlo,Consolas,monospace"></textarea>
+    </div>
+  </section>
+</div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+const T = [
+  ['Entrar', 'login', [
+    ['a1', 'Entrar al admin con correo, contraseña y código', 'Correo info@abwebsolutions.cloud'],
+    ['a2', 'Con un correo equivocado sale un error claro', 'Prueba con tu Gmail'],
+    ['a3', 'Entrar como Kevin', 'Correo info@bekeenservices.de; el portal sale en alemán'],
+    ['a4', '«¿Has olvidado tu contraseña?» avisa de que se envió el enlace', ''],
+    ['a5', 'Escribir en los campos no abre pantallas nuevas', 'Lo que te pasó con la letra «n»'],
+  ]],
+  ['Tu admin', 'admin.html', [
+    ['b1', 'El Resumen enseña a Be-keen y los 50 €/mes', 'Primera pantalla al entrar'],
+    ['b2', 'Ficha de Be-keen: datos, historial y el seguimiento del 15/12', 'Clientes → Be-keen Services'],
+    ['b3', 'Añadir una nota en la ficha y verla en el historial', ''],
+    ['b4', 'Gestión de clientes: Be-keen con «Kundenportal» a 50 €', ''],
+    ['b5', 'Apuntar el pago de 50 €: el próximo pago pasa al 15/01', ''],
+    ['b6', 'Añadir un producto a Be-keen (p. ej. Hosting)', '«+ Añadir producto»'],
+    ['b7', 'Dar de alta un cliente nuevo y ver su contraseña inicial', 'Clientes y accesos → Cliente nuevo'],
+    ['b8', 'Dar una nueva contraseña inicial a Kevin', 'La que luego le pasarías'],
+    ['b9', 'Ventas: crear una Anfrage manual y moverla de etapa', ''],
+    ['b10', 'Recordatorios: ves tu aviso del 15/12 y creas uno para Kevin', ''],
+    ['b11', '«Ver como cliente» al cliente Demo y pulsar «Activar» en un servicio', 'Así pide un cliente un servicio que no tiene'],
+  ]],
+  ['Portal de Kevin', 'cliente.html', [
+    ['c1', 'Mein Paket: 50 € al mes, próximo pago 15.12.2026', ''],
+    ['c2', 'Dokumente: crear carpeta, subir un archivo y archivarlo', ''],
+    ['c3', 'Erinnerungen: crear un recordatorio', ''],
+    ['c4', 'Kontakt: mandar un mensaje', ''],
+    ['c5', 'Cambiar el idioma a ES y EN: todo cambia, sin mezclar', ''],
+    ['c6', 'Abrir la web bekeenservices.de desde el portal', ''],
+  ]],
+  ['Ofertas (Angebote) de Kevin', 'cliente.html', [
+    ['g1', 'Angebote → Preisliste: cambiar un precio, añadir uno y guardar', 'Hay 4 precios de ejemplo de eventos'],
+    ['g2', 'Neues Angebot: elegir 2 servicios de la lista y una línea libre; los totales cuadran', 'Con 19 % MwSt'],
+    ['g3', '«Vorschau erstellen» enseña la oferta como la verá el cliente final', ''],
+    ['g4', '«Senden» pide confirmar y la oferta pasa a «Gesendet»', 'En prueba no sale ningún email de verdad'],
+    ['g5', 'Marcar una oferta como «Angenommen» y otra como «Abgelehnt»', ''],
+    ['g6', 'En el móvil el formulario de la oferta se ve bien', ''],
+    ['g7', 'Desde el admin, «Ver como» Be-keen también enseña sus ofertas', ''],
+  ]],
+  ['Übersicht de Kevin', 'cliente.html', [
+    ['h1', 'Los 8 servicios salen en «Aktiv» (ninguno en «In Einrichtung»)', 'Primera pantalla al entrar como Kevin'],
+  ]],
+  ['Termine', 'cliente.html', [
+    ['t1', 'Crear una cita con email del cliente y «Bestätigung senden»', 'Abajo, en «Test-E-Mails», ves cómo le llegaría'],
+    ['t2', 'Confirmar una cita «Geplant», mandar el recordatorio y cancelarla con aviso', ''],
+    ['t3', 'Marcar una cita como «Erledigt» y pulsar «Bewertung anfragen»', 'Te lleva a Bewertungen con el cliente ya puesto'],
+  ]],
+  ['Belege an den Steuerberater', 'cliente.html', [
+    ['l1', 'Subir un justificante (PDF o foto) con proveedor e importe', ''],
+    ['l2', 'Quitar un justificante que aún no se ha enviado', 'La ×'],
+    ['l3', '«Monat an Steuerberater senden» y ver el email con la lista', ''],
+  ]],
+  ['Google-Bewertungen', 'cliente.html', [
+    ['r1', 'Un enlace que no es de Google da error; uno de g.page se guarda', 'Ej.: https://g.page/r/EJEMPLO/review'],
+    ['r2', 'Pedir una reseña y ver el email con el botón «Jetzt bewerten»', ''],
+    ['r3', 'Recordar, marcar «Hat bewertet» y ver que cambia la tasa', ''],
+  ]],
+  ['Wochenbericht', 'cliente.html', [
+    ['w1', 'Los números de la semana cuadran con lo que has probado', 'Citas, justificantes, reseñas, ofertas'],
+    ['w2', 'Ir a la semana anterior con ◀ y volver con «Diese Woche»', ''],
+    ['w3', '«Jetzt per E-Mail senden» y ver el informe', ''],
+  ]],
+  ['Dienstplan nuevo (para equipos grandes)', 'cliente.html', [
+    ['p1', 'Wochenplan: 18 personas de EJEMPLO en cuadrícula, con horario de la empresa arriba', 'El domingo sale cerrado'],
+    ['p2', 'Clic en una casilla vacía y elegir «Früh» con un clic', 'Se guarda y se cierra solo'],
+    ['p3', 'Poner horas propias, «Mit wem / wo» y una nota', ''],
+    ['p4', 'Los avisos: dos turnos que se pisan, más horas que el contrato, fuera de horario', 'Anna Becker ya tiene dos'],
+    ['p5', 'Buscar una persona y filtrar por rol (p. ej. Betreuung)', ''],
+    ['p6', 'Team: pegar 2 personas desde Excel (Nombre; Email; Rol; Horas) y guardar', ''],
+    ['p7', 'Einstellungen: cambiar el horario, un turno tipo y la lista de Betreuung', ''],
+    ['p8', '«Plan senden»: cada persona recibe su PDF; tú el plan completo', 'Abajo, «Test-E-Mails mit PDF» → PDF'],
+    ['p9', 'Cambiar un turno y volver a enviar «solo a quien tiene cambios»', 'Solo sale 1 email'],
+    ['p10', 'Semana siguiente ▶ y «Vorwoche übernehmen»', ''],
+  ]],
+  ['Tú como admin', 'admin.html', [
+    ['v1', '«Ver como» Be-keen: ves los mismos datos que Kevin en todos los servicios', ''],
+  ]],
+  ['Gastro: el restaurante', 'gastro.html', [
+    ['q1', 'Entrar como el restaurante y ver «Gastro» arriba en el menú', 'Correo marco@example.com'],
+    ['q2', 'Heute: reservas, comensales, pedidos y lo más pedido de hoy', ''],
+    ['q3', 'Einrichtung: barra de progreso y los 6 pasos; cambiar el horario y guardar', ''],
+    ['q4', 'Tische: añadir 5 mesas de golpe y guardar', ''],
+    ['q5', 'Subir una carta en PDF o foto: sale «Speisekarte erhalten»', ''],
+    ['q6', 'Reservar para muchas personas: dice que no hay sitio y ofrece otras horas', 'Prueba con 40 a las 19:30'],
+    ['q7', 'Reservar con email y ver la confirmación en «Test-E-Mails»', ''],
+    ['q8', 'App: los cuatro botones abren la app de Gastro', ''],
+  ]],
+  ['Gastro: tu admin', 'admin.html', [
+    ['q9', 'Menú «Restaurantes»: planes, tablero y lo que te toca', ''],
+    ['q10', '«Carta lista en la app» y luego «Pasar a prueba» y «Activar»', 'El restaurante cambia de columna'],
+    ['q11', 'Clientes → filtro «Solo restaurantes»', ''],
+    ['q12', 'Ficha de la Trattoria: cuadro Gastro arriba y el cambio en el historial', ''],
+    ['q13', '«Ver su portal»: ves lo mismo que el restaurante', ''],
+  ]],
+  ['Entre los dos', '', [
+    ['d1', 'El mensaje y el documento de Kevin salen en la ficha de Be-keen del admin', ''],
+    ['d2', 'El recordatorio que creas para Kevin le aparece a él', ''],
+    ['d3', 'El servicio que pidió el cliente Demo te sale como seguimiento', ''],
+  ]],
+  ['Móvil', '', [
+    ['e1', 'El menú se queda arriba al bajar', ''],
+    ['e2', 'Las tablas se mueven a los lados sin bajar hasta el final', ''],
+    ['e3', 'El botón ↑ te devuelve arriba', ''],
+  ]],
+  ['Paquete rápido: firma, seguridad y peticiones (03/12)', 'cliente.html', [
+    ['x1', 'Como Kevin: crear un Angebot, enviarlo y pulsar «Kundenansicht: online unterschreiben»', 'Firma con el ratón, marca la casilla y acepta'],
+    ['x2', 'El Angebot pasa a Angenommen con la firma, la fecha y «Unterschriebenes Angebot herunterladen»', 'Abre el archivo descargado'],
+    ['x3', 'En la vista del cliente, «Ablehnen» con un motivo lo marca como rechazado', 'Con otro Angebot'],
+    ['x4', 'Sicherheit & Datenschutz: activar el código por email y ver el email de aviso abajo', ''],
+    ['x5', 'Leer el AVV, firmarlo con nombre y descargarlo', 'Es un BORRADOR: revisarlo antes de usarlo de verdad'],
+    ['x6', '«Daten herunterladen» baja un JSON con todo lo del cliente', ''],
+    ['x7', 'Änderungswünsche: enviar uno urgente y ver la barra de horas del mes', ''],
+    ['x8', 'Como Ander (admin.html), «Peticiones de cambio»: apuntar 0,5 h, ponerla Hecha y contestar', 'Luego mírala como Kevin'],
+    ['x9', 'Cambiar las horas al mes de un cliente y ver que la barra de Kevin cambia', 'Pasarse de horas pone la barra en rojo'],
+    ['x10', 'Altas y accesos: dar de alta un restaurante marcando «Gastro (restaurante)» y eligiendo el plan', 'Luego sale en «Restaurantes» con ese plan'],
+  ]],
+  ['Cinco cambios del 04/12: calendario, facturas, ZIP, tareas y clientes', 'cliente.html', [
+    ['c1', 'Termine: ver la semana, cambiar a Monat y Tag, y ‹ Heute › para moverte', 'En el móvil empieza en «Tag»'],
+    ['c2', 'Arrastrar una cita a otro día u otra hora; clic en un hueco libre abre «Neuer Termin» con fecha y hora puestas', ''],
+    ['c3', '«Mit Google verbinden»: salen las citas de Google en amarillo; «Jetzt abgleichen»', 'Prueba: no conecta ninguna cuenta real'],
+    ['c4', 'Angebote und Rechnungen → pestaña «Rechnungen»: filtros, buscar y los tres totales', ''],
+    ['c5', '«+ Rechnung»: elegir un cliente de la lista, añadir líneas, guardar, «Senden», «Bezahlt» y bajar el PDF', ''],
+    ['c6', 'En un Angebot aceptado, «Rechnung erstellen» copia las líneas', ''],
+    ['c7', 'Belege: poner «Max. Größe pro E-Mail» en 10 MB, subir 3 archivos de unos 4 MB y pulsar «Monat an Steuerberater senden»', 'Debe ofrecer el ZIP y dejarte abrirlo'],
+    ['c8', 'Aufgaben: crear una tarea, marcarla hecha (sale la hora), «Morgen», «+1 Woche», otra fecha y una que se repita', ''],
+    ['c9', 'Kunden «Von Hand»: crear un cliente; con el mismo email avisa de duplicado', ''],
+    ['c10', 'Kunden «Datei oder Datenbank»: subir un Excel (.xlsx) o CSV, o pegar una tabla; revisar columnas y vista previa e importar', 'Prueba con nombres en MAYÚSCULAS y «74072 Heilbronn» en una sola columna'],
+    ['c11', 'Kunden «Per E-Mail»: «Test-E-Mail simulieren», importar la lista y guardar la factura como Rechnung o Beleg', ''],
+    ['c12', 'Como Ander (admin.html): «Contactos» y «Tareas» en el menú', ''],
+    ['c13', 'Mirar en el ordenador que el contenido queda centrado y los espacios iguales; y en el móvil que no hay scroll lateral', ''],
+    ['c14', 'Übersicht (Kevin): arriba los números de su empresa, luego Neuigkeiten, Heute, «Braucht deine Aufmerksamkeit» y «Direkt zu»', 'Lo contratado queda abajo, plegado'],
+    ['c15', 'Clic en una novedad (p. ej. una Anfrage) abre esa misma Anfrage desplegada y resaltada; «Antworten» abre el email; «Anrufen» llama', ''],
+    ['c16', 'Como restaurante (gastro.html): «Gastro-Portal ↗» abre su portal de Gastro y las reservas de hoy salen en «Heute»', ''],
+    ['c17', 'Restaurante (gastro.html) → Übersicht: «Dein Restaurant heute» con reservas de hoy, cuántas por la KI 24/7, a quién devolver la llamada y la caja', ''],
+    ['c18', 'Llamadas de la KI: resumen automático del día y de cada llamada; abre una para ver la conversación; «Erledigt» la quita de «Bitte zurückrufen»', ''],
+    ['c19', '«Kasse verbinden» → elige SumUp u otra → salen ventas, tickets, ticket medio y tarjeta/efectivo; «Trennen» la quita', ''],
+    ['c20', '«Heute im Dienst» → «krank» en alguien → salen solo quienes no trabajan ese día (mismo puesto primero) + empresas de trabajo temporal; «Einplanen» le pone el turno', ''],
+    ['c21', 'Dienstplan → Team: email y móvil ocultos («Daten zeigen»), «Bearbeiten» para cambiar móvil y canal (email, WhatsApp o los dos)', ''],
+    ['c22', 'Dienstplan → «Plan senden»: a todos / solo cambios / personas elegidas; por email, WhatsApp o los dos; PDF conjunto o uno por persona (y ZIP)', ''],
+  ]],
+  ['Communication Center (07/12) · WhatsApp con IA y equipo, todo simulado', 'admin.html#/cc', [
+    ['w1', 'Como Ander: el menú sale en 3 grupos (Plataforma, Operaciones, Módulos) y «Comunicación» está en Módulos', ''],
+    ['w2', 'Comunicación → Resumen: abiertas, esperan persona, por aprobar, respuestas de la IA y tabla por empresa (Be-keen supervisado, Trattoria automático)', ''],
+    ['w3', 'Bandeja: filtros (Mías, Esperan persona, Por aprobar, Urgentes, Cerradas) y búsqueda por nombre, número o mensaje', ''],
+    ['w4', 'Abre «Herr Wolf» (borrador de la IA): cambia el texto y «Aprobar y enviar» → se envía; «Descartar» lo quita', 'Modo supervisado: la IA no envía nada sola'],
+    ['w5', '🧪 Simular → «Cliente escribe» dos mensajes seguidos → la IA espera unos segundos y contesta una sola vez a los dos', 'En automático envía; en supervisado deja un borrador'],
+    ['w6', '«Tomar control» → escribe y envía → el cliente escribe otra vez → la IA ya NO contesta en esa conversación', ''],
+    ['w7', '«Devolver a la IA» (automática o supervisada) → vuelve a contestar; nunca vuelve sola', ''],
+    ['w8', '🧪 «Contestar desde la app» → cuenta como persona: la IA se pausa y queda anotado quién intervino', 'Igual que con WhatsApp Business coexistence'],
+    ['w9', 'Pregunta por algo que no está en el conocimiento, una queja o un grupo de 10+ → pasa a «Espera a una persona»', ''],
+    ['w10', 'Notas internas, etiquetas, asignar a una persona, marcar urgente, cerrar y reabrir', ''],
+    ['w11', 'Asistente IA, Conocimiento, Plantillas y Ajustes: cambia algo, guarda y míralo en una conversación', 'Plantillas = para escribir pasadas 24 h'],
+    ['w12', 'Como Kevin (cliente.html) y Marco (gastro.html): «Kommunikation» solo con SUS conversaciones, en alemán; y en el móvil sin scroll lateral', ''],
+  ]],
+  ['Check de venta (07/12) · página pública + Leads del check en tu admin', 'check.html', [
+    ['k1', 'Abre check.html: portada en alemán; cambia a EN y ES arriba a la derecha (todo el texto cambia)', 'Es la página que iría en la web'],
+    ['k2', 'Elige sector y tamaño → salen 6 o 7 preguntas de ese sector, con barra de progreso y «Atrás»', ''],
+    ['k3', 'Resultado: puntuación por área (la más floja marcada) y 3 productos reales con precio; «¿Por qué?» dice qué respuesta lo provoca', 'Dienstplan, Communication Center y Finanz-Check: «Preis im Gespräch»'],
+    ['k4', '«Jetzt anfragen» sin nombre, email o consentimiento → avisa y no guarda nada', 'Sin enviar no se guarda nada'],
+    ['k5', '«Beratung mit Ander» → elige día y hora → enviar → gracias con la cita', ''],
+    ['k6', 'Tu admin → «Leads del check» (en Plataforma, debajo de Ventas): sale tu check con su Bericht, guion de llamada, respuestas y el email que te llegaría', 'Hay 2 de EJEMPLO'],
+    ['k7', 'En un lead: «Pasar a Ventas», «Marcar contactado», «Descartar» y «Borrar datos (DSGVO)»', ''],
+    ['k8', '«Preguntas y sectores»: oculta un sector o cambia sus preguntas y míralo en check.html', ''],
+  ]],
+  ['Finanzas, Visibilidad y Cómo funciona (08/12)', 'cliente.html#/finanzen', [
+    ['f1', 'Como Kevin → «Finanzen»: cambia el escenario «Läuft gut / Normal / Schwierig» y mira cómo cambian las cifras y los semáforos', 'Datos de EJEMPLO; no es una Bilanz'],
+    ['f2', '«Ideen vom Finanz-Assistenten» en «Schwierig»: 8 ideas con efecto en € y esfuerzo; marca una como «Erledigt»', 'Lo fiscal siempre dice «Mit deinem Steuerberater besprechen»'],
+    ['f3', '«Belege für den Steuerberater»: revisa lo que falta, el ZIP y el correo en alemán; pulsa «Senden (Test)»', 'No se envía nada'],
+    ['f4', 'Como Kevin → «Sichtbarkeit»: marca una tarea tuya, aprueba una publicación y lee el «Monatsbrief»', ''],
+    ['f5', 'Tu admin → «Finanzas» y «Visibilidad» (en Módulos): lo mismo en español + tu lista de trabajo del asistente SEO', ''],
+    ['f6', 'Tu admin → «Cómo funciona» (en Plataforma): 6 funciones con su camino y su estado (real, preparado, simulado)', ''],
+    ['f7', 'Abre estilos.html: todos los componentes del portal con el sistema de estilos común; prueba Oscuro / Claro', ''],
+    ['f8', 'En el móvil: Finanzen, Sichtbarkeit y Cómo funciona sin scroll lateral', ''],
+  ]],
+  ['Web y portal cuadrados (08/12)', 'cliente.html#/anrufe', [
+    ['wp1', 'Como Kevin → «Anrufe»: llamadas de la IA, primero las urgentes; pulsa «Erledigt» en una', 'Asistente telefónico y KI 24/7 ya tienen pantalla'],
+    ['wp2', 'Como Kevin → «Einrichtung»: barra de progreso y en cada paso a quién le toca', ''],
+    ['wp3', 'Tu admin → «Puestas en marcha» (Operaciones): marca un paso de Be-keen y míralo en la pestaña de Kevin', ''],
+    ['wp4', 'Tu admin → «Llamadas» (Módulos): llamadas de todas las empresas', ''],
+    ['wp5', 'Tu admin → Usuarios y accesos → Cliente nuevo: ya puedes marcar Teléfono con IA, Visibilidad, Finanzas y Comunicación, con su paquete', ''],
+    ['wp6', 'Tu admin → Planes y cobros → «+ Añadir producto»: elige un paquete de la web y se rellenan producto, servicio y precio', ''],
+  ]],
+  ['Prueba real en n8n (09/12)', 'prueba-real.html', [
+    ['pr1', 'Abre prueba-real.html: lista de flujos probados en el n8n de verdad, con su resultado y lo que falta', 'No es simulación: filas reales en la hoja y emails [PRUEBA] a info@'],
+  ]],
+  ['Dienstplan con direcciones y km (09/12)', 'cliente.html#/dienstplan', [
+    ['dz1', 'Kevin → Turnos → «Direcciones»: agenda con 5 personas de ejemplo; añade una, cambia la tarifa por km y guarda', ''],
+    ['dz2', 'Kevin → Plan semanal: abre un turno con 📍, añade un destino de la agenda y otro escrito a mano, guarda y vuelve a abrirlo', ''],
+    ['dz3', 'Kevin → «Mi día» en el móvil: elige Mia Wagner y hoy; ves nombre, dirección, nota y el botón «Cómo llegar» abre Google Maps', ''],
+    ['dz4', '«Mi día» con un día dentro de 2 o más días: la dirección no se ve todavía (solo desde el día anterior)', ''],
+    ['dz5', '«Día terminado»: con la propuesta se cierra; si cambias los km sin motivo, avisa; con motivo, se cierra', ''],
+    ['dz6', '«Kilómetros»: total del mes por empleado, euros, correcciones con motivo y «Descargar CSV»', ''],
+    ['dz7', 'Plan semanal → «Enviar plan»: el email de cada persona lleva sus destinos con el enlace de ruta', ''],
+  ]],
+  ['Elli Care: jefa y trabajador en el mismo portal (09/12)', 'cliente.html', [
+    ['ec1', 'Entra con ander@ellicare-beispiel.de: solo ves «Mi día»; marca un servicio «Como estaba previsto», otro «Cancelado» y cambia la hora de otro (pide motivo)', 'Misma puerta que Kevin: el correo decide quién entra'],
+    ['ec2', 'Trabajador → «Parte diario»: encuesta, casilla de confirmación y «Enviar»; luego «Plan semanal» → PDF del plan', ''],
+    ['ec3', 'En otra pestaña entra con chefin@ellicare-beispiel.de → Servicios y facturación → «Partes»: abre el de hoy y pulsa «Correcto» o devuélvelo con comentario', 'El trabajador ve el comentario en su día'],
+    ['ec4', 'Jefa → «Cierre del mes»: «Prueba: rellenar el resto del mes», firma con el ratón y «Confirmar el mes»', ''],
+    ['ec5', 'Jefa → «Facturas y justificantes»: una factura por persona con una línea por día; abre una y baja el PDF', ''],
+    ['ec6', 'Jefa → «Precios y personas»: cambia el precio por hora o el de una persona; la factura cambia', ''],
+    ['ec7', 'Jefa → «Libro de caja»: entradas de facturas, salidas de kilometraje y sueldos, más apuntes a mano; marca uno como pagado', ''],
+    ['ec8', 'Jefa → «Dirección propia»: crea ellicare.abwebsolutions.cloud y mira la vista previa con su color', 'Simulado: en real hace falta un subdominio comodín en Hostinger'],
+    ['ec9', 'Jefa → «Equipo y permisos»: invita a una persona más; al pasar del máximo del paquete, avisa', ''],
+    ['ec10', 'Tu admin → «Módulos y condiciones»: da «Libro de caja» a Be-keen y míralo en el portal de Kevin', ''],
+
+  ]],
+  ['Vacaciones, bajas, suplencias y modelo por sector (09/12)', 'cliente.html', [
+    ['ab1', 'Entra con sabine@ellicare-beispiel.de → «Vacaciones y bajas»: está de baja desde hoy; prueba «Ya estoy bien, desde mañana»', 'Sin diagnóstico, solo fechas y si llega el parte médico'],
+    ['ab2', 'Entra con ander@… → «Vacaciones y bajas»: pide 2 días con mensaje; mira tus días que quedan', ''],
+    ['ab3', 'Jefa chefin@… → «Ausencias»: «Hace falta suplencia» muestra las citas de Sabine; asigna a Ander o «No se hace»', 'Solo propone a quien está libre a esa hora'],
+    ['ab4', 'Jefa → aprueba o rechaza las vacaciones de Ander; vuelve con Ander: le llega el aviso y la suplencia aparece en su día', ''],
+    ['ab5', 'Jefa → «Modelo de trabajo»: añade una pregunta propia al parte; Ander la ve en su «Parte diario»', ''],
+    ['ab6', 'Jefa → «Modelo de trabajo»: cambia la plantilla a «Restaurante» (turnos con pausa) y mira el día de Ander; vuelve a «Salud»', 'Los datos se quedan, cambia lo que ve el equipo'],
+    ['ab7', 'Entra con lea@salon-beispiel.de: citas con servicio y precio, sin parte diario; «Libro de caja» con la caja de cada día', 'Mismo módulo, otro sector'],
+    ['ab8', 'Entra con mia@salon-beispiel.de en el móvil: «No vino» en una cita y «Como estaba previsto» en otra', ''],
+    ['br1', 'Jefa chefin@… → «Tu imagen» → «Página de acceso»: sube un logo, elige color, diseño y fondo; mira la vista previa en ordenador y móvil', 'Se ve al momento mientras escribes'],
+    ['br2', 'Jefa → «Tu imagen» → «Email de invitación»: cambia asunto, texto y firma; la vista previa usa su logo y color', 'Marcadores {vorname} y {firma}'],
+    ['br3', 'Jefa → «Tu imagen» → «Dirección»: crea ellicare.abwebsolutions.cloud y luego conecta portal.ellicare.de (simulado)', ''],
+    ['ab9', 'Tu admin → «Módulos y condiciones» → Salon Lea: cambia «Modelo de trabajo de su equipo» y míralo en su portal', ''],
+  ]],
+  ['Super Admin: catálogo único y permisos', [
+    ['ca1', 'Tu admin → «Gestión de clientes» → Elli Care «+ Añadir producto»: elige en «Producto del catálogo» «Visibilidad Inicio» y guarda', 'Sin error; Elli Care pasa a tener «Visibilidad (SEO)»'],
+    ['ca2', 'Igual con un paquete de varios módulos, p. ej. «Web + Consultas»', 'Se activan web y consultas a la vez'],
+    ['ca3', 'Tu admin → «Módulos y condiciones» → Elli Care: cada módulo dice qué producto lo cobra; pulsa «Añadir producto» en uno', 'Abre el formulario ya rellenado'],
+    ['ca4', 'Tu admin → «Equipos y permisos» → Elli Care → «Roles»: cambia un permiso e invita a alguien', 'El registro pone «Super Admin (abWeb)»'],
+    ['ca5', 'Entra con chefin@… → «Equipo y permisos»', 'Ve tu cambio y las mismas áreas que en el Super Admin'],
+  ]],
+  ['Cambios del 10/12: sin saltos, Kassenbuch y clientes', [
+    ['ku1', 'En cualquier apartado baja, pulsa un botón o cambia un desplegable', 'La página se queda donde estabas y lo abierto sigue abierto'],
+    ['ku2', 'Kevin → «Kunden»: cada cliente tiene número (K-10001…); busca por el número', ''],
+    ['ku3', 'Pulsa un cliente: se abre su ficha en el sitio; «Bearbeiten», cambia el teléfono y guarda', 'El historial dice qué se cambió'],
+    ['ku4', 'En la ficha añade una nota y pulsa «Rechnung schreiben» y «Termin anlegen»', 'Llegan con el cliente ya puesto; la factura en PDF lleva «Kundennr.»'],
+    ['ku5', 'Jefa chefin@… → el menú dice «Kassenbuch»', ''],
+  ]],
+  ['Menú nuevo (parte A)', [
+    ['mn1', 'Entra como Kevin, la jefa de Elli Care, Lea y Marco (Gastro): el menú va Übersicht · Personal · Meine Leistungen · Betrieb · Einstellungen', 'Einrichtung ya no sale'],
+    ['mn2', '«Alle Leistungen»: arriba lo contratado; abajo lo demás con explicación, precio de la web y «Buchen»', 'Al pulsar «Buchen» te llega el pedido'],
+    ['mn3', 'En el móvil abre «Menü»: los grupos se abren y cierran', ''],
+  ]],
+  ['Personal y contratos (parte B)', [
+    ['ps1', 'Kevin → Personal → «Stammdaten»: abre una persona, cambia teléfono, tipo de contrato y horas, y guarda', 'Las horas pasan al Dienstplan'],
+    ['ps2', 'Pon «Minijob» con 12 €/h', 'Avisa: por debajo del salario mínimo y cuántas horas caben en el Minijob'],
+    ['ps3', '«Verträge» → «Beispielvertrag testen» (o sube un PDF o texto con el contrato)', 'Propone Teilzeit, 24 h, 15,50 €, 24 días, fechas; revisas y guardas'],
+    ['ps4', 'Abre el Dienstplan', 'Avisos nuevos: límite Minijob, Werkstudent, más de 10 h al día, descanso de 11 h, fin de contrato'],
+    ['ps5', 'Elli Care (chefin@) → Personal', 'Salen sus personas de Equipo y permisos'],
+  ]],
+  ['Borradores, envío de facturas y Termine (parte C)', [
+    ['bc1', 'Kevin → Angebote & Rechnungen → Rechnungen → «+ Rechnung»: escribe solo el cliente y una línea sin precio y pulsa «Als Entwurf speichern»', 'Se guarda sin quejarse y te lleva a «Entwürfe» con la marca «unvollständig»'],
+    ['bc2', '«Weiter bearbeiten», completa cantidad y precio, elige Versand «per WhatsApp» con un teléfono y guarda', 'En la lista pone «geplant: per WhatsApp an …»'],
+    ['bc3', 'Pulsa «Senden» en esa factura', 'Sale el PDF y el botón «In WhatsApp öffnen»; la lista pone «gesendet per WhatsApp an … am …»'],
+    ['bc4', '«Neues Angebot»: pon solo el nombre y pulsa «Als Entwurf speichern»; luego «Weiter bearbeiten»', 'El presupuesto a medias vuelve con lo que habías escrito'],
+    ['bc5', 'Termine → abre una cita → escribe una nota y «Notiz speichern»; luego «Bearbeiten», cambia la hora y guarda', 'La nota sale con fecha y hora; la cita cambia de hora'],
+  ]],
+  ['Kassenbuch y Bilanz (parte D)', [
+    ['kd1', 'Elli Care (chefin@) → Kassenbuch → «Übersicht»', 'Einnahmen, Ausgaben, Gewinn o Verlust (verde o rojo) y lo que falta por cobrar, con gráfico semanal'],
+    ['kd2', 'Cambia entre 30, 60 y 90 Tage', 'Cambian las cifras, las barras y la comparación con el periodo anterior'],
+    ['kd3', '«Bilanz»: cambia el banco, un aparato o los créditos', 'Aktiva y Passiva siempre suman lo mismo; si el Eigenkapital sale negativo, aviso en rojo'],
+    ['kd4', 'Cambia el idioma a ES o EN y abre el Kassenbuch', 'Todo en ese idioma, también las categorías'],
+  ]],
+  ['Abrechnung con fotos (parte E)', [
+    ['fe1', 'Elli Care, trabajadora (sabine@) → Einsätze → «Mein Tag»: elige la cita, escribe una nota y sube una foto', 'La foto sale debajo, con «Löschen»'],
+    ['fe2', 'Jefa (chefin@) → Einsätze → pestaña «Fotos»', 'Salen las fotos del equipo por día y persona; al pulsar una se ve grande'],
+    ['fe3', 'Jefa → «Monatsabschluss» o «Berichte»', 'Aviso: aquí solo sale lo que ha puesto el equipo; en el Bericht de ese día salen sus fotos'],
+  ]],
+  ['Lieferanten (parte F)', [
+    ['lf1', 'Kevin → menú «Betrieb» → «Lieferanten»', 'Ya no sale «Dokumente»; abWeb es L-10001 con el botón a sus contratos y facturas'],
+    ['lf2', '«+ Lieferant»: rellena nombre, producto, teléfono y email y guarda; luego «Bearbeiten»', 'Recibe el número siguiente; «Anrufen», «E-Mail» y «Website» funcionan'],
+    ['lf3', '«Aus Google Drive» → «Lieferantenliste übernehmen» y luego el PDF de ejemplo', 'Entran 3 proveedores; el PDF queda en «Unterlagen» del proveedor'],
+    ['lf4', '«Aus Datei (CSV)» con una lista Name;Straße;PLZ;Ort;Produkt;Website;Telefon;E-Mail', 'Añade los nuevos y avisa de los que ya estaban'],
+  ]],
+  ['Mensajes, WhatsApp, Verbindungen y foto de recibo (parte G)', [
+    ['gx1', 'Kevin → Anfragen → abre una → «Nachricht schreiben»: cambia la plantilla y envía', 'El texto cambia con la plantilla; el mensaje queda en «Deine Nachrichten» dentro de la Anfrage'],
+    ['gx2', 'Team & Rechte → invita con nombre, email y móvil → «Per WhatsApp einladen»', 'Sale el mensaje de invitación y el botón «In WhatsApp öffnen»; a los ya invitados, botón «Per WhatsApp»'],
+    ['gx3', 'Einstellungen → «Verbindungen»: pon tu web y «Verbindung prüfen»; conecta Drive y Kalender', 'Pasan a «Verbunden»; en Drive eliges qué se guarda ahí (simulado)'],
+    ['gx4', 'Elli Care (chefin@) → Kassenbuch → «Buchungen» → «Beleg fotografieren»', 'Lee fecha, proveedor e importe; lo corriges y al pulsar «Buchen» entra en el Kassenbuch con 📷'],
+  ]],
+];
+const KEY = 'abweb-prueba-tests-v1';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function paint() {
+  document.getElementById('blocks').innerHTML = T.map(([t, link, xs]) => `<div class="blk"><h3>${esc(t)}${link && link !== 'login' ? ` <span><a href="${link}" style="color:var(--blue2)">abrir</a></span>` : ''}</h3><ol>${xs.map(([id, txt, sub]) =>
+    `<li data-s="${st[id] || ''}"><div class="txt">${esc(txt)}${sub ? `<small>${esc(sub)}</small>` : ''}</div><div class="st" role="group" aria-label="${esc(txt)}">${[['ok', 'Funciona'], ['ko', 'Falla']].map(([v, l]) => `<button type="button" data-id="${id}" data-v="${v}" aria-pressed="${st[id] === v}">${l}</button>`).join('')}</div></li>`).join('')}</ol></div>`).join('');
+  const all = T.flatMap(b => b[2]); const ok = all.filter(x => st[x[0]] === 'ok').length, ko = all.filter(x => st[x[0]] === 'ko').length;
+  document.getElementById('count').innerHTML = `<b>${ok}</b> funcionan · <b>${ko}</b> fallan · ${all.length - ok - ko} sin probar`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.st button'); if (b) { const id = b.dataset.id; st[id] = st[id] === b.dataset.v ? '' : b.dataset.v; save(); paint(); return; }
+  if (e.target.id === 'copy') { const txt = T.map(([t, , xs]) => t + ':\n' + xs.map(([id, x]) => `- ${st[id] === 'ok' ? 'OK' : st[id] === 'ko' ? 'FALLA' : 'sin probar'}: ${x}`).join('\n')).join('\n\n');
+    const o = document.getElementById('out'); o.value = txt; o.hidden = false;
+    const fallback = () => { o.focus(); o.select(); toast('Texto seleccionado: cópialo con Ctrl+C'); };
+    try { navigator.clipboard.writeText(txt).then(() => toast('Resultado copiado'), fallback); } catch (err) { fallback(); } }
+  if (e.target.id === 'reset') document.getElementById('ask').hidden = false;
+  if (e.target.id === 'no') document.getElementById('ask').hidden = true;
+  if (e.target.id === 'yes') { try { localStorage.removeItem('abweb-prueba-v1'); localStorage.removeItem('abweb-prueba-cc-v1'); localStorage.removeItem('abweb-prueba-check-v1'); localStorage.removeItem('abweb-prueba-check-cfg-v1'); localStorage.removeItem('abweb-prueba-fz-v1'); localStorage.removeItem('abweb-prueba-seo-v1'); localStorage.removeItem('abweb-prueba-ang-v1'); localStorage.removeItem('abweb-prueba-svc-v1'); localStorage.removeItem('abweb-prueba-gastro-v1'); localStorage.removeItem('abweb-prueba-extra-v1'); localStorage.removeItem('abweb-prueba-mas-v1'); try { indexedDB.deleteDatabase('abweb-prueba-archivos'); } catch (e) {} localStorage.removeItem('abweb-prueba-dp2-v1'); } catch (err) {} document.getElementById('ask').hidden = true; toast('Datos de la prueba reiniciados'); }
+});
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500); }
+paint();
+</script>
+
+</body></html>

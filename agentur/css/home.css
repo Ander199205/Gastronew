@@ -1,0 +1,48 @@
+/* abweb solutions – portada en bloques (2026-11-24) */
+#ki,#webdesign,#webcheck{scroll-margin-top:90px}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:8px}
+a.pcard{position:relative;display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line2);border-radius:16px;background:linear-gradient(180deg,var(--card),#0a1229);text-decoration:none;color:var(--ink);transition:border-color .25s,box-shadow .25s,transform .25s}
+a.pcard:hover{border-color:#3a5bb0;box-shadow:0 0 50px -20px var(--blue);transform:translateY(-2px)}
+a.pcard.alt{border-style:dashed;background:transparent}
+a.pcard.hot{border-color:#2f7bff;background:radial-gradient(90% 70% at 20% 0%,#12306a,transparent 70%),linear-gradient(180deg,var(--card),#0a1229)}
+.pcard .pic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#13324f;color:#9cc8ff}
+.pcard .ptag{position:absolute;top:18px;right:18px;font-size:12px;font-weight:600;color:#9cc8ff;background:#13324f;padding:3px 10px;border-radius:99px}
+.pcard .ptag.new{color:#fff;background:var(--blue)}
+.pcard h3{font-size:19px;margin:6px 0 0}
+.pcard p{margin:0;color:var(--mut);font-size:15px;line-height:1.5;flex:1}
+.pcard .pp{font-weight:600;color:var(--silver);font-size:14px}
+.pcard .more .ar{display:inline-block;transition:transform .3s}
+.pcard:hover .more .ar{transform:translateX(5px)}
+
+.save{margin-top:26px;border:1px solid #2f7bff66;border-radius:18px;padding:22px 24px;background:linear-gradient(135deg,#0d2350,#081027 70%);display:grid;gap:18px}
+.save .svt{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0b1430;background:#8fc0ff;padding:4px 10px;border-radius:99px}
+.save h3{margin:10px 0 0;font-size:20px}
+.save .svg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.save .svn{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:#070e22aa;display:grid;gap:4px}
+.save .svn b{font-family:"Inter Tight",Inter,sans-serif;font-size:clamp(26px,3vw,34px);line-height:1.1;color:#fff}
+.save .svn span{color:var(--mut);font-size:14px;line-height:1.4}
+.save .svf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.save .svf p{margin:0;color:var(--mut);font-size:14px;max-width:62ch}
+
+.wsplit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.wsplit.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.wsplit h2{margin:10px 0 0}
+.okl{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.okl li{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}
+.okl li svg{flex:none;margin-top:4px}
+.wprice{margin:18px 0 0;font-weight:600;color:var(--silver)}
+.wsplit .ctas{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+.wvis{display:grid;gap:14px}
+.wvis .tv{border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:radial-gradient(70% 80% at 50% 45%,#12306a99,transparent 70%),#081027}
+.wvis .tv svg{display:block;width:100%;height:auto}
+.refbox{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;display:grid;gap:4px;background:#0a1229;scroll-margin-top:90px}
+.refbox span{color:var(--mut);font-size:14px}
+.wsh{margin:34px 0 14px;font-size:20px}
+.wsteps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.wsteps li{align-content:start;border:1px solid var(--line2);border-radius:14px;padding:16px;display:grid;gap:4px;background:#0a1229}
+.wsteps i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:14px;margin-bottom:6px}
+.wsteps span{color:var(--mut);font-size:14px;line-height:1.45}
+
+@media(max-width:1100px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.wsplit,.wsplit.rev{grid-template-columns:minmax(0,1fr)}.wsplit.rev .wvis{order:2}}
+@media(max-width:640px){.pgrid,.wsteps,.save .svg3{grid-template-columns:minmax(0,1fr)}.save{padding:18px}.save .svf .btn{width:100%;justify-content:center}.save .svn{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:12px 14px}.save .svn b{font-size:24px;min-width:3.6em}}

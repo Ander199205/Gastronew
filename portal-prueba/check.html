@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Business-Check · abWeb solutions</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Space Grotesk";font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+:root{--bg:#101522;--card:#182033;--line:rgba(148,170,220,.14);--line2:rgba(148,170,220,.24);--ink:#eef2fb;--mut:#9aa6c0;--blue:#2563EB;--blue2:#6b9bff;--lime:#C7F36B;--bad:#ff8a8a;--warn:#fcd34d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);line-height:1.5;min-height:100vh;
+ background:radial-gradient(900px 520px at 10% -10%,rgba(37,99,235,.25),transparent 65%),radial-gradient(700px 500px at 100% 0%,rgba(199,243,107,.07),transparent 60%),radial-gradient(800px 600px at 60% 115%,rgba(37,99,235,.12),transparent 60%),var(--bg);background-attachment:fixed}
+.pr{background:#3a2f0b;color:var(--warn);text-align:center;font-size:.82rem;padding:6px 12px}
+.pr a{color:#c4b5fd}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:880px;margin:0 auto;padding:18px 16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.logo i{font-style:normal;color:var(--blue2)}
+.logo small{display:block;font-size:.6rem;letter-spacing:.35em;color:var(--mut);font-weight:500}
+.langs{display:flex;gap:4px}
+.langs button{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:5px 9px;font:inherit;font-size:.8rem;cursor:pointer}
+.langs button[aria-pressed=true]{background:rgba(37,99,235,.2);color:var(--ink);border-color:rgba(37,99,235,.5)}
+main{max-width:880px;margin:0 auto;padding:8px 16px 60px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 24px 60px -24px rgba(0,0,0,.8)}
+h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.08;letter-spacing:-.04em;margin:0 0 12px}
+h1 em{font-style:normal;color:var(--lime)}
+h2{font-size:clamp(1.3rem,3.4vw,1.7rem);letter-spacing:-.03em;line-height:1.2;margin:0 0 8px}
+h3{margin:0;font-size:1.08rem;letter-spacing:-.02em}
+p{margin:0 0 12px}
+.mut{color:var(--mut)}.small{font-size:.88rem}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;color:var(--lime);font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:11px 20px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .2s,background .2s}
+.btn:hover{background:rgba(255,255,255,.09)}
+.btn.primary{background:linear-gradient(180deg,#3b78ff,#2563EB);border-color:#3b78ff;color:#fff;box-shadow:0 10px 28px -10px rgba(37,99,235,.9)}
+.btn.primary:hover{transform:translateY(-1px)}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:#101522;box-shadow:0 10px 28px -12px rgba(199,243,107,.8)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.feat div{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(8,12,24,.35)}
+.feat b{display:block;font-size:1.4rem;color:var(--lime);letter-spacing:-.03em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line2);background:rgba(8,12,24,.4);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:border-color .15s,transform .15s,background .15s;min-height:56px}
+.opt:hover{border-color:rgba(107,155,255,.55);transform:translateY(-1px)}
+.opt[aria-pressed=true]{border-color:var(--lime);background:rgba(199,243,107,.09);box-shadow:inset 0 0 0 1px var(--lime)}
+.opt .ic{font-size:1.4rem}
+.list{display:grid;gap:10px;margin:18px 0}
+.bar{height:6px;border-radius:6px;background:rgba(148,170,220,.14);overflow:hidden;margin:0 0 22px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--lime));border-radius:6px;transition:width .3s}
+.step{color:var(--mut);font-size:.85rem;margin-bottom:6px}
+.scores{display:grid;gap:12px;margin:18px 0 26px}
+.sc{display:grid;grid-template-columns:150px 1fr 44px;gap:12px;align-items:center}
+.sc .t{height:10px;border-radius:10px;background:rgba(148,170,220,.14);overflow:hidden}
+.sc .t i{display:block;height:100%;border-radius:10px}
+.sc b{text-align:right}
+.prods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.prod{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:16px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(37,99,235,.12),rgba(8,12,24,.35))}
+.prod.top{border-color:rgba(199,243,107,.5);background:linear-gradient(180deg,rgba(199,243,107,.10),rgba(8,12,24,.35))}
+.prod .n{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);font-weight:600}
+.prod .pz{font-weight:700;font-size:1.02rem}
+.prod details{font-size:.86rem;color:var(--mut)}
+.prod summary{cursor:pointer;color:var(--blue2);font-weight:600}
+.prod ul{margin:6px 0 0;padding-left:18px}
+.prod input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--lime);margin:0}
+.prod label{display:flex;gap:8px;align-items:center;font-size:.9rem;margin-top:auto;cursor:pointer}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.f{display:grid;gap:5px}.f.full{grid-column:1/-1}
+.f label{font-size:.86rem;font-weight:600}
+input:not([type=checkbox]),textarea{width:100%;font:inherit;color:var(--ink);background:rgba(8,12,24,.55);border:1px solid var(--line2);border-radius:11px;padding:11px 12px}
+input:focus,textarea:focus{outline:0;border-color:#4f86ff;box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.86rem;color:var(--mut)}
+.chk input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--lime)}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.slots .d{font-size:.8rem;color:var(--mut);text-align:center}
+.slot{padding:9px 6px;border-radius:10px;border:1px solid var(--line2);background:rgba(8,12,24,.4);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.slot[aria-pressed=true]{background:var(--lime);color:#101522;border-color:var(--lime);font-weight:700}
+.tabs{display:inline-flex;padding:4px;border:1px solid var(--line);border-radius:14px;background:rgba(8,12,24,.5);gap:4px;margin:6px 0 4px}
+.tabs button{border:0;background:transparent;color:var(--mut);padding:9px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--lime);color:#101522}
+.err{color:var(--bad);font-size:.88rem;margin:6px 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ok{font-size:3rem;line-height:1;color:var(--lime)}
+.disc{font-size:.78rem;color:var(--mut);margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+footer{max-width:880px;margin:0 auto;padding:0 16px 30px;font-size:.8rem;color:var(--mut)}
+footer a{color:var(--mut)}
+@media (max-width:720px){.card{padding:20px;border-radius:16px}.grid,.prods{grid-template-columns:1fr}.feat{gap:8px}.feat div{padding:10px}.feat b{font-size:1.1rem}.grid.two{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}.sc{grid-template-columns:110px 1fr 38px}.slots{grid-template-columns:repeat(3,1fr)}.slots .d{grid-column:1/-1;text-align:left}}
+</style>
+</head>
+<body>
+<div class="pr">Prueba · página pública del check · no se envía nada · lo que guardes lo ves en <a href="admin.html#/checks">tu admin → Leads del check</a> · <a href="index.html">Volver al inicio de la prueba</a></div>
+<header><a class="logo" href="#" aria-label="abWeb solutions"><span>ab<i>Web</i><small>SOLUTIONS</small></span></a><div class="langs" role="group" aria-label="Sprache"></div></header>
+<main id="app" aria-live="polite"></main>
+<footer><a href="#">Impressum</a> · <a href="#">Datenschutz</a></footer>
+<script>
+// 07/12 · Check de venta: datos comunes (página pública check.html y Super Admin). En real: tablas check_sector/check_pregunta/check_regla.
+// Config editable por Ander en localStorage abweb-prueba-check-cfg-v1 { sectores:{id:true|false}, preguntas:{sector:[ids]} }.
+var CHK = (function () {
+  const AREAS = {
+    vis: { de: 'Sichtbarkeit', en: 'Visibility', es: 'Visibilidad' },
+    kontakt: { de: 'Kundenkontakt', en: 'Customer contact', es: 'Contacto con clientes' },
+    buero: { de: 'Büro', en: 'Office', es: 'Oficina' },
+    team: { de: 'Team', en: 'Team', es: 'Equipo' },
+    geld: { de: 'Geld', en: 'Money', es: 'Dinero' }
+  };
+  const SECTORES = [
+    { id: 'gastro', ico: '🍽', de: 'Restaurant & Café', en: 'Restaurant & café', es: 'Restaurante y cafetería' },
+    { id: 'service', ico: '💼', de: 'Dienstleistung & Agentur', en: 'Services & agency', es: 'Servicios y agencia' },
+    { id: 'handwerk', ico: '🔧', de: 'Handwerk', en: 'Trades', es: 'Oficios (Handwerk)' },
+    { id: 'handel', ico: '🛍', de: 'Einzelhandel', en: 'Retail', es: 'Comercio' },
+    { id: 'friseur', ico: '✂', de: 'Friseur & Beauty', en: 'Hair & beauty salon', es: 'Peluquería y estética' },
+    { id: 'gesundheit', ico: '✚', de: 'Gesundheit (Praxis, Physio, Pflege)', en: 'Health (practice, physio, care)', es: 'Salud (consulta, fisioterapia, cuidados)' },
+    { id: 'andere', ico: '◇', de: 'Andere Branche', en: 'Other industry', es: 'Otro sector' }
+  ];
+  const TAM = [{ id: '1', de: 'Nur ich', en: 'Just me', es: 'Solo yo' }, { id: '2-9', de: '2–9 Personen', en: '2–9 people', es: '2–9 personas' }, { id: '10-49', de: '10–49 Personen', en: '10–49 people', es: '10–49 personas' }, { id: '50+', de: '50+ Personen', en: '50+ people', es: '50 o más personas' }];
+  // Cada opción: s = puntuación del área (100 = bien), p = necesidad por producto
+  const P = (de, en, es, s, p) => ({ de, en, es, s, p: p || {} });
+  const PREG = {
+    web: { area: 'vis', de: 'Bringt dir deine Website neue Kunden?', en: 'Does your website bring you new customers?', es: '¿Tu web te trae clientes nuevos?',
+      o: [P('Ja, regelmäßig', 'Yes, regularly', 'Sí, a menudo', 100), P('Kaum – sie ist eher alt', 'Rarely – it is quite old', 'Poco, es bastante antigua', 40, { web_anfragen: 2, web_start: 1 }), P('Ich habe keine Website', 'I have no website', 'No tengo web', 0, { web_start: 3, web_anfragen: 1 })] },
+    google: { area: 'vis', de: 'Findet man dich bei Google mit guten Bewertungen?', en: 'Can people find you on Google with good reviews?', es: '¿Te encuentran en Google con buenas reseñas?',
+      o: [P('Ja, viele gute', 'Yes, many good ones', 'Sí, muchas buenas', 100), P('Wenige Bewertungen', 'Only a few', 'Pocas reseñas', 50, { web_start: 1 }), P('Nein / weiß nicht', 'No / not sure', 'No / no lo sé', 10, { web_start: 2 })] },
+    anrufe: { area: 'kontakt', de: 'Wie viele Anrufe verpasst du, weil du gerade arbeitest?', en: 'How many calls do you miss because you are busy?', es: '¿Cuántas llamadas pierdes porque estás trabajando?',
+      o: [P('Fast keine', 'Almost none', 'Casi ninguna', 100), P('Einige pro Woche', 'A few per week', 'Algunas a la semana', 50, { telefon: 2, ki247: 1 }), P('Viele, auch abends', 'Many, also in the evening', 'Muchas, también por la noche', 10, { ki247: 3, telefon: 1 })] },
+    anfragen: { area: 'kontakt', de: 'Wie schnell antwortest du auf Anfragen per E-Mail oder Formular?', en: 'How fast do you answer email or form inquiries?', es: '¿Qué tan rápido contestas consultas por email o formulario?',
+      o: [P('Am selben Tag', 'Same day', 'El mismo día', 100), P('In 2–3 Tagen', 'In 2–3 days', 'En 2–3 días', 45, { web_anfragen: 2 }), P('Manchmal gar nicht', 'Sometimes not at all', 'A veces nunca', 0, { web_anfragen: 3 })] },
+    whatsapp: { area: 'kontakt', de: 'Wie viel läuft mit Kunden über WhatsApp?', en: 'How much customer contact runs on WhatsApp?', es: '¿Cuánto hablas con clientes por WhatsApp?',
+      o: [P('Wenig', 'Little', 'Poco', 100), P('Täglich ein paar Chats', 'A few chats a day', 'Unos cuantos chats al día', 60, { cc: 1 }), P('Sehr viel, schwer zu überblicken', 'A lot, hard to keep track', 'Muchísimo, cuesta llevarlo', 20, { cc: 3 })] },
+    reserv: { area: 'kontakt', de: 'Wie kommen deine Reservierungen rein?', en: 'How do reservations come in?', es: '¿Cómo te llegan las reservas?',
+      o: [P('Online, alles automatisch', 'Online, fully automatic', 'Online, todo automático', 100), P('Telefon und Zettel', 'Phone and paper', 'Teléfono y papel', 20, { gastro: 3, ki247: 1 }), P('Über Plattformen mit Provision', 'Platforms with commission', 'Plataformas con comisión', 40, { gastro: 2 })] },
+    angebot: { area: 'buero', de: 'Wie lange brauchst du für ein Angebot?', en: 'How long does a quote take you?', es: '¿Cuánto tardas en hacer un presupuesto?',
+      o: [P('Unter 15 Minuten', 'Under 15 minutes', 'Menos de 15 minutos', 100), P('Etwa eine Stunde', 'About an hour', 'Más o menos una hora', 50, { web_anfragen: 2 }), P('Abends, wenn ich Zeit finde', 'In the evening, when I find time', 'Por la noche, cuando puedo', 15, { web_anfragen: 3 })] },
+    papier: { area: 'buero', de: 'Wie viel Zeit kosten dich Belege und Papierkram pro Woche?', en: 'How much time do receipts and paperwork take per week?', es: '¿Cuánto tiempo te llevan Belege y papeles a la semana?',
+      o: [P('Unter 1 Stunde', 'Under 1 hour', 'Menos de 1 hora', 100), P('1–3 Stunden', '1–3 hours', '1–3 horas', 50, { finanz: 1 }), P('Mehr als 3 Stunden', 'More than 3 hours', 'Más de 3 horas', 10, { finanz: 2 })] },
+    turnos: { area: 'team', de: 'Wie planst du die Schichten deines Teams?', en: 'How do you plan your team’s shifts?', es: '¿Cómo organizas los turnos de tu equipo?',
+      o: [P('Mit einer App', 'With an app', 'Con una app', 100), P('Excel oder Zettel', 'Excel or paper', 'Excel o papel', 30, { dienstplan: 3 }), P('Per WhatsApp, oft chaotisch', 'Via WhatsApp, often chaotic', 'Por WhatsApp, a menudo un caos', 10, { dienstplan: 3, cc: 1 })] },
+    lieferant: { area: 'geld', de: 'Weißt du, welcher Lieferant dieses Jahr teurer geworden ist?', en: 'Do you know which supplier got more expensive this year?', es: '¿Sabes qué proveedor te ha subido el precio este año?',
+      o: [P('Ja, genau', 'Yes, exactly', 'Sí, exactamente', 100), P('Ungefähr', 'Roughly', 'Más o menos', 50, { finanz: 2 }), P('Nein', 'No', 'No', 10, { finanz: 3 })] },
+    termin: { area: 'kontakt', de: 'Wie buchen deine Kunden Termine?', en: 'How do your clients book appointments?', es: '¿Cómo reservan cita tus clientes?',
+      o: [P('Online, rund um die Uhr', 'Online, around the clock', 'Online, a cualquier hora', 100), P('Nur per Telefon oder WhatsApp', 'Only by phone or WhatsApp', 'Solo por teléfono o WhatsApp', 25, { ki247: 3, cc: 1 }), P('Über ein Portal mit Gebühren', 'Through a portal with fees', 'Por una plataforma con comisión', 45, { ki247: 2, web_anfragen: 1 })] },
+    noshow: { area: 'geld', de: 'Wie oft kommen Kunden nicht zu ihrem Termin?', en: 'How often do clients miss their appointment?', es: '¿Con qué frecuencia no se presentan los clientes a su cita?',
+      o: [P('Selten', 'Rarely', 'Pocas veces', 100), P('1–3 Mal pro Woche', '1–3 times a week', '1–3 veces por semana', 50, { ki247: 2, finanz: 1 }), P('Öfter – das kostet richtig Geld', 'More often – it costs real money', 'Más a menudo, y cuesta dinero', 10, { ki247: 3, finanz: 2 })] },
+    ausfall: { area: 'team', de: 'Was passiert, wenn jemand im Team krank wird?', en: 'What happens when someone on the team is ill?', es: '¿Qué pasa cuando alguien del equipo se pone enfermo?',
+      o: [P('Wir haben einen klaren Plan', 'We have a clear plan', 'Tenemos un plan claro', 100), P('Viele Anrufe und Nachrichten', 'Lots of calls and messages', 'Muchas llamadas y mensajes', 40, { dienstplan: 2 }), P('Termine fallen aus', 'Appointments get cancelled', 'Se pierden citas', 10, { dienstplan: 3, ki247: 1 })] },
+    cobros: { area: 'geld', de: 'Hast du offene Rechnungen, die schon lange nicht bezahlt sind?', en: 'Do you have invoices unpaid for a long time?', es: '¿Tienes facturas que llevan mucho tiempo sin cobrar?',
+      o: [P('Nein', 'No', 'No', 100), P('Ein paar', 'A few', 'Algunas', 50, { finanz: 2 }), P('Ja, und ich verliere den Überblick', 'Yes, and I lose track', 'Sí, y pierdo la cuenta', 10, { finanz: 3 })] }
+  };
+  const PREG_SECTOR = {
+    gastro: ['reserv', 'anrufe', 'google', 'turnos', 'lieferant', 'papier', 'whatsapp'],
+    service: ['web', 'anfragen', 'angebot', 'anrufe', 'cobros', 'papier', 'whatsapp'],
+    handwerk: ['anrufe', 'angebot', 'web', 'google', 'cobros', 'papier', 'turnos'],
+    handel: ['web', 'google', 'whatsapp', 'lieferant', 'turnos', 'papier'],
+    friseur: ['termin', 'noshow', 'google', 'anrufe', 'whatsapp', 'ausfall', 'lieferant'],
+    gesundheit: ['termin', 'anrufe', 'noshow', 'google', 'ausfall', 'papier', 'cobros'],
+    andere: ['web', 'anfragen', 'anrufe', 'google', 'cobros', 'papier']
+  };
+  // Precios = los de la web (en real se leen del catálogo). Sin precio → «Preis im Gespräch».
+  const PROD = {
+    web_start: { de: 'Website Start', en: 'Website Start', es: 'Web Start', precio: { de: 'ab 790 € (+ 50 €/Monat optional)', en: 'from €790 (+ €50/month optional)', es: 'desde 790 € (+ 50 €/mes opcional)' }, txt: { de: 'Moderne Website, bei Google gut auffindbar.', en: 'Modern website that is easy to find on Google.', es: 'Web moderna y fácil de encontrar en Google.' } },
+    web_anfragen: { de: 'Website + Anfragen-Autopilot', en: 'Website + Inquiry autopilot', es: 'Web + piloto automático de consultas', precio: { de: '1.190 € + 89 €/Monat', en: '€1,190 + €89/month', es: '1.190 € + 89 €/mes' }, txt: { de: 'Jede Anfrage wird sofort beantwortet und landet sortiert bei dir.', en: 'Every inquiry is answered instantly and lands sorted with you.', es: 'Cada consulta se contesta al momento y te llega ordenada.' } },
+    ki247: { de: 'KI 24/7 Assistent', en: 'AI 24/7 Assistant', es: 'Asistente IA 24/7', precio: { de: 'ab 490 € + 149 €/Monat', en: 'from €490 + €149/month', es: 'desde 490 € + 149 €/mes' }, txt: { de: 'Nimmt Anrufe rund um die Uhr an, bucht Termine und fasst alles zusammen.', en: 'Answers calls around the clock, books appointments and sums everything up.', es: 'Atiende llamadas a cualquier hora, reserva citas y te lo resume todo.' } },
+    telefon: { de: 'Telefon-Assistent', en: 'Phone Assistant', es: 'Asistente telefónico', precio: { de: '390 € + 89 €/Monat', en: '€390 + €89/month', es: '390 € + 89 €/mes' }, txt: { de: 'Für weniger Anrufe: nimmt ab, wenn du nicht kannst.', en: 'For fewer calls: picks up when you cannot.', es: 'Para pocas llamadas: contesta cuando tú no puedes.' } },
+    gastro: { de: 'abWeb Gastro', en: 'abWeb Gastro', es: 'abWeb Gastro', precio: { de: 'ab 49 €/Monat', en: 'from €49/month', es: 'desde 49 €/mes' }, txt: { de: 'Reservierungen online, ohne Provision, mit Tagesübersicht.', en: 'Online reservations without commission, with a daily overview.', es: 'Reservas online sin comisión, con resumen del día.' } },
+    dienstplan: { de: 'Dienstplan', en: 'Shift planner', es: 'Cuadrante de turnos', precio: null, txt: { de: 'Schichten mit einem Klick planen, jeder bekommt seinen Plan per E-Mail.', en: 'Plan shifts in one click; everyone gets their plan by email.', es: 'Turnos en un clic; cada persona recibe su cuadrante por email.' } },
+    cc: { de: 'Communication Center', en: 'Communication Center', es: 'Centro de comunicación', precio: null, txt: { de: 'WhatsApp mit KI und Team in einem Posteingang – du behältst die Kontrolle.', en: 'WhatsApp with AI and your team in one inbox – you stay in control.', es: 'WhatsApp con IA y tu equipo en una bandeja: tú tienes el control.' } },
+    finanz: { de: 'Finanz-Check', en: 'Finance check', es: 'Revisión financiera', precio: null, txt: { de: 'Zeigt Kosten, Lieferanten und offene Rechnungen – ergänzt deinen Steuerberater.', en: 'Shows costs, suppliers and open invoices – complements your tax advisor.', es: 'Muestra gastos, proveedores y facturas pendientes; complementa a tu asesor fiscal.' } }
+  };
+  const CFGK = 'abweb-prueba-check-cfg-v1', LEADK = 'abweb-prueba-check-v1';
+  function cfg() { let c = null; try { c = JSON.parse(localStorage.getItem(CFGK) || 'null'); } catch (e) {} c = c || {}; c.sectores = c.sectores || {}; c.preguntas = c.preguntas || {}; return c; }
+  function saveCfg(c) { try { localStorage.setItem(CFGK, JSON.stringify(c)); } catch (e) {} }
+  function sectores() { const c = cfg(); return SECTORES.filter(s => c.sectores[s.id] !== false); }
+  function preguntas(sec) { const c = cfg(); const L = c.preguntas[sec] || PREG_SECTOR[sec] || PREG_SECTOR.andere; return L.filter(id => PREG[id]); }
+  // Resultado: puntuación por área (media de sus preguntas) y top 3 productos con sus motivos
+  function evaluar(sec, tam, resp, lang) {
+    const areas = {}, need = {}, why = {};
+    preguntas(sec).forEach(id => { const q = PREG[id], i = resp[id]; if (i === undefined) return; const o = q.o[i];
+      (areas[q.area] = areas[q.area] || []).push(o.s);
+      Object.entries(o.p).forEach(([k, v]) => { let w = v; if (k === 'dienstplan' && tam === '1') w = 0; if (k === 'telefon' && (tam === '10-49' || tam === '50+')) w = 0; if (!w) return; need[k] = (need[k] || 0) + w; (why[k] = why[k] || []).push(q[lang] + ' → ' + o[lang]); }); });
+    const punt = {}; Object.entries(areas).forEach(([a, L]) => punt[a] = Math.round(L.reduce((x, y) => x + y, 0) / L.length));
+    if (need.ki247 && need.telefon) { if (need.ki247 >= need.telefon) delete need.telefon; else delete need.ki247; }
+    if (need.web_start && need.web_anfragen) { if (need.web_anfragen >= need.web_start) delete need.web_start; else delete need.web_anfragen; }
+    const top = Object.entries(need).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => ({ id: k, motivos: why[k] }));
+    const debil = Object.entries(punt).sort((a, b) => a[1] - b[1])[0];
+    return { punt, top, debil: debil ? debil[0] : '' };
+  }
+  function leads() { try { return JSON.parse(localStorage.getItem(LEADK) || '[]') || []; } catch (e) { return []; } }
+  function saveLeads(L) { try { localStorage.setItem(LEADK, JSON.stringify(L)); } catch (e) {} }
+  return { AREAS, SECTORES, TAM, PREG, PREG_SECTOR, PROD, cfg, saveCfg, sectores, preguntas, evaluar, leads, saveLeads, CFGK, LEADK };
+})();
+
+(function () {
+const T = {
+  de: { eb: 'Kostenloser Business-Check', h1: 'Wo verliert dein Betrieb <em>Zeit und Geld?</em>', lead: 'Beantworte ein paar kurze Fragen. Du bekommst sofort deine Stärken, deine Schwachstellen und drei Vorschläge, die wirklich zu dir passen.', f1: ['3 Min.', 'ohne Anmeldung'], f2: ['6 Branchen', 'eigene Fragen'], f3: ['0 €', 'unverbindlich'], start: 'Check starten', sec: 'In welcher Branche bist du?', tam: 'Wie groß ist dein Team?', q: 'Frage', of: 'von', back: 'Zurück', res: 'Dein Ergebnis', resL: 'So steht dein Betrieb heute – berechnet aus deinen Antworten.', weak: 'Größte Baustelle', recs: 'Unsere 3 Vorschläge für dich', top: 'Passt am besten', why: 'Warum?', want: 'Interessiert mich', ask: 'Preis im Gespräch', none: 'Dein Betrieb ist gut aufgestellt. Wenn du willst, schauen wir trotzdem gemeinsam drauf.', next: 'Wie möchtest du weitermachen?', tA: 'Jetzt anfragen', tB: 'Beratung mit Ander', aL: 'Du bekommst ein Angebot zu den gewählten Produkten per E-Mail.', bL: 'Ander ruft dich an und schaut sich deinen Betrieb mit dir an – 20 Minuten, kostenlos.', slot: 'Wähle einen Termin', nm: 'Dein Name', fi: 'Firma', em: 'E-Mail', tel: 'Telefon', ci: 'Ort', no: 'Noch etwas? (optional)', cons: 'Ich bin einverstanden, dass abWeb solutions meine Antworten und Kontaktdaten speichert, um mich zu beraten. Löschung nach 12 Monaten, Widerruf jederzeit.', send: 'Absenden', sendB: 'Termin anfragen', errC: 'Bitte Name, E-Mail und die Einwilligung ausfüllen.', errS: 'Bitte wähle einen Termin.', errP: 'Bitte wähle mindestens ein Produkt.', thx: 'Danke!', thxA: 'Deine Anfrage ist da. Ander meldet sich innerhalb von 24 Stunden mit deinem Angebot.', thxB: 'Dein Termin ist angefragt: ', thxB2: 'Ander ruft dich dann unter deiner Nummer an.', again: 'Neuer Check', disc: 'Der Check gibt allgemeine Hinweise zur Betriebsführung. Er ersetzt keine Steuer-, Rechts- oder Finanzberatung.', nosave: 'Ohne Absenden speichern wir nichts.', days: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] },
+  en: { eb: 'Free business check', h1: 'Where is your business losing <em>time and money?</em>', lead: 'Answer a few short questions. You instantly get your strengths, your weak spots and three suggestions that really fit you.', f1: ['3 min', 'no sign-up'], f2: ['6 industries', 'own questions'], f3: ['€0', 'no obligation'], start: 'Start the check', sec: 'Which industry are you in?', tam: 'How big is your team?', q: 'Question', of: 'of', back: 'Back', res: 'Your result', resL: 'This is where your business stands today – based on your answers.', weak: 'Biggest gap', recs: 'Our 3 suggestions for you', top: 'Best fit', why: 'Why?', want: 'I am interested', ask: 'Price on request', none: 'Your business is in good shape. If you like, we can still look at it together.', next: 'How would you like to continue?', tA: 'Request now', tB: 'Call with Ander', aL: 'You will receive a quote for the selected products by email.', bL: 'Ander calls you and looks at your business with you – 20 minutes, free.', slot: 'Pick a time', nm: 'Your name', fi: 'Company', em: 'Email', tel: 'Phone', ci: 'City', no: 'Anything else? (optional)', cons: 'I agree that abWeb solutions stores my answers and contact details to advise me. Deleted after 12 months, revocable at any time.', send: 'Send', sendB: 'Request call', errC: 'Please fill in name, email and consent.', errS: 'Please pick a time.', errP: 'Please choose at least one product.', thx: 'Thank you!', thxA: 'Your request has arrived. Ander will send your quote within 24 hours.', thxB: 'Your call is requested: ', thxB2: 'Ander will call you on your number.', again: 'New check', disc: 'The check gives general business hints. It does not replace tax, legal or financial advice.', nosave: 'Nothing is stored unless you send it.', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
+  es: { eb: 'Revisión gratuita de tu negocio', h1: '¿Dónde pierde tu negocio <em>tiempo y dinero?</em>', lead: 'Contesta unas preguntas cortas. Al momento verás tus puntos fuertes, tus puntos débiles y tres propuestas que de verdad encajan contigo.', f1: ['3 min', 'sin registro'], f2: ['6 sectores', 'preguntas propias'], f3: ['0 €', 'sin compromiso'], start: 'Empezar la revisión', sec: '¿En qué sector trabajas?', tam: '¿Cuántas personas sois?', q: 'Pregunta', of: 'de', back: 'Atrás', res: 'Tu resultado', resL: 'Así está tu negocio hoy, calculado con tus respuestas.', weak: 'Lo que más mejorar', recs: 'Nuestras 3 propuestas para ti', top: 'La que mejor encaja', why: '¿Por qué?', want: 'Me interesa', ask: 'Precio a consultar', none: 'Tu negocio está bien organizado. Si quieres, lo miramos juntos de todos modos.', next: '¿Cómo quieres seguir?', tA: 'Solicitar ahora', tB: 'Hablar con Ander', aL: 'Te llegará por email un presupuesto de los productos elegidos.', bL: 'Ander te llama y revisa tu negocio contigo: 20 minutos, gratis.', slot: 'Elige un hueco', nm: 'Tu nombre', fi: 'Empresa', em: 'Email', tel: 'Teléfono', ci: 'Ciudad', no: '¿Algo más? (opcional)', cons: 'Acepto que abWeb solutions guarde mis respuestas y mis datos de contacto para asesorarme. Se borran a los 12 meses y puedo retirar el permiso cuando quiera.', send: 'Enviar', sendB: 'Pedir llamada', errC: 'Rellena el nombre, el email y el consentimiento.', errS: 'Elige un hueco.', errP: 'Elige al menos un producto.', thx: '¡Gracias!', thxA: 'Hemos recibido tu solicitud. Ander te enviará el presupuesto en menos de 24 horas.', thxB: 'Llamada solicitada: ', thxB2: 'Ander te llamará a tu número.', again: 'Nueva revisión', disc: 'La revisión da consejos generales de gestión. No sustituye el asesoramiento fiscal, legal ni financiero.', nosave: 'No guardamos nada si no lo envías.', days: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'] }
+};
+let L = (new URLSearchParams(location.search).get('lang') || (navigator.language || 'de').slice(0, 2)); if (!T[L]) L = 'de';
+const S = { paso: 'intro', sec: '', tam: '', resp: {}, qi: 0, abiertos: [], elegidos: [], salida: 'anfrage', slot: '', err: '', t0: Date.now() };
+const $ = s => document.querySelector(s), e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+function langs() { $('.langs').innerHTML = ['de', 'en', 'es'].map(l => `<button type="button" data-l="${l}" aria-pressed="${l === L}">${l.toUpperCase()}</button>`).join(''); document.documentElement.lang = L; }
+function slots() { const out = [], d = new Date(); d.setHours(0, 0, 0, 0); while (out.length < 5) { d.setDate(d.getDate() + 1); if (d.getDay() === 0 || d.getDay() === 6) continue; out.push(new Date(d)); } return out; }
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function res() { return CHK.evaluar(S.sec, S.tam, S.resp, L); }
+function view() {
+  const t = T[L]; langs();
+  if (S.paso === 'intro') return `<section class="card"><div class="eyebrow">${t.eb}</div><h1>${t.h1}</h1><p class="mut" style="font-size:1.08rem;max-width:620px">${t.lead}</p><div class="feat">${[t.f1, t.f2, t.f3].map(f => `<div><b>${f[0]}</b><span class="mut small">${f[1]}</span></div>`).join('')}</div><button class="btn primary" type="button" data-go="sec">${t.start} →</button><p class="disc">${t.disc}</p></section>`;
+  if (S.paso === 'sec') return `<section class="card"><div class="bar"><i style="width:6%"></i></div><h2>${t.sec}</h2><div class="grid">${CHK.sectores().map(s => `<button type="button" class="opt" data-sec="${s.id}" aria-pressed="${S.sec === s.id}"><span class="ic" aria-hidden="true">${s.ico}</span>${e(s[L])}</button>`).join('')}</div></section>`;
+  if (S.paso === 'tam') return `<section class="card"><div class="bar"><i style="width:12%"></i></div><h2>${t.tam}</h2><div class="grid two">${CHK.TAM.map(x => `<button type="button" class="opt" data-tam="${x.id}" aria-pressed="${S.tam === x.id}">${e(x[L])}</button>`).join('')}</div><button class="btn" type="button" data-go="sec">← ${t.back}</button></section>`;
+  if (S.paso === 'q') { const Q = CHK.preguntas(S.sec), id = Q[S.qi], q = CHK.PREG[id], pct = 12 + Math.round(78 * S.qi / Q.length);
+    return `<section class="card"><div class="bar"><i style="width:${pct}%"></i></div><div class="step">${t.q} ${S.qi + 1} ${t.of} ${Q.length} · ${e(CHK.AREAS[q.area][L])}</div><h2>${e(q[L])}</h2><div class="list">${q.o.map((o, i) => `<button type="button" class="opt" data-ans="${i}" aria-pressed="${S.resp[id] === i}">${e(o[L])}</button>`).join('')}</div><button class="btn" type="button" data-prev="1">← ${t.back}</button></section>`; }
+  if (S.paso === 'res') { const r = res(), col = v => v >= 70 ? 'linear-gradient(90deg,#6b9bff,#C7F36B)' : v >= 40 ? 'linear-gradient(90deg,#2563EB,#6b9bff)' : 'linear-gradient(90deg,#ff7a7a,#fcd34d)';
+    const sc = Object.keys(CHK.AREAS).filter(a => r.punt[a] !== undefined).map(a => `<div class="sc"><span>${e(CHK.AREAS[a][L])}${a === r.debil ? ` <span class="small" style="color:var(--warn)">· ${t.weak}</span>` : ''}</span><span class="t" role="img" aria-label="${r.punt[a]} / 100"><i style="width:${Math.max(4, r.punt[a])}%;background:${col(r.punt[a])}"></i></span><b>${r.punt[a]}</b></div>`).join('');
+    const pr = r.top.map((p, i) => { const P = CHK.PROD[p.id]; return `<article class="prod ${i === 0 ? 'top' : ''}">${i === 0 ? `<span class="n">★ ${t.top}</span>` : '<span class="n" style="color:var(--blue2)">' + (i + 1) + '</span>'}<h3>${e(P[L])}</h3><span class="mut small">${e(P.txt[L])}</span><span class="pz">${e(P.precio ? P.precio[L] : t.ask)}</span><details data-open="${p.id}"${S.abiertos.includes(p.id) ? ' open' : ''}><summary>${t.why}</summary><ul>${p.motivos.map(m => `<li>${e(m)}</li>`).join('')}</ul></details><label><input type="checkbox" data-want="${p.id}"${S.elegidos.includes(p.id) ? ' checked' : ''}> ${t.want}</label></article>`; }).join('');
+    return `<section class="card"><div class="eyebrow">${t.res}</div><h2>${e((CHK.SECTORES.find(s => s.id === S.sec) || {})[L])}</h2><p class="mut">${t.resL}</p><div class="scores">${sc}</div><h2>${t.recs}</h2>${r.top.length ? `<div class="prods">${pr}</div>` : `<p>${t.none}</p>`}
+      <h2 style="margin-top:26px">${t.next}</h2><div class="tabs" role="group"><button type="button" data-sal="anfrage" aria-pressed="${S.salida === 'anfrage'}">${t.tA}</button><button type="button" data-sal="beratung" aria-pressed="${S.salida === 'beratung'}">${t.tB}</button></div>
+      <p class="mut small" style="margin-top:8px">${S.salida === 'anfrage' ? t.aL : t.bL}</p>
+      ${S.salida === 'beratung' ? `<div class="f"><label>${t.slot}</label><div class="slots">${slots().map(d => `<div><div class="d">${t.days[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.</div>${['10:00', '14:00', '17:00'].map(h => { const v = iso(d) + ' ' + h; return `<button type="button" class="slot" data-slot="${v}" aria-pressed="${S.slot === v}" style="width:100%;margin-top:6px">${h}</button>`; }).join('')}</div>`).join('')}</div></div>` : ''}
+      <div class="form"><div class="f"><label for="cN">${t.nm} *</label><input id="cN" autocomplete="name"></div><div class="f"><label for="cF">${t.fi}</label><input id="cF" autocomplete="organization"></div><div class="f"><label for="cE">${t.em} *</label><input id="cE" type="email" autocomplete="email"></div><div class="f"><label for="cT">${t.tel}${S.salida === 'beratung' ? ' *' : ''}</label><input id="cT" type="tel" autocomplete="tel"></div><div class="f"><label for="cC">${t.ci}</label><input id="cC" autocomplete="address-level2"></div><div class="f"><label for="cX">${t.no}</label><input id="cX"></div>
+      <div class="hp" aria-hidden="true"><label>Website<input id="cW" tabindex="-1" autocomplete="off"></label></div>
+      <label class="chk f full"><input type="checkbox" id="cOk"> <span>${t.cons}</span></label></div>
+      ${S.err ? `<p class="err" role="alert">${e(S.err)}</p>` : ''}<div class="row"><button class="btn lime" type="button" data-send="1">${S.salida === 'anfrage' ? t.send : t.sendB} →</button><span class="mut small">${t.nosave}</span></div><p class="disc">${t.disc}</p></section>`; }
+  if (S.paso === 'ok') return `<section class="card" style="text-align:center"><div class="ok">✓</div><h2 style="margin-top:12px">${t.thx}</h2><p class="mut">${S.salida === 'anfrage' ? t.thxA : t.thxB + e(S.slot) + '. ' + t.thxB2}</p><button class="btn" type="button" data-new="1">${t.again}</button></section>`;
+  return '';
+}
+function draw(keep) { const vals = {}; if (keep) ['cN', 'cF', 'cE', 'cT', 'cC', 'cX'].forEach(id => { const el = document.getElementById(id); if (el) vals[id] = el.value; }); const ok = document.getElementById('cOk'); const okv = ok && ok.checked;
+  app.innerHTML = view(); Object.entries(vals).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; }); if (okv && document.getElementById('cOk')) document.getElementById('cOk').checked = true; }
+function enviar() {
+  const t = T[L], v = id => (document.getElementById(id) || {}).value || '';
+  if (v('cW')) { S.paso = 'ok'; return draw(); } // trampa anti-spam: se finge éxito y no se guarda
+  if (!v('cN').trim() || !/^\S+@\S+\.\S+$/.test(v('cE').trim()) || !document.getElementById('cOk').checked) { S.err = t.errC; return draw(true); }
+  if (S.salida === 'beratung' && (!S.slot || !v('cT').trim())) { S.err = S.slot ? t.errC : t.errS; return draw(true); }
+  const r = res(); if (S.salida === 'anfrage' && r.top.length && !S.elegidos.length) { S.err = t.errP; return draw(true); }
+  const L2 = CHK.leads(); if (L2.filter(x => Date.now() - Date.parse(x.fecha) < 60000).length >= 3) { S.paso = 'ok'; return draw(); } // límite simple
+  const lead = { id: 'K' + Date.now().toString(36), fecha: new Date().toISOString(), lang: L, sector: S.sec, tam: S.tam, resp: S.resp, punt: r.punt, debil: r.debil, top: r.top.map(p => p.id), abiertos: S.abiertos.slice(), elegidos: S.elegidos.slice(), salida: S.salida, slot: S.slot, nombre: v('cN').trim(), firma: v('cF').trim(), email: v('cE').trim(), tel: v('cT').trim(), ciudad: v('cC').trim(), nota: v('cX').trim(), consentimiento: new Date().toISOString(), segundos: Math.round((Date.now() - S.t0) / 1000), estado: 'nuevo' };
+  L2.unshift(lead); CHK.saveLeads(L2); S.paso = 'ok'; S.err = ''; draw();
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('button,summary,input'); if (!b) return; const d = b.dataset;
+  if (d.l) { L = d.l; draw(true); return; }
+  if (d.go) { S.paso = d.go; draw(); return; }
+  if (d.sec) { S.sec = d.sec; S.resp = {}; S.qi = 0; S.paso = 'tam'; draw(); return; }
+  if (d.tam) { S.tam = d.tam; S.qi = 0; S.paso = 'q'; draw(); return; }
+  if (d.ans !== undefined) { const Q = CHK.preguntas(S.sec); S.resp[Q[S.qi]] = +d.ans; if (S.qi < Q.length - 1) S.qi++; else { S.paso = 'res'; S.elegidos = res().top.slice(0, 1).map(p => p.id); } draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (d.prev) { if (S.qi > 0) S.qi--; else S.paso = 'tam'; draw(); return; }
+  if (d.sal) { S.salida = d.sal; S.err = ''; draw(true); return; }
+  if (d.slot) { S.slot = d.slot; S.err = ''; draw(true); return; }
+  if (d.send) { enviar(); return; }
+  if (d.new) { Object.assign(S, { paso: 'intro', sec: '', tam: '', resp: {}, qi: 0, abiertos: [], elegidos: [], salida: 'anfrage', slot: '', err: '', t0: Date.now() }); draw(); return; }
+});
+document.addEventListener('change', ev => { const w = ev.target.dataset && ev.target.dataset.want; if (w) { S.elegidos = ev.target.checked ? [...new Set([...S.elegidos, w])] : S.elegidos.filter(x => x !== w); } });
+document.addEventListener('toggle', ev => { const o = ev.target.dataset && ev.target.dataset.open; if (o && ev.target.open && !S.abiertos.includes(o)) S.abiertos.push(o); }, true);
+draw();
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/bricolage-grotesque';
+import '../diseno/abweb-fonts.css';
+import '../diseno/abweb-tokens.css';
 import './styles/base.css';
 import Home from './Home';
 

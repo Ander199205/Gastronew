@@ -125,7 +125,7 @@
 .p-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 18px; }
 .p-tile { display: block; background: var(--sf); border-radius: 20px; padding: 18px; color: var(--tx); text-decoration: none; border: 1px solid #1a2840; }
 .p-tile:hover { border-color: var(--bl); }
-.p-tile b { display: block; font-family: 'Bricolage Grotesque Variable', sans-serif; font-size: 20px; margin-bottom: 4px; }
+.p-tile b { display: block; font-family: var(--ab-f-head); font-size: 20px; margin-bottom: 4px; }
 .p-tile span { color: var(--mu); font-size: 14px; line-height: 1.4; }
 .p-tile.soon { opacity: .55; pointer-events: none; }
 .p-crumb { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; color: var(--mu); font-size: 14px; flex-wrap: wrap; }
@@ -137,7 +137,7 @@
 .m-seg button.on { background: var(--bl); color: #fff; }
 .r-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .r-kpis > div { background: var(--sf); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
-.r-kpis b { font: 700 24px 'Bricolage Grotesque Variable', sans-serif; }
+.r-kpis b { font: 700 24px var(--ab-f-head); }
 .r-kpis span { color: var(--mu); font-size: 13px; }
 .r-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
 .r-card h3 { margin: 4px 4px 10px; font-size: 16px; }
