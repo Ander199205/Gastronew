@@ -22,6 +22,6 @@ Desde el 16-12-2026 todo abWeb vive en este repositorio.
 
 ## Fases
 1. Estilo común en web y app (PR 12).
-2. Gastro como sección `/gastro` de abwebsolutions.cloud, demo en `/demo#restaurant`, 301 desde gastro.abwebsolutions.cloud (PR 13).
+2. Gastro como sección `/gastro` de abwebsolutions.cloud, demo en `/demo#restaurant`, 301 desde gastro.abwebsolutions.cloud (PR 12).
 3. Un portal con un solo login y roles; Gastro como módulo.
 4. Precios únicos, Impressum/Datenschutz únicos y revisión final.

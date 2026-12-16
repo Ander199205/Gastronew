@@ -14,7 +14,7 @@ Los dominios están en **un solo sitio**: `dominios.json` (raíz del repositorio
 
 ## 0. Antes de empezar
 
-1. Fusiona en orden: PR 11 (que ya trae el 8, 9 y 10), después el 12 (estilo común) y después el 13 (Gastro dentro de la web).
+1. Fusiona en orden: PR 11 (que ya trae el 8, 9 y 10), después el 12 (estilo común y Gastro dentro de la web).
 2. Los ZIP de este PR ya están hechos. Si después cambias código, vuelve a crearlos con `bash scripts/hostinger.sh` (necesita Node 20+ y `zip`), o pídemelo.
 
 ## 1. Supabase (base de datos)
