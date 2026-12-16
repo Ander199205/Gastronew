@@ -15,7 +15,8 @@ const ROLES = [
   { k: 'carmen', label: '2 · Camarera (Carmen)', path: '/kellner/tische' },
   { k: 'kueche', label: '3 · Cocina', path: '/kueche' },
   { k: 'lucia', label: '4 · Chef-Portal (Lucía)', path: '/chef' },
-  { k: 'admin', label: '5 · abWeb Portal (tú)', path: '/portal/gastro' },
+  { k: 'admin', label: '5 · abWeb Portal (tú)', path: '/portal' },
+  { k: 'kunde', label: 'Portal de un cliente (Be-keen)', path: '/portal' },
 ];
 
 /** Demo: el móvil del cliente y la app del personal, lado a lado y conectados (mismo Supabase simulado). */
@@ -52,7 +53,7 @@ export default function DemoHome() {
         </section>
         <section className={`d-col ${tab === 'staff' ? 'show' : ''}`}>
           <h2>Personal <small>
-            {ROLES.map((r) => <button key={r.k} className={r.k === role.k ? 'on' : ''} onClick={() => { supabase.auth.signInWithPassword({ email: `${r.k}@casalucia.demo`, password: 'demo' }); setRole(r); }}>{r.label}</button>)}
+            {ROLES.map((r) => <button key={r.k} className={r.k === role.k ? 'on' : ''} onClick={() => { supabase.auth.signInWithPassword({ email: r.k === 'kunde' ? 'kunde@bekeen.demo' : `${r.k}@casalucia.demo`, password: 'demo' }); setRole(r); }}>{r.label}</button>)}
           </small></h2>
           <div className="d-frame tablet"><div className="d-screen">
             <MemoryRouter key={`s${v}${role.k}`} initialEntries={[`${role.path}?as=${role.k}`]}>

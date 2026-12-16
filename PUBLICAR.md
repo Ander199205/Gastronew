@@ -26,11 +26,13 @@ Abre el editor SQL: https://supabase.com/dashboard/project/krwpycovvjwljgqocszu/
    - Qué hace: nadie puede llamar directamente a la función `_guard_staff_change` (era un aviso de seguridad), y el plan **Basic** ya no deja crear pedidos ni abrir mesas, ni al cliente ni al camarero.
    - Se puede pegar antes o después de la 7; no depende de ella. Pegarla dos veces no rompe nada.
    - Comprobación: en *Advisors → Security* ya no debe salir `_guard_staff_change`.
-3. **Authentication → URL Configuration**
+3. **Migración 10** (PR 12, portal con un solo login): copia todo `supabase/migrations/20261216000010_portal_clientes.sql`, pégalo y pulsa **Run**. Crea las tablas de clientes y módulos y la función que decide adónde va cada persona al entrar. No toca nada de lo que ya existe y pegarla dos veces no rompe nada.
+   - Después, en *Table Editor → client_members*, añade a cada cliente su cuenta (user_id de *Authentication → Users*) para que vea su portal.
+4. **Authentication → URL Configuration**
    - *Site URL*: `https://portal.abwebsolutions.cloud`
    - *Redirect URLs*: añade `https://portal.abwebsolutions.cloud/**`
    (sin esto, «Passwort vergessen?» manda a un dominio equivocado).
-4. **Edge Functions → Secrets** (Project Settings → Edge Functions):
+5. **Edge Functions → Secrets** (Project Settings → Edge Functions):
    - `PUBLIC_APP_URL` = `https://portal.abwebsolutions.cloud` (enlace del e-mail de confirmación de clientes habituales; antes ponía gastro.).
    - Comprueba que existen `RESEND_API_KEY`, `MAIL_FROM` y `ANTHROPIC_API_KEY`. Sin ellas no salen los e-mails de habituales ni se traduce el chat.
 

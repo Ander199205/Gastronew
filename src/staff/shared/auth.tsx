@@ -26,7 +26,7 @@ export function Login({ title = 'Service-App', intro = 'Für Service und Küche.
   const [sp] = useSearchParams();
   useEffect(() => {
     const as = sp.get('as');
-    if (DEMO && as) supabase.auth.signInWithPassword({ email: `${as}@casalucia.demo`, password: 'demo' });
+    if (DEMO && as) supabase.auth.signInWithPassword({ email: as === 'kunde' ? 'kunde@bekeen.demo' : `${as}@casalucia.demo`, password: 'demo' });
   }, [sp]);
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
