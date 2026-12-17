@@ -87,7 +87,7 @@
   const TABS = ['hoy', 'karte', 'design', 'tische', 'team', 'gaeste', 'umsatz', 'bew', 'res', 'setup', 'zugriff', 'app'];
   const MINE = ['karte', 'design', 'tische', 'team', 'gaeste', 'umsatz', 'bew', 'zugriff', 'app'];
   const LIVE = ['hoy', 'umsatz', 'bew', 'gaeste'];
-  const FONTS = ['Fraunces', 'Instrument Sans', 'Bricolage Grotesque', 'Serif', 'System'];
+  const FONTS = ['Fraunces', 'Playfair Display', 'Lora', 'Cormorant Garamond', 'Instrument Sans', 'Bricolage Grotesque', 'Montserrat', 'Nunito', 'Josefin Sans', 'Oswald', 'Caveat', 'Serif', 'System'];
   const PRESETS = [
     ['Mediterran', { primary: '#B4532A', accent: '#2F6B4F', bg: '#FBF6EF', surface: '#FFFFFF', text: '#2A211B', muted: '#7A6A5D', font_heading: 'Fraunces', font_body: 'Instrument Sans', radius: '16px', mode: 'light' }],
     ['Klassisch', { primary: '#7A1F2B', accent: '#B08D57', bg: '#F7F3EC', surface: '#FFFFFF', text: '#1E1B18', muted: '#6E645A', font_heading: 'Serif', font_body: 'Instrument Sans', radius: '6px', mode: 'light' }],
@@ -161,7 +161,7 @@
       ${sel('gxd-fh', g('fHead'), th.font_heading || 'Fraunces', FONTS.map(f => [f, f]))}${sel('gxd-fb', g('fBody'), th.font_body || 'Instrument Sans', FONTS.map(f => [f, f]))}
       <div class="field gx-wide gx-logo"><label>${L3('Logo (PNG, SVG, JPG, WebP · max. 300 KB)', 'Logo (PNG, SVG, JPG, WebP · max. 300 KB)', 'Logo (PNG, SVG, JPG, WebP · máx. 300 KB)')}</label><div class="gx-row">${S.gxLogo !== undefined ? (S.gxLogo ? `<img src="${E(S.gxLogo)}" alt="" class="gx-logo-pv">` : '') : (th.logo_url ? `<img src="${E(th.logo_url)}" alt="" class="gx-logo-pv">` : '')}<input data-gxlogo aria-label="Logo" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" class="gx-in">${(S.gxLogo !== undefined ? S.gxLogo : th.logo_url) ? `<button type="button" class="btn small" data-gx="logo-del">${L3('Logo entfernen', 'Remove logo', 'Quitar logo')}</button>` : ''}</div></div>
       ${fld('gxd-letter', L3('Ohne Logo: Buchstabe', 'No logo: letter', 'Sin logo: letra'), th.logo_letter || (r.name || '').replace(/^EJEMPLO\s+/i, '').trim().charAt(0).toUpperCase())}
-      ${sel('gxd-layout', g('layout'), th.layout || 'fotos', [['fotos', g('lFotos')], ['gross', g('lGross')], ['kompakt', g('lKompakt')]])}
+      ${sel('gxd-layout', g('layout'), th.layout || 'fotos', [['fotos', g('lFotos')], ['gross', g('lGross')], ['kompakt', g('lKompakt')], ['grid', L3('Raster mit 2 Spalten', 'Grid, 2 columns', 'Cuadrícula de 2 columnas')], ['text', L3('Nur Text, elegant', 'Text only, elegant', 'Solo texto, elegante')]])}
       <div class="gx-wide vw-acts"><button type="button" class="btn small primary" data-gx="design-save">${g('save')}</button></div></div></div>
       <div class="panel-b"><p class="small"><b>${g('guestView')}</b> ${prevChip()}</p><div class="gaframe phone" style="padding:8px 0 0"><iframe src="${app('gast')}" title="${E(g('guestView'))}"></iframe></div></div></div>`;
   }

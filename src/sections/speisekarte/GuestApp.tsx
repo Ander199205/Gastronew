@@ -622,8 +622,9 @@ export default function GuestApp() {
   const menuAllergens = [...new Set(items.flatMap((i) => i.allergens))].filter((k) => /^[A-N]$/.test(k)).sort();
   const alName = (k: string) => g(`al_${k}`);
   const blocks = guestBlocks(r.theme.blocks);
+  const secLayout = (id: string) => (r.theme.cat_layout && r.theme.cat_layout[id]) || r.theme.layout || 'fotos';
   const menuEl = (
-    <main className={`g-col g-style-${r.theme.layout || 'fotos'}`}>
+    <main className={`g-col g-d-${r.theme.density || 'normal'}`}>
       {showCheckin && (
         <section className="g-pad g-checkin">
           <p className="g-eb">{g('scanned')}</p>
@@ -673,14 +674,14 @@ export default function GuestApp() {
           </Fragment>;
           case 'menu': return <Fragment key="menu">
       {visibleCats.map((c) => (
-        <section key={c.id} id={`c-${c.id}`} className="g-sec">
+        <section key={c.id} id={`c-${c.id}`} className={`g-sec g-style-${secLayout(c.id)}`}>
           <h2>{tx(c.name, lang)}</h2>
           {items.filter((i) => i.category_id === c.id && shown(i)).map((i) => {
             const q = cart[i.id] || 0;
             const bad = hits(i);
             return (
               <article key={i.id} className={`g-item ${i.sold_out ? 'out' : ''} ${bad.length ? 'avoid' : ''}`}>
-                {i.photo_url && r.theme.layout !== 'kompakt' && <img className="g-ph" src={i.photo_url} alt="" width={104} height={104} loading="lazy" decoding="async" />}
+                {i.photo_url && !['kompakt', 'text'].includes(secLayout(c.id)) && <img className="g-ph" src={i.photo_url} alt="" width={104} height={104} loading="lazy" decoding="async" />}
                 <div className="g-item-body">
                   <h3>{itemName(i)}</h3>
                   <p>{tx(i.description, lang)}</p>

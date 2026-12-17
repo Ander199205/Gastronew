@@ -21,6 +21,14 @@ const FONTS: Record<string, string> = {
   Fraunces: "'Fraunces Variable', Georgia, serif",
   'Instrument Sans': "'Instrument Sans Variable', system-ui, sans-serif",
   'Bricolage Grotesque': "'Bricolage Grotesque Variable', system-ui, sans-serif",
+  'Playfair Display': "'Playfair Display Variable', Georgia, serif",
+  Lora: "'Lora Variable', Georgia, serif",
+  'Cormorant Garamond': "'Cormorant Garamond Variable', Georgia, serif",
+  Montserrat: "'Montserrat Variable', system-ui, sans-serif",
+  Nunito: "'Nunito Variable', system-ui, sans-serif",
+  Oswald: "'Oswald Variable', 'Arial Narrow', sans-serif",
+  'Josefin Sans': "'Josefin Sans Variable', system-ui, sans-serif",
+  Caveat: "'Caveat Variable', 'Comic Sans MS', cursive",
   System: 'system-ui, -apple-system, "Segoe UI", sans-serif',
   Serif: 'Georgia, "Times New Roman", serif',
 };
@@ -50,6 +58,10 @@ export function themeVars(t: Theme): React.CSSProperties {
     '--radius': t.radius || '16px',
     '--f-head': fontStack(t.font_heading || 'Fraunces'),
     '--f-body': fontStack(t.font_body || 'Instrument Sans'),
+    '--g-gap': t.density === 'compact' ? '6px' : t.density === 'airy' ? '18px' : '10px',
+    background: t.bg_kind === 'gradient' ? `linear-gradient(180deg, ${t.bg || '#FBF6EF'}, ${t.bg2 || '#EADBC8'})`
+      : t.bg_kind === 'image' && t.bg_image && /^(data:image\/|https:\/\/)/.test(t.bg_image) ? `linear-gradient(color-mix(in srgb, ${t.bg || '#FBF6EF'} 82%, transparent), color-mix(in srgb, ${t.bg || '#FBF6EF'} 82%, transparent)), url("${t.bg_image.replace(/"/g, '')}") center / cover fixed`
+      : undefined,
   } as React.CSSProperties;
 }
 
