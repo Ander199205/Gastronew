@@ -95,7 +95,8 @@
   const SH = () => window.__abgDemo;
   const DB = () => SH() && SH().db;
   const nombre = () => String((S.perfil && S.perfil.cliente && S.perfil.cliente.nombre) || '').replace(/^EJEMPLO\s+/i, '');
-  const app = v => 'gastro-app/index.html?vista=' + v + '&nombre=' + encodeURIComponent(nombre());
+  const PERS = { kellner: 'Luca', kueche: 'Paolo' }; // equipo de ejemplo de la prueba
+  const app = v => 'gastro-app/index.html?vista=' + v + '&nombre=' + encodeURIComponent(nombre()) + (PERS[v] ? '&persona=' + PERS[v] : '');
   let hooked = false;
   function boot() {
     if (DB()) { hook(); return; }
@@ -106,6 +107,7 @@
   }
   function hook() {
     if (hooked || !SH()) return; hooked = true;
+    SH().db.staff.forEach(x => { if (x.role === 'waiter' && x.display_name === 'Carmen') x.display_name = PERS.kellner; if (x.role === 'kitchen' && x.display_name === 'Küche') x.display_name = PERS.kueche; });
     SH().listeners.add(() => { if (S.view === 'gastro' && LIVE.includes(S.gaTab) && !(document.activeElement && document.activeElement.matches('input,textarea,select'))) render(); });
   }
   function changed(msg) { const s = SH(); if (s) s.listeners.forEach(l => { try { l(); } catch (e) { /* vista cerrada */ } }); if (msg) toast(msg); render(); }
