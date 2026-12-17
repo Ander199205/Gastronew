@@ -10,6 +10,7 @@
   const ADMIN = () => [
     ['hoy', T('Heute', 'Hoy', 'Today'), ['inicio', 'aufgaben', 'ops']],
     ['ventas', T('Vertrieb', 'Ventas', 'Sales'), ['ventas', 'checks', 'einrichtung']],
+    ['comercial', T('Vertrieb & Rechnungen', 'Comercial y facturación', 'Sales & billing'), ['cm-panel', 'cm-bandeja', 'cm-catalogo', 'cm-facturas', 'cm-contratos', 'cm-auto', 'cm-costes', 'cm-empresa']],
     ['clientes', T('Kunden', 'Clientes', 'Clients'), ['clientes', 'restaurantes', 'verwaltung', 'wuensche-admin', 'arec']],
     ['servicios', T('Leistungen für Kunden', 'Servicios para clientes', 'Client services'), ['cc', 'anrufe', 'seo', 'webs']],
     ['dinero', T('Geld', 'Dinero', 'Money'), ['finanzen', 'misbelege']],
@@ -19,11 +20,12 @@
     ['hoy', T('Heute', 'Hoy', 'Today'), ['home', 'miprodukt', 'panel']],
     ['gastro', T('Restaurant', 'Restaurante', 'Restaurant'), ['gastro']],
     ['ventas', T('Kunden & Anfragen', 'Clientes y consultas', 'Clients & enquiries'), ['kunden', 'anfragen', 'angebote', 'anrufe', 'cc']],
+    ['comercial', T('Vertrieb & Rechnungen', 'Comercial y facturación', 'Sales & billing'), ['cm-panel', 'cm-bandeja', 'cm-catalogo', 'cm-facturas', 'cm-contratos', 'cm-auto', 'cm-costes', 'cm-empresa']],
     ['visib', T('Sichtbarkeit', 'Visibilidad', 'Visibility'), ['bewertungen', 'seo', 'web']],
     ['trabajo', T('Arbeit & Planung', 'Trabajo y agenda', 'Work & planning'), ['kalender', 'termine', 'projekte', 'erinnerungen', 'dienstplan']],
     ['dinero', T('Geld & Einkauf', 'Dinero y compras', 'Money & purchasing'), ['finanzen', 'belege', 'lieferanten']],
     ['equipo', T('Team', 'Equipo', 'Team'), ['mitarbeiter', 'teambox', 'team', 'links', 'personal', 'vertraege']],
-    ['cuenta', T('Konto & abWeb', 'Cuenta y abWeb', 'Account & abWeb'), ['docs', 'leistungen', 'wuensche', 'adresse', 'verbindungen', 'sicherheit', 'account', 'kontakt']],
+    ['cuenta', T('Konto & abWeb', 'Cuenta y abWeb', 'Account & abWeb'), ['cm-mis', 'docs', 'leistungen', 'wuensche', 'adresse', 'verbindungen', 'sicherheit', 'account', 'kontakt']],
   ];
   const resto = () => T('Mehr', 'Más', 'More');
   const CHEV = '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
