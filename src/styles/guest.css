@@ -12,9 +12,12 @@
 .g-eb { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 600; color: var(--c-primary); margin: 0; }
 
 .g-head { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--c-bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent); }
-.g-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; }
+.g-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 10px 16px 8px; }
+/* Idioma y mesa en su propia fila: nunca tapan el nombre ni el logo. */
+.g-head-row > .g-brand { flex: 1 1 100%; }
+.g-head-row > .g-head-right { flex: 1 1 100%; justify-content: space-between; }
 .g-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.g-brand h1 { font-family: var(--f-head); font-size: 20px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-brand h1 { font-family: var(--f-head); font-size: 20px; line-height: 1.15; margin: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .g-brand small { color: var(--c-muted); font-size: 12px; }
 .g-mark { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--c-primary); color: var(--c-on-primary); font: 700 20px var(--f-head); }
 .g-logo-img { width: 38px; height: 38px; object-fit: contain; border-radius: 10px; }
@@ -180,3 +183,6 @@
 .g-fb .g-check { margin: 0; }
 .g-small { font-size: 13px; margin: 0; }
 .g-fb-ok { margin: 6px auto 18px; max-width: 420px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--c-primary) 10%, transparent); font-weight: 600; }
+.g-head-right .g-table { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 999px; }
+.g-head-right .g-table span { display: inline; font-size: 11px; }
+.g-head-right .g-table b { font-size: 16px; }

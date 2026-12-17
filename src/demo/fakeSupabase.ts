@@ -51,7 +51,7 @@ function shared(): Shared {
   return w.__abgDemo;
 }
 /** Dentro del abWeb Portal: la vista previa lleva el nombre del restaurante del cliente. */
-export function nombreDemo(name: string) { const r = shared().db.restaurants[0]; if (r && name && r.name !== name) { r.name = name.slice(0, 60); shared().listeners.forEach((l) => l()); } }
+export function nombreDemo(name: string) { const r = shared().db.restaurants[0]; if (r && name && r.name !== name) { r.name = name.slice(0, 60); { const th = r.theme as { logo_url?: string; logo_letter?: string } | undefined; if (th && !th.logo_url) th.logo_letter = name.replace(/^EJEMPLO\s+/i, '').trim().charAt(0).toUpperCase(); } shared().listeners.forEach((l) => l()); } }
 /** El abWeb Portal genera los códigos QR con la misma librería que la app. */
 export function exponerQr() { const sh = shared() as Shared & { qr?: unknown }; if (!sh.qr) import('qrcode').then((m) => { sh.qr = (text: string) => m.toDataURL(text, { margin: 1, width: 260 }); }); }
 /** Prueba del portal: pone nombre al camarero o al cocinero de ejemplo (?persona=). */
