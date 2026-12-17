@@ -9,7 +9,9 @@
   const T = (de, es, en) => (typeof OS === 'function' ? OS(de, es, en) : de);
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const cli = () => (S.perfil && S.perfil.cliente) || null;
-  const esCliente = () => !!(cli() && S.perfil.usuario && S.perfil.usuario.rol === 'cliente');
+  // Solo el jefe ve lo que abWeb le entrega: un Mitarbeiter (usuario con pid y rol distinto de inhaber) no.
+  const esJefe = () => { const u = S.perfil.usuario; if (!u.pid || typeof trGet !== 'function') return true; try { const pe = (trGet(u.cliente_id).leute || []).find(x => x.id === u.pid); return !pe || pe.rolle === 'inhaber'; } catch (_) { return true; } };
+  const esCliente = () => !!(cli() && S.perfil.usuario && S.perfil.usuario.rol === 'cliente' && esJefe());
   const titulo = () => T('Dateien & Lieferungen', 'Archivos y entregas', 'Files & deliveries');
 
   // Estados: ok = Fertig, wip = In Arbeit, soon = Demnächst
