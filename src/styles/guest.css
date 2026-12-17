@@ -52,10 +52,10 @@
 .g-st.s-accepted { border-color: var(--c-primary); }
 .g-st.s-ready { border-color: var(--c-accent); }
 
-.g-cats { position: sticky; top: 59px; z-index: 10; display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; background: var(--c-bg); scrollbar-width: none; }
+.g-cats { position: sticky; top: var(--g-head-h, 59px); z-index: 10; display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; background: var(--c-bg); scrollbar-width: none; }
 .g-cats a { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--c-surface); color: var(--c-text); text-decoration: none; font-size: 14px; font-weight: 600; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 10%, transparent); }
 .g-cats a.on { background: var(--c-text); color: var(--c-bg); }
-.g-sec { padding: 4px 16px 8px; scroll-margin-top: 120px; }
+.g-sec { padding: 4px 16px 8px; scroll-margin-top: calc(var(--g-head-h, 59px) + 60px); }
 .g-sec > h2 { font-family: var(--f-head); font-size: 24px; margin: 18px 0 10px; }
 .g-item { display: flex; gap: 12px; padding: 12px; margin-bottom: 10px; background: var(--c-surface); border-radius: var(--radius); box-shadow: 0 2px 14px rgba(0,0,0,.04); }
 .g-item.out { opacity: .55; }
@@ -186,3 +186,19 @@
 .g-head-right .g-table { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 999px; }
 .g-head-right .g-table span { display: inline; font-size: 11px; }
 .g-head-right .g-table b { font-size: 16px; }
+
+/* Piezas que el restaurante añade a su carta */
+.g-cover { margin: 0 0 6px; }
+.g-cover-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.g-cover-txt { padding-top: 14px; }
+.g-cover-txt .g-h { margin: 0 0 6px; }
+.g-hl h2 { font-family: var(--f-head); font-size: 22px; margin: 18px 0 10px; }
+.g-hl-row { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.g-hl-card { flex: none; width: 150px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--c-text); background: var(--c-surface); border-radius: var(--radius, 14px); padding: 8px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 8%, transparent); }
+.g-hl-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--radius, 14px) - 6px); }
+.g-hl-card b { font-size: 14px; line-height: 1.25; }
+.g-hl-card span { font-size: 13px; color: var(--c-muted); }
+.g-hours h2 { font-family: var(--f-head); font-size: 20px; margin: 18px 0 6px; }
+.g-hours p { white-space: pre-line; margin: 0 0 16px; color: var(--c-text); }
+.g-social { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.g-social a { padding: 8px 14px; border-radius: 999px; background: var(--c-surface); color: var(--c-text); text-decoration: none; font-weight: 600; font-size: 14px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 12%, transparent); }

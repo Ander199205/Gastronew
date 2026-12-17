@@ -15,6 +15,22 @@ export interface Theme {
   logo_letter?: string;
   /** Kartenstil der Gästekarte: kleine Fotos (Standard), große Fotos oder kompakte Liste ohne Fotos. */
   layout?: 'fotos' | 'gross' | 'kompakt';
+  /** Piezas de la carta en el orden que elige el restaurante (editor «Design der Karte»). Sin esto: orden de siempre. */
+  blocks?: ThemeBlock[];
+}
+
+export type BlockKind = 'cover' | 'highlights' | 'avoid' | 'cats' | 'menu' | 'hours' | 'social' | 'info';
+export interface ThemeBlock {
+  k: BlockKind;
+  /** false = oculta. «menu», «avoid» e «info» no se pueden ocultar. */
+  on?: boolean;
+  title?: I18nText;
+  text?: I18nText;
+  /** Foto de portada (data: URL en la prueba; Storage en la versión real). */
+  img?: string;
+  /** Platos destacados (ids). */
+  items?: string[];
+  links?: { instagram?: string; facebook?: string; web?: string };
 }
 
 export interface Restaurant {

@@ -1,10 +1,29 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { GUEST_I18N, GUEST_LANGS, type Lang } from '../../i18n/guest';
-import type { Category, GuestState, MenuItem, NearbyPlace, OrderStatus, Restaurant } from '../../lib/types';
+import type { BlockKind, Category, GuestState, MenuItem, NearbyPlace, OrderStatus, Restaurant, ThemeBlock } from '../../lib/types';
 import { errKey, eur, fill, themeVars, timeHM, tx } from '../../lib/util';
 import '../../styles/guest.css';
+
+const BLOCK_KINDS: BlockKind[] = ['cover', 'highlights', 'avoid', 'cats', 'menu', 'hours', 'social', 'info'];
+/** La barra de categorías se pega justo debajo de la cabecera, mida lo que mida. */
+function headRef(el: HTMLElement | null) {
+  if (!el || (el as HTMLElement & { _ro?: boolean })._ro) return;
+  (el as HTMLElement & { _ro?: boolean })._ro = true;
+  const set = () => document.documentElement.style.setProperty('--g-head-h', el.offsetHeight + 'px');
+  set(); if ('ResizeObserver' in window) new ResizeObserver(set).observe(el);
+}
+const LOCKED: BlockKind[] = ['avoid', 'menu', 'info'];
+/** Piezas de la carta en el orden del diseño. Las obligatorias (alérgenos, carta, aviso legal) siempre están. */
+function guestBlocks(raw?: ThemeBlock[]): ThemeBlock[] {
+  const seen = new Set<BlockKind>();
+  const list = (raw || []).filter((b) => b && BLOCK_KINDS.includes(b.k) && !seen.has(b.k) && seen.add(b.k)).filter((b) => LOCKED.includes(b.k) || b.on !== false);
+  const base: BlockKind[] = ['avoid', 'cats', 'menu', 'info'];
+  for (const k of base) if (!seen.has(k) && (LOCKED.includes(k) || !raw)) list.push({ k });
+  if (raw) { const order = (k: BlockKind) => list.findIndex((b) => b.k === k); if (order('info') !== list.length - 1) { const i = order('info'); list.push(list.splice(i, 1)[0]); } }
+  return list;
+}
 
 type Screen = 'menu' | 'chat' | 'bill';
 const POLL_MS = 4000;          // sin tiempo real (respaldo rápido)
@@ -368,7 +387,7 @@ export default function GuestApp() {
   const dishName = (id: string | null, fallback: string) => (id && itemById[id] ? itemName(itemById[id]) : fallback);
 
   const header = (
-    <header className="g-head">
+    <header className="g-head" ref={headRef}>
       <div className="g-col g-head-row">
         <div className="g-brand">
           {r.theme.logo_url ? <img className="g-logo-img" src={r.theme.logo_url} alt="" /> : <span className="g-mark">{r.theme.logo_letter || r.name[0]}</span>}
@@ -602,6 +621,7 @@ export default function GuestApp() {
   const visibleCats = cats.filter((c) => items.some((i) => i.category_id === c.id && shown(i)));
   const menuAllergens = [...new Set(items.flatMap((i) => i.allergens))].filter((k) => /^[A-N]$/.test(k)).sort();
   const alName = (k: string) => g(`al_${k}`);
+  const blocks = guestBlocks(r.theme.blocks);
   const menuEl = (
     <main className={`g-col g-style-${r.theme.layout || 'fotos'}`}>
       {showCheckin && (
@@ -631,6 +651,9 @@ export default function GuestApp() {
           ))}
         </section>
       )}
+      {blocks.map((b) => {
+        switch (b.k) {
+          case 'avoid': return <Fragment key="avoid">
       {menuAllergens.length > 0 && (
         <div className="g-avoid-bar g-pad-x">
           <button className={`g-avoid-btn ${avoid.length ? 'on' : ''}`} onClick={() => setAvoidOpen(true)} aria-haspopup="dialog">
@@ -640,11 +663,15 @@ export default function GuestApp() {
           {avoid.length > 0 && <span className="g-muted">{g('avoidOk', { n: items.filter(fits).length, t: items.length })}</span>}
         </div>
       )}
+          </Fragment>;
+          case 'cats': return <Fragment key="cats">
       <nav className="g-cats" aria-label="Kategorien">
         {visibleCats.map((c) => (
           <a key={c.id} href={`#c-${c.id}`} className={activeCat === c.id ? 'on' : ''} onClick={() => setActiveCat(c.id)}>{tx(c.name, lang)}</a>
         ))}
       </nav>
+          </Fragment>;
+          case 'menu': return <Fragment key="menu">
       {visibleCats.map((c) => (
         <section key={c.id} id={`c-${c.id}`} className="g-sec">
           <h2>{tx(c.name, lang)}</h2>
@@ -679,9 +706,46 @@ export default function GuestApp() {
           })}
         </section>
       ))}
+          </Fragment>;
+          case 'info': return <Fragment key="info">
       <p className="g-legal g-pad-x">{g('allerg')}</p>
       <p className="g-legal g-pad-x">{g('privacy', { imp: r.imprint || r.name })} <button type="button" className="g-link" onClick={() => setTermsOpen(true)}>{g('termsT')}</button></p>
       <p className="g-sig">{g('sig')} <b>abWeb</b> solutions</p>
+          </Fragment>;
+          case 'cover': return (
+            <section key="cover" className="g-cover">
+              {b.img && <img src={b.img} alt="" className="g-cover-img" />}
+              {(tx(b.title, lang) || tx(b.text, lang)) && <div className="g-pad-x g-cover-txt">{tx(b.title, lang) && <h2 className="g-h">{tx(b.title, lang)}</h2>}{tx(b.text, lang) && <p className="g-muted">{tx(b.text, lang)}</p>}</div>}
+            </section>
+          );
+          case 'highlights': {
+            const hl = (b.items || []).map((id) => itemById[id]).filter((i): i is MenuItem => !!i && shown(i));
+            if (!hl.length) return null;
+            return (
+              <section key="highlights" className="g-hl">
+                <h2 className="g-pad-x">{tx(b.title, lang) || g('hlTitle')}</h2>
+                <div className="g-hl-row">{hl.map((i) => (
+                  <a key={i.id} href={`#c-${i.category_id}`} className="g-hl-card">
+                    {i.photo_url && <img src={i.photo_url} alt="" loading="lazy" decoding="async" />}
+                    <b>{itemName(i)}</b><span>{eur(i.price_cents)}</span>
+                  </a>
+                ))}</div>
+              </section>
+            );
+          }
+          case 'hours': return tx(b.text, lang) ? (
+            <section key="hours" className="g-pad-x g-hours"><h2>{tx(b.title, lang) || g('hoursTitle')}</h2><p>{tx(b.text, lang)}</p></section>
+          ) : null;
+          case 'social': {
+            const L = b.links || {};
+            const ls = ([['instagram', 'Instagram'], ['facebook', 'Facebook'], ['web', 'Website']] as const).filter(([k]) => /^https:\/\//.test(L[k] || ''));
+            return ls.length ? (
+              <section key="social" className="g-pad-x g-social">{ls.map(([k, l]) => <a key={k} href={L[k]} target="_blank" rel="noopener noreferrer">{l}</a>)}</section>
+            ) : null;
+          }
+          default: return null;
+        }
+      })}
     </main>
   );
 
