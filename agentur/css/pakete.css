@@ -1,0 +1,58 @@
+/* pakete.css (16/12) – tres paquetes, comparación, demos, portal, menú en 4 columnas */
+nav.top .mmgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pk.pq .for{min-height:0}
+.pq-why{margin:0;font-size:13px;color:var(--blue2)}
+.pq-pay{margin:10px 0 6px;display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pq-pay>div{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
+.pq-pay>div:first-child{border-top:0;background:#0f1d40}
+.pq-pay dt{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.pq-pay dd{margin:0;color:var(--ink)}
+.pq-pay dd b{font-family:"Inter Tight",Inter,sans-serif;font-size:24px}
+.pq-add{font-size:13px;color:var(--silver);margin:8px 0 0;padding:8px 12px;border-left:2px solid var(--blue);background:#0b1631;border-radius:0 8px 8px 0}
+.pk.pq .btn{margin-top:auto}
+.pk.pq ul.ck{margin-bottom:12px}
+.pq-sub{margin:40px 0 14px!important;font-size:20px}
+.pq-tbl{overflow-x:auto;margin-top:8px}
+.pqcmp th[scope=row]{font-weight:500;color:var(--silver)}
+.pqcmp .c{text-align:center}
+.pqcmp thead th.c{color:var(--ink)}
+.pq-y{color:#5ea0ff;font-weight:700;font-size:18px}
+.pq-n{color:#56627c}
+.pqcmp tr.pq-sum th,.pqcmp tr.pq-sum td{background:#0b1631}
+.pqsteps em{font-style:normal;font-size:12px;color:var(--blue2);font-weight:600;margin-top:6px;display:block}
+.pq3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pq2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pqcard{display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:16px;border:1px solid var(--line2);background:linear-gradient(180deg,var(--card),#0a1229)}
+.pqcard h3{font-size:20px;margin:4px 0 0}
+.pqcard p{color:var(--mut);margin:0;font-size:15px}
+.pqcard .btn{margin-top:auto;align-self:flex-start}
+.pqcard.big{padding:28px}
+.pqic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#12285a;color:#9cc3ff}
+.pqlv{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.pqlv li{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:baseline;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.pqlv li span{color:var(--mut)}
+.pqlv li em{font-style:normal;color:var(--ink);font-weight:600;white-space:nowrap}
+.pq-price{color:var(--ink)!important;font-weight:600}
+.pqbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px}
+.pqbtns .btn{margin-top:0}
+.pqkp{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,48px);align-items:start}
+.pqkp ul.ck{margin:14px 0 18px}
+.pqpv{margin:0;border:1px solid var(--line2);border-radius:16px;background:#081128;overflow:hidden}
+.pv-top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.pv-dots{display:flex;gap:5px}.pv-dots i{width:9px;height:9px;border-radius:50%;background:#24345f}
+.pv-tag{margin-left:auto;background:#3b2a07;color:#ffd27a;border:1px solid #6b4d10;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px}
+.pv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}
+.pv-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#0b1631}
+.pv-h{margin:0 0 8px;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.pv-card ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.pv-card li{display:flex;justify-content:space-between;gap:8px}
+.pv-st{font-style:normal;color:#7fd3a0;white-space:nowrap}.pv-st.w{color:#ffd27a}
+.pv-bar{height:8px;border-radius:99px;background:#1d2d55;overflow:hidden}.pv-bar i{display:block;height:100%;background:var(--blue)}
+.pv-s{margin:6px 0 0;font-size:13px}
+.pqpv figcaption{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+mark.pq-todo{background:#3b2a07;color:#ffd27a;padding:1px 6px;border-radius:4px}
+@media(max-width:1100px){nav.top .mmgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.pq3,.pq2,.pqkp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.pv-grid{grid-template-columns:minmax(0,1fr)}.pq-pay>div{grid-template-columns:1fr;gap:2px}.pqlv li{grid-template-columns:1fr auto}.pqlv li span{grid-column:1/-1;order:3}}
+.pqcmp th[scope=row]{text-transform:none;letter-spacing:0;font-size:15px}
+.pv-card li{flex-wrap:wrap}.pv-st{margin-left:auto}

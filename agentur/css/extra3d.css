@@ -1,0 +1,100 @@
+@keyframes sPop{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}
+@keyframes sFade{to{opacity:1}}
+@keyframes sGrow{to{transform:none}}
+@keyframes sDraw{to{stroke-dashoffset:0}}
+@keyframes sSlide{to{transform:none;opacity:1}}
+@keyframes sShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes sRing{0%{transform:scale(.7);opacity:.9}100%{transform:scale(2);opacity:0}}
+@keyframes sBlink{50%{opacity:.25}}
+@keyframes sLed{to{fill:#22c55e;filter:drop-shadow(0 0 4px #22c55e)}}
+@keyframes sTrack{to{fill:#1f9d55;stroke:#22c55e}}
+@keyframes sKnob{to{transform:translateX(70px)}}
+@keyframes sBurst{0%{opacity:0;transform:scaleX(.2)}40%{opacity:1}100%{opacity:0;transform:scaleX(1.4) translateX(10px)}}
+@keyframes sFloat{50%{transform:translateY(-6px)}}
+.jy{padding:10px 14px;border-radius:10px;background:#21190c;border:1px solid #7a5f2c;color:#ffe2b0!important;font-size:14px!important}
+.jy b{color:#ffd38a}
+.scene{position:relative;aspect-ratio:16/10;background:radial-gradient(70% 80% at 50% 45%,#12306a99,transparent 70%),#081027;border-bottom:1px solid var(--line2);overflow:hidden}
+.jtext .scene,.jlist .scene{border:1px solid var(--line2);border-radius:12px;margin-bottom:12px}
+.scene svg{display:block;width:100%;height:100%}
+.scene svg *{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){.scene .pop,.scene .fade,.scene .burst{opacity:0}.scene .grow{transform:scaleX(0);transform-origin:left center}.scene .growy{transform:scaleY(0);transform-origin:center bottom}.scene .draw{stroke-dasharray:1;stroke-dashoffset:1}.scene .from-l{transform:translateX(-140px);opacity:0}.scene .from-r{transform:translateX(140px);opacity:0}.scene .from-t{transform:translateY(-120px);opacity:0}.scene .from-b{transform:translateY(120px);opacity:0}.scene.play .pop{animation:sPop .55s cubic-bezier(.3,1.6,.5,1) var(--d,0s) forwards}.scene.play .fade{animation:sFade .5s ease var(--d,0s) forwards}.scene.play .grow,.scene.play .growy{animation:sGrow var(--dur,.6s) ease-out var(--d,0s) forwards}.scene.play .draw{animation:sDraw 1s ease var(--d,0s) forwards}.scene.play .slide{animation:sSlide .7s cubic-bezier(.2,.9,.3,1.2) var(--d,0s) forwards}.scene.play .shake{animation:sShake .5s ease-in-out 0s 5}.scene.play .ring{animation:sRing 1.8s ease-out var(--d,0s) infinite}.scene.play .blink{animation:sBlink 1s ease-in-out var(--d,0s) infinite}.scene.play .led{animation:sLed .3s var(--d,0s) forwards}.scene.play .track{animation:sTrack .5s var(--d,0s) forwards}.scene.play .knob{animation:sKnob .5s cubic-bezier(.3,1.4,.5,1) var(--d,0s) forwards}.scene.play .burst{animation:sBurst .9s ease-out var(--d,0s) forwards}.scene.play .float{animation:sFloat 3s ease-in-out 2.3s infinite}}
+@media (prefers-reduced-motion:reduce){.scene .ring,.scene .burst{display:none}.scene .led{fill:#22c55e}.scene .track{fill:#1f9d55}.scene .knob{transform:translateX(70px)}}
+.htabs{position:relative;display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+.htabs button{flex:none;min-height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--line2);background:#0a1229;color:var(--silver);font:600 14px Inter;cursor:pointer;transition:.2s}
+.htabs button.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 24px -6px var(--blue)}
+.hgrid{position:relative;display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:stretch}
+.hcv{width:100%;height:440px;display:none;border-radius:14px;background:radial-gradient(60% 70% at 50% 50%,#12306a66,transparent 70%);cursor:pointer}
+#haube.live .hcv{display:block}
+#haube:not(.live) .hgrid{grid-template-columns:minmax(0,1fr)}
+.hside{display:grid;gap:12px;align-content:start}
+.hdetail{border:1px solid var(--line2);border-radius:14px;padding:18px;background:linear-gradient(180deg,var(--card),#0a1229);min-height:150px}
+.hdetail .hc{font-size:12px;color:var(--blue2);font-weight:600}
+.hdetail h3{margin:6px 0}
+.hdetail p{margin:0;color:var(--silver)}
+.hlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hlist li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-size:14px;transition:.2s}
+.hlist li span{font-size:11px;color:var(--mut);width:64px;flex:none}
+.hlist li.on{border-color:var(--blue);background:#0f1d42}
+.hreplay{margin-top:0!important;justify-self:start}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}.hcv{height:520px}}
+.journey .jstage{display:none}
+.journey.live{padding-bottom:0}
+.journey.live .jstage{position:relative;display:grid;grid-template-columns:1.5fr 1fr;gap:16px;height:calc(100vh - 260px);min-height:420px}
+.journey.live .jlist{display:none}
+.journey .jstage canvas{width:100%;height:100%;display:block;border-radius:14px}
+.jside{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:10px 6px 24px}
+.jdots{display:flex;gap:6px}
+.jdots i{flex:1;height:4px;border-radius:9px;background:#1c2a4d;transition:background .4s,box-shadow .4s}
+.jdots i.on{background:var(--blue);box-shadow:0 0 10px var(--blue)}
+.jtext{min-height:220px}
+.jtext .scene{max-height:34vh;aspect-ratio:16/9}
+.jtext .jn{font:700 14px "Inter Tight";color:var(--blue2)}
+.jtext h3{font-size:clamp(26px,2.6vw,36px);margin:8px 0 12px}
+.jtext p{margin:0 0 10px;color:var(--silver);font-size:17px}
+.jy{padding:10px 14px;border-radius:10px;background:#21190c;border:1px solid #7a5f2c;color:#ffe2b0!important;font-size:15px!important}
+.jy b{color:#ffd38a}
+.jscroll{font-size:12px;color:var(--mut)}
+.jlist{list-style:none;margin:0;padding:0 0 0 30px;display:grid;gap:18px;position:relative}
+.jlist:before{content:"";position:absolute;left:12px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--blue),#1c2a4d)}
+.jlist li{display:grid;grid-template-columns:44px 1fr;gap:12px;position:relative}
+.jlist li>span{font:700 18px "Inter Tight";color:var(--blue2)}
+.jlist li:before{content:"";position:absolute;left:-23px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+.jlist p{margin:4px 0 8px;color:var(--silver)}.hdetail .hsc{aspect-ratio:320/150;border:1px solid var(--line2);border-radius:12px;margin-bottom:12px}
+/* punto intermedio: 3D protagonista, dibujo pequeño como pista */
+.jtext .scene{max-height:none;width:min(240px,100%);aspect-ratio:320/200}
+.jlist .scene{width:min(260px,100%)}
+.hdetail .hsc{width:min(200px,100%);margin-bottom:10px}
+/* KI-Assistenten: movimiento 3D (js/ki-motion.js) */
+.kim .kilist,.kim .fngrid{perspective:1200px}
+.kim .kib,.kim .fng{position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,border-color .3s,box-shadow .3s;transform-style:preserve-3d}
+.kim .kib:hover,.kim .fng:hover{border-color:#2f7bff88;box-shadow:0 24px 60px -24px #2f7bff66}
+.kim .kib:after,.kim .fng:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(400px circle at var(--gx,50%) var(--gy,0%),#5ea0ff1f,transparent 60%);opacity:0;transition:opacity .3s}
+.kim .kib:hover:after,.kim .fng:hover:after{opacity:1}
+.kim3d{margin-top:14px;height:190px;border-radius:12px;background:radial-gradient(70% 80% at 50% 55%,#12306a99,transparent 72%);overflow:hidden}
+.kim3d canvas{width:100%;height:100%;display:block}
+.kis li{transition:opacity .4s,transform .4s}
+.kis li i{transition:background .3s,color .3s,box-shadow .3s,transform .3s}
+.kis li.now i{background:var(--blue);color:#fff;box-shadow:0 0 0 6px #2f7bff33,0 0 18px #2f7bff;transform:scale(1.15)}
+.kis li.now span{color:#fff}
+.kis li.done i{background:#2f7bff33;color:#fff}
+.kimcore{position:absolute;right:0;top:0;width:min(46%,520px);height:340px;pointer-events:none}
+.kimcore canvas{width:100%;height:100%;display:block}
+#funktionen .panel{position:relative}
+#funktionen .head{position:relative;z-index:1}
+@media (prefers-reduced-motion:no-preference){
+ .kim .kib:not(.in){opacity:0;transform:translateY(40px) rotateX(18deg) scale(.96)}
+ .kim .kib.in{animation:kimIn .9s cubic-bezier(.2,.8,.2,1) backwards}
+ .kim .kib.in .ic{animation:kimFlip 1.1s .2s cubic-bezier(.3,1.4,.5,1) both}
+ .kim .fng:not(.in){opacity:0;transform:translateY(50px) rotateX(-22deg) rotateY(calc(var(--i,0) * 6deg - 9deg))}
+ .kim .fng.in{animation:kimIn .9s calc(var(--i,0) * .12s) cubic-bezier(.2,.8,.2,1) backwards}
+ .kim .fng li{opacity:0;transform:translateX(-18px)}
+ .kim .fng.in li{animation:kimLi .5s calc(var(--i,0) * .12s + .45s + var(--j,0) * .15s) ease-out forwards}
+ .kim .fng li svg path{stroke-dasharray:30;stroke-dashoffset:30}
+ .kim .fng.in li svg path{animation:kimDraw .5s calc(var(--i,0) * .12s + .6s + var(--j,0) * .15s) ease-out forwards}
+ .kim .fng.in .ic{animation:kimFlip 1.1s calc(var(--i,0) * .12s + .2s) cubic-bezier(.3,1.4,.5,1) both}
+}
+@keyframes kimIn{from{opacity:0;transform:translateY(50px) rotateX(20deg) scale(.95)}to{opacity:1;transform:none}}
+@keyframes kimFlip{from{transform:rotateY(-180deg) scale(.6)}to{transform:none}}
+@keyframes kimLi{to{opacity:1;transform:none}}
+@keyframes kimDraw{to{stroke-dashoffset:0}}
+@media(max-width:860px){.kimcore{position:relative;width:100%;height:240px;margin:-10px 0 4px}.kim3d{height:150px}}

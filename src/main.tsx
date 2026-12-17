@@ -4,6 +4,16 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/playfair-display';
+import '@fontsource-variable/lora';
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/montserrat';
+import '@fontsource-variable/nunito';
+import '@fontsource-variable/oswald';
+import '@fontsource-variable/josefin-sans';
+import '@fontsource-variable/caveat';
+import '../diseno/abweb-fonts.css';
+import '../diseno/abweb-tokens.css';
 import './styles/base.css';
 import Home from './Home';
 

@@ -7,6 +7,16 @@ type Db = Record<string, Row[]>;
 type Listener = () => void;
 interface Shared { db: Db; listeners: Set<Listener>; seq: number; blobs: Record<string, string> }
 
+const PORTAL_MODULES = [
+  { key: 'web', name: 'Website', description: 'Deine Website: Inhalte, Anfragen und Status.', state: 'live', sort: 10 },
+  { key: 'gastro', name: 'abWeb Gastro', description: 'QR-Speisekarte, Bestellung am Tisch, Kellner- und Küchen-App.', state: 'live', sort: 20 },
+  { key: 'anfragen', name: 'Anfragen', description: 'Anfragen aus deinem Website-Formular.', state: 'demnaechst', sort: 30 },
+  { key: 'whatsapp', name: 'WhatsApp', description: 'Nachrichten an deine Kundschaft.', state: 'demnaechst', sort: 40 },
+  { key: 'seo', name: 'Sichtbarkeit', description: 'Monatlicher SEO-Bericht.', state: 'demnaechst', sort: 50 },
+  { key: 'belege', name: 'Belege', description: 'Belege für die Steuerberatung.', state: 'demnaechst', sort: 60 },
+  { key: 'telefon', name: 'Telefon-Assistent', description: 'KI-Assistent am Telefon.', state: 'demnaechst', sort: 70 },
+];
+
 function freshDb(): Db {
   return {
     restaurants: [{ ...(fx.restaurant as unknown as Row), active: true }],
@@ -17,15 +27,35 @@ function freshDb(): Db {
     platform_admins: [{ id: 'pa1', user_id: 'u4' }],
     visits: [], orders: [], order_items: [], messages: [], guest_profiles: [], guest_profile_keys: [], visit_feedback: [],
     restaurant_access: [{ id: 'r1', restaurant_id: 'r1', handed_over_at: null, support_until: null }], access_log: [],
+    // abWeb Portal: clientes de abWeb y sus módulos (migración 10)
+    portal_modules: PORTAL_MODULES.map((m) => ({ ...m, id: m.key })),
+    clients: [
+      { id: 'c1', name: 'Casa Lucía', contact_name: 'Lucía', contact_email: 'lucia@casalucia.demo', package: 'pilot', status: 'aktiv', restaurant_id: 'r1', notes: null, created_at: now() },
+      { id: 'c2', name: 'Be-keen Services', contact_name: null, contact_email: 'kunde@bekeen.demo', package: 'service', status: 'aktiv', restaurant_id: null, notes: null, created_at: now() },
+      { id: 'c3', name: 'Salon Lea', contact_name: 'Lea', contact_email: 'lea@salonlea.demo', package: 'start', status: 'angebot', restaurant_id: null, notes: null, created_at: now() },
+    ],
+    client_members: [{ id: 'cm1', client_id: 'c2', user_id: 'u5' }],
+    client_modules: [
+      { id: 'c1gastro', client_id: 'c1', module: 'gastro', active: true }, { id: 'c1web', client_id: 'c1', module: 'web', active: true },
+      { id: 'c2web', client_id: 'c2', module: 'web', active: true }, { id: 'c2seo', client_id: 'c2', module: 'seo', active: true },
+      { id: 'c3web', client_id: 'c3', module: 'web', active: true },
+    ],
   } as unknown as Db;
 }
 
 function shared(): Shared {
+  // La ventana más alta del mismo origen (p. ej. el abWeb Portal que contiene las vistas): ahí viven los datos compartidos.
   let w: Window & { __abgDemo?: Shared } = window;
-  try { if (window.top && window.top !== window && (window.top as Window & { __abgDemo?: Shared }).location.href) w = window.top as typeof w; } catch { /* otro origen */ }
+  try { while (w.parent && w.parent !== w && (w.parent as Window).location.href) w = w.parent as typeof w; } catch { /* otro origen: hasta aquí */ }
   if (!w.__abgDemo) w.__abgDemo = { db: freshDb(), listeners: new Set(), seq: 1, blobs: {} };
   return w.__abgDemo;
 }
+/** Dentro del abWeb Portal: la vista previa lleva el nombre del restaurante del cliente. */
+export function nombreDemo(name: string) { const r = shared().db.restaurants[0]; if (r && name && r.name !== name) { r.name = name.slice(0, 60); { const th = r.theme as { logo_url?: string; logo_letter?: string } | undefined; if (th && !th.logo_url) th.logo_letter = name.replace(/^EJEMPLO\s+/i, '').trim().charAt(0).toUpperCase(); } shared().listeners.forEach((l) => l()); } }
+/** El abWeb Portal genera los códigos QR con la misma librería que la app. */
+export function exponerQr() { const sh = shared() as Shared & { qr?: unknown }; if (!sh.qr) import('qrcode').then((m) => { sh.qr = (text: string) => m.toDataURL(text, { margin: 1, width: 260 }); }); }
+/** Prueba del portal: pone nombre al camarero o al cocinero de ejemplo (?persona=). */
+export function personaDemo(role: 'waiter' | 'kitchen', name: string) { const st = shared().db.staff.find((x) => x.role === role); if (st && name && st.display_name !== name) { st.display_name = name.slice(0, 40); shared().listeners.forEach((l) => l()); } }
 export function resetDemo() { const s = shared(); s.db = freshDb(); s.listeners.forEach((l) => l()); }
 
 const S = () => shared();
@@ -68,8 +98,8 @@ class Query {
   private run() {
     if (this.mode === 'insert') {
       const arr = (Array.isArray(this.payload) ? this.payload : [this.payload]) as Row[];
-      const ins = arr.map((r) => ({ active: true, ...r, id: (r.id as string) || id(this.table.slice(0, 2)) }));
-      db()[this.table].push(...ins); notify(); return ok(ins);
+      const ins = arr.map((r) => ({ active: true, created_at: now(), ...r, id: (r.id as string) || id(this.table.slice(0, 2)) }));
+      (db()[this.table] ||= []).push(...ins); notify(); return ok(this.pick ? ins[0] : ins);
     }
     const rows = this.rows();
     if (this.mode === 'update') { rows.forEach((r) => Object.assign(r, this.payload)); notify(); return ok(rows); }
@@ -197,6 +227,16 @@ const RPC: Record<string, (a: Record<string, unknown>) => unknown> = {
     return v.id;
   },
   staff_place_order(a) { return insertOrder(T().visits.find((v) => v.id === a.p_visit)!, a.p_items as never, a.p_note as string, 'waiter', myStaff()); },
+  portal_whoami() {
+    const uid = session?.user.id;
+    if (!uid) return { kind: 'none' };
+    if (T().platform_admins.some((x) => x.user_id === uid)) return { kind: 'admin' };
+    const m = T().client_members.find((x) => x.user_id === uid);
+    if (m) return { kind: 'client', client_id: m.client_id };
+    const order = ['owner', 'manager', 'waiter', 'kitchen'];
+    const st = T().staff.filter((x) => x.user_id === uid && x.active).sort((a, b) => order.indexOf(a.role as string) - order.indexOf(b.role as string))[0];
+    return st ? { kind: st.role, restaurant_id: st.restaurant_id } : { kind: 'none' };
+  },
   admin_overview() {
     return T().restaurants.map((r) => {
       const a = T().restaurant_access.find((x) => x.restaurant_id === r.id) || ({} as Row); const setup = !a.handed_over_at;
@@ -225,7 +265,7 @@ const RPC: Record<string, (a: Record<string, unknown>) => unknown> = {
 };
 
 // ------------------------------------------------------------ auth (cuentas de demo)
-const DEMO_USERS: Record<string, string> = { 'carmen@casalucia.demo': 'u1', 'lucia@casalucia.demo': 'u2', 'kueche@casalucia.demo': 'u3', 'admin@casalucia.demo': 'u4' };
+const DEMO_USERS: Record<string, string> = { 'carmen@casalucia.demo': 'u1', 'lucia@casalucia.demo': 'u2', 'kueche@casalucia.demo': 'u3', 'admin@casalucia.demo': 'u4', 'kunde@bekeen.demo': 'u5' };
 const demoPw = () => `demo-${Math.random().toString(36).slice(2, 6)}-${Math.random().toString(36).slice(2, 6)}`;
 
 /** Edge Function staff-admin simulada (sin cuentas reales: el e-mail nuevo no puede entrar en la demo). */

@@ -1,3 +1,5 @@
+> **Archivada (16-12-2026).** La web de Gastro ahora es la sección `/gastro` de abwebsolutions.cloud (`agentur/gastro/`). Esta carpeta ya no se publica; se guarda como referencia.
+
 # abWeb Gastro · web de venta y Chef-Portal (React)
 
 Web pública de abWeb Gastro (sección de abwebsolutions.cloud) y demo del portal del jefe.

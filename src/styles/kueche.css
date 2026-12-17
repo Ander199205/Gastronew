@@ -1,6 +1,6 @@
 /* Küchen-Bildschirm: dunkel, große Schrift, auf Abstand lesbar (wie in der Demo) */
-.kd-root { min-height: 100vh; background: #0d131d; color: #eef2f8; font-family: 'Instrument Sans Variable', system-ui, sans-serif; padding: 0 16px; }
-.kd-root h1, .kd-root h3 { font-family: 'Bricolage Grotesque Variable', sans-serif; letter-spacing: -0.01em; margin: 0; }
+.kd-root { min-height: 100vh; background: var(--ab-bg); color: var(--ab-ink); font-family: var(--ab-f-body); padding: 0 16px; }
+.kd-root h1, .kd-root h3 { font-family: var(--ab-f-head); letter-spacing: -0.01em; margin: 0; }
 .kd-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: calc(env(safe-area-inset-top, 0px) + 14px) 0 12px; }
 .kd-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .kd-brand h1 { font-size: 26px; }
@@ -23,7 +23,7 @@
 .kd-tk { background: #fff; color: #17253a; border-radius: 14px; padding: 13px 13px 13px 18px; margin-bottom: 10px; position: relative; overflow: hidden; }
 .kd-tk::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c, #c7791a); }
 .kd-tk h3 { font-size: 20px; display: flex; justify-content: space-between; gap: 6px; }
-.kd-tk h3 span { font-family: 'Instrument Sans Variable', sans-serif; font-size: 13px; color: #5b6b80; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kd-tk h3 span { font-family: var(--ab-f-body); font-size: 13px; color: #5b6b80; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kd-tk ul { list-style: none; margin: 8px 0 10px; padding: 0; font-size: 17px; }
 .kd-tk li { padding: 2px 0; }
 .kd-tk li b { display: inline-block; min-width: 32px; }

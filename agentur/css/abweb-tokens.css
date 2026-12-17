@@ -1,0 +1,53 @@
+/* abWeb · Design-Tokens (un solo estilo para la web, el portal y las apps del personal)
+   ÚNICA fuente de colores, fuentes, radios, sombras y espacios.
+   - Web abwebsolutions.cloud (agentur/): copia en agentur/css/abweb-tokens.css (scripts/diseno-sync.sh).
+   - App React (portal, Chef-Portal, Kellner, Küche): se importa en src/main.tsx.
+   - La carta del comensal (/r/<slug>) NO usa esto: usa el tema de cada restaurante.
+   Regla: ningún componente nuevo escribe un color en hex; usa var(--ab-…).
+   Oscuro por defecto; claro con <html data-theme="light">. */
+:root{
+  /* marca */
+  --ab-blue:#2f7bff; --ab-blue-2:#5ea0ff; --ab-blue-deep:#1d4fc4; --ab-cyan:#27d5ff;
+  --ab-blue-soft:rgba(47,123,255,.16);
+  --ab-logo-grad:linear-gradient(135deg,#27d5ff,#2f7bff 50%,#1d4fc4);
+
+  /* superficies (oscuro) */
+  --ab-bg:#050a18; --ab-panel:#070e22; --ab-card:#0d1836; --ab-card-2:#0a1229; --ab-card-3:#12204a;
+  --ab-line:#1d2d55; --ab-line-2:#24345f;
+
+  /* texto */
+  --ab-ink:#e8edf5; --ab-mut:#93a0b8; --ab-silver:#c9d1dc; --ab-on-blue:#fff;
+
+  /* estados */
+  --ab-ok:#2fbf71; --ab-ok-soft:rgba(47,191,113,.14);
+  --ab-warn:#e8a93a; --ab-warn-soft:rgba(232,169,58,.14);
+  --ab-bad:#ff6b6b; --ab-bad-soft:rgba(255,107,107,.14);
+  --ab-info:#5ea0ff; --ab-info-soft:rgba(94,160,255,.14);
+  --ab-wa:#1f9d55;
+
+  /* tipografía (archivos locales, sin Google Fonts) */
+  --ab-f-head:"Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ab-f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ab-f-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ab-fs-xs:12px; --ab-fs-s:13px; --ab-fs-m:15px; --ab-fs-l:18px; --ab-fs-xl:22px; --ab-fs-2xl:28px;
+
+  /* espacios (escala de 4) */
+  --ab-s-1:4px; --ab-s-2:8px; --ab-s-3:12px; --ab-s-4:16px; --ab-s-5:20px; --ab-s-6:24px; --ab-s-8:32px;
+
+  /* radios y sombras */
+  --ab-r-s:8px; --ab-r-btn:10px; --ab-r-m:12px; --ab-r:16px; --ab-r-l:18px; --ab-r-pill:999px;
+  --ab-sh:0 40px 120px -40px #000; --ab-glow:0 8px 30px -8px var(--ab-blue);
+
+  /* medidas */
+  --ab-tap:44px; --ab-wrap:1320px;
+  color-scheme:dark;
+}
+:root[data-theme="light"],.ab-light{
+  --ab-bg:#f6f8fc; --ab-panel:#ffffff; --ab-card:#ffffff; --ab-card-2:#f3f6fb; --ab-card-3:#e8eefa;
+  --ab-line:#dfe5f0; --ab-line-2:#cdd6e6;
+  --ab-ink:#0f172a; --ab-mut:#5b6780; --ab-silver:#334155;
+  --ab-blue:#1d63e6; --ab-blue-2:#1d4fc4; --ab-blue-soft:rgba(29,99,230,.1);
+  --ab-ok:#15803d; --ab-warn:#a16207; --ab-bad:#b91c1c; --ab-info:#1d4ed8;
+  --ab-sh:0 1px 2px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.18);
+  color-scheme:light;
+}

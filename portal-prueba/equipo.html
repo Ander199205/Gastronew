@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equipo de prueba · Trattoria Da Marco</title>
+<style>
+:root{--bg:#050a18;--panel:#070e22;--card:#0d1836;--line:#1d2d55;--ink:#e8edf5;--mut:#93a0b8;--blue:#2f7bff;--lime:#c7f36b;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:20px 16px 40px}h1{font-size:1.5rem;margin:0 0 4px}p{margin:0;color:var(--mut)}
+a{color:#5ea0ff}.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;min-width:0}
+.col h2{font-size:1.05rem;margin:0}.col small{color:var(--mut)}.who{display:flex;gap:10px;align-items:center}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--card);border:1px solid var(--line)}
+iframe{width:100%;height:720px;border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
+.chip{font-size:.75rem;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 8px;color:var(--mut)}
+.btn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:600;text-decoration:none;color:var(--ink);background:var(--card)}
+</style></head><body><div class="wrap">
+<div class="top"><div><h1>Equipo de prueba · Trattoria Da Marco</h1>
+<p>Un camarero y un cocinero de ejemplo, cada uno solo con su sección. Pide desde la carta del cliente: el pedido llega a la cocina y a la sala al momento. <span class="chip">Vorschau mit Beispieldaten</span></p></div>
+<a class="btn" href="index.html">← Volver al inicio de la prueba</a></div>
+<div class="grid">
+ <section class="col"><div class="who"><span class="av">🧑‍🍳</span><div><h2>Paolo · Koch</h2><small>Solo ve la pantalla de cocina</small></div></div><iframe id="f-kueche" title="Küche"></iframe><a class="btn" id="l-kueche" target="_blank" rel="noopener">Abrir solo la cocina ↗</a></section>
+ <section class="col"><div class="who"><span class="av">🧑‍💼</span><div><h2>Luca · Kellner</h2><small>Solo ve la app de sala</small></div></div><iframe id="f-kellner" title="Service-App"></iframe><a class="btn" id="l-kellner" target="_blank" rel="noopener">Abrir solo la sala ↗</a></section>
+ <section class="col"><div class="who"><span class="av">📱</span><div><h2>Cliente en la mesa 7</h2><small>Ha escaneado el QR</small></div></div><iframe id="f-gast" title="Gästekarte"></iframe></section>
+</div></div>
+<script>
+const R = 'Trattoria Da Marco', P = { kellner: 'Luca', kueche: 'Paolo' };
+for (const v of ['kueche', 'kellner', 'gast']) {
+  const u = 'gastro-app/index.html?vista=' + v + '&nombre=' + encodeURIComponent(R) + (P[v] ? '&persona=' + encodeURIComponent(P[v]) : '');
+  document.getElementById('f-' + v).src = u; const l = document.getElementById('l-' + v); if (l) l.href = u;
+}
+</script></body></html>

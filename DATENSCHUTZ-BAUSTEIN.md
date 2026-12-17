@@ -13,7 +13,7 @@ Importante para entenderlo:
 
 Unter dem Namen „abWeb Gastro“ bieten wir Restaurants eine digitale Speisekarte per QR-Code, die Bestellung vom Tisch und eine App für Service und Küche an. Dazu gehören die Website **gastro.abwebsolutions.cloud** und die Anwendung **portal.abwebsolutions.cloud**.
 
-### 1. Website gastro.abwebsolutions.cloud
+### 1. Website abwebsolutions.cloud/gastro
 
 **Hosting.** Die Website liegt bei Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Zypern. Beim Aufruf verarbeitet der Server technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser) in Server-Logfiles. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (sicherer und stabiler Betrieb). **[PRÜFEN: Serverstandort des Hostinger-Pakets (EU?), Speicherdauer der Logfiles und ob ein AV-Vertrag mit Hostinger abgeschlossen ist.]**
 

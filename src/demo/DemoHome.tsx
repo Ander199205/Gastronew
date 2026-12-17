@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { resetDemo } from './fakeSupabase';
+import { exponerQr, nombreDemo, personaDemo, resetDemo } from './fakeSupabase';
 import './demo.css';
 
 const GuestApp = lazy(() => import('../sections/speisekarte/GuestApp'));
@@ -15,11 +15,48 @@ const ROLES = [
   { k: 'carmen', label: '2 · Camarera (Carmen)', path: '/kellner/tische' },
   { k: 'kueche', label: '3 · Cocina', path: '/kueche' },
   { k: 'lucia', label: '4 · Chef-Portal (Lucía)', path: '/chef' },
-  { k: 'admin', label: '5 · abWeb Portal (tú)', path: '/portal/gastro' },
+  { k: 'admin', label: '5 · abWeb Portal (tú)', path: '/portal' },
+  { k: 'kunde', label: 'Portal de un cliente (Be-keen)', path: '/portal' },
 ];
+
+const VISTAS: Record<string, string> = {
+  gast: '/r/casalucia/mesa/7?k=key7',
+  kellner: '/kellner/tische?as=carmen',
+  kueche: '/kueche?as=kueche',
+  chef: '/chef?as=lucia',
+};
+
+/** Una sola parte a pantalla completa, para meterla dentro del abWeb Portal: ?vista=chef|kellner|kueche|gast */
+function Vista({ v }: { v: string }) {
+  return (
+    <div className="d-vista">
+      <MemoryRouter initialEntries={[VISTAS[v]]}>
+        <Suspense fallback={null}><Routes>
+          <Route path="/r/:slug/mesa/:table" element={<GuestApp />} />
+          <Route path="/kellner/*" element={<KellnerApp />} />
+          <Route path="/kueche/*" element={<KuecheApp />} />
+          <Route path="/chef/*" element={<ChefApp />} />
+        </Routes></Suspense>
+      </MemoryRouter>
+    </div>
+  );
+}
 
 /** Demo: el móvil del cliente y la app del personal, lado a lado y conectados (mismo Supabase simulado). */
 export default function DemoHome() {
+  const vista = new URLSearchParams(window.location.search).get('vista');
+  // ?vista=init: no pinta nada; solo prepara los datos compartidos para las páginas de Gastro del abWeb Portal.
+  if (vista === 'init') { nombreDemo(new URLSearchParams(window.location.search).get('nombre') || ''); exponerQr(); return null; }
+  if (vista && VISTAS[vista]) {
+    const q = new URLSearchParams(window.location.search);
+    nombreDemo(q.get('nombre') || '');
+    if (q.get('persona') && (vista === 'kellner' || vista === 'kueche')) personaDemo(vista === 'kellner' ? 'waiter' : 'kitchen', q.get('persona')!);
+    return <Vista v={vista} />;
+  }
+  return <DemoFull />;
+}
+
+function DemoFull() {
   const [role, setRole] = useState(ROLES[0]);
   const [v, setV] = useState(0);
   const [tab, setTab] = useState<'guest' | 'staff'>('guest');
@@ -52,7 +89,7 @@ export default function DemoHome() {
         </section>
         <section className={`d-col ${tab === 'staff' ? 'show' : ''}`}>
           <h2>Personal <small>
-            {ROLES.map((r) => <button key={r.k} className={r.k === role.k ? 'on' : ''} onClick={() => { supabase.auth.signInWithPassword({ email: `${r.k}@casalucia.demo`, password: 'demo' }); setRole(r); }}>{r.label}</button>)}
+            {ROLES.map((r) => <button key={r.k} className={r.k === role.k ? 'on' : ''} onClick={() => { supabase.auth.signInWithPassword({ email: r.k === 'kunde' ? 'kunde@bekeen.demo' : `${r.k}@casalucia.demo`, password: 'demo' }); setRole(r); }}>{r.label}</button>)}
           </small></h2>
           <div className="d-frame tablet"><div className="d-screen">
             <MemoryRouter key={`s${v}${role.k}`} initialEntries={[`${role.path}?as=${role.k}`]}>

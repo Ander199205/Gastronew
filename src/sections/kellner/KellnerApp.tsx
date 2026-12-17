@@ -28,7 +28,7 @@ function Kellner({ ctx }: { ctx: StaffCtx }) {
   const bills = svc.data.visits.filter((v) => v.status === 'bill_requested').length;
 
   return (
-    <div className="w-root">
+    <div className="w-root ab-light">
       <header className="w-head">
         <div className="w-top">
           <div className="w-brand"><span className="s-mark">ab</span>

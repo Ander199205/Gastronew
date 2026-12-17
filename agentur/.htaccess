@@ -1,0 +1,20 @@
+# abwebsolutions.cloud (Hostinger, Apache)
+Options -Indexes
+RewriteEngine On
+
+# Siempre HTTPS y sin www
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://abwebsolutions.cloud%{REQUEST_URI} [R=301,L]
+
+# Caché: fuentes, imágenes y scripts un año (llevan ?v= o hash); HTML siempre fresco
+<IfModule mod_headers.c>
+  <FilesMatch "\.(woff2|webp|jpg|png|svg|js|css)$">
+    Header set Cache-Control "public, max-age=31536000"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

@@ -1,0 +1,40 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba real n8n · 09/12</title>
+<style>:root{--bg:#eef3f9;--card:#fff;--line:#d6e1ee;--ink:#17253a;--mut:#5b6b82;--good:#15803d;--goods:rgba(21,128,61,.1);--warn:#a16207;--warns:rgba(202,138,4,.13)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:980px;margin:0 auto;padding:24px 16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}p{margin:6px 0}.mut{color:var(--mut)}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}tr:last-child td{border-bottom:0}
+.ok{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--goods);color:var(--good);font-weight:600;font-size:12px}.pend{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--warns);color:var(--warn);font-weight:600;font-size:12px}
+code{font-size:12.5px}a{color:#0868d8}</style></head><body><main>
+<p><a href="index.html">← Lista de pruebas</a></p>
+<h1>Prueba real en n8n · 9 de diciembre de 2026</h1>
+<p class="mut">Estas pruebas no son simuladas. Se ejecutaron en el n8n de verdad y guardaron filas reales en la hoja «Portal abweb». El cliente de prueba es «demo», que está en modo prueba, así que todos los emails llegaron a info@abwebsolutions.cloud con «[PRUEBA]».</p>
+
+<h2>Flujos probados y encendidos</h2>
+<div class="wrap"><table><thead><tr><th>Flujo</th><th>Qué se probó</th><th>Resultado real</th><th>Estado</th></tr></thead><tbody>
+<tr><td>00 Entrada</td><td>25 rutas nuevas. Petición sin sesión</td><td>Responde 401 «sesión caducada», como debe. Copia guardada antes del cambio</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>20 Termine</td><td>Crear cita confirmada el 15/12 a las 10:00 y listar</td><td>Fila T-20261209-HBZH en Termine; email de confirmación enviado (ejecución 5603)</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>28 Programados (diario 9:00)</td><td>Cita para mañana y recordatorio</td><td>Fila T-20261209-BTFX; llama a 20 y envía el recordatorio «termin_erinnert»</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>28 Programados (lunes 7:00)</td><td>Informe semanal</td><td>Sin envío: ningún cliente tiene aún «bericht_activo» en Konfig</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>22 Bewertungen</td><td>Listar</td><td>Responde bien (lista vacía, modo prueba)</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>23 Wochenbericht</td><td>Resumen de la semana</td><td>Cifras del 07/12 al 13/12</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>25 Einrichtung</td><td>Listar pasos de puesta en marcha</td><td>Producto «web» con sus bloques</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>26 Module</td><td>Listar módulos</td><td>Responde bien</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>27 Anrufe</td><td>Listar llamadas</td><td>Responde bien (sin llamadas aún)</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>24 Dienstplan v4</td><td>Equipo, libreta de direcciones, turno del 15/12 con 2 destinos, envío del plan, cierre del día con 18,5 km y resumen de km del mes</td><td>Todo guardado en la pestaña DienstplanDB; 2 emails [PRUEBA] con la tabla de turnos y enlaces de ruta; km del mes 18,5 km = 5,55 €</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>32 Business-Check</td><td>Lead de la web con origen abwebsolutions.cloud</td><td>Fila en CheckLeads y Bericht enviado a info@ (ejecución 5610)</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>33 Finanz-Übersicht (día 2)</td><td>Cálculo del mes</td><td>Lee Belege, Rechnungen y Konfig. Ningún cliente tiene aún el servicio «finanz»</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>34 Belege Monat (día 1)</td><td>Qué falta por cliente</td><td>Lee bien, no faltaba nada que avisar</td><td><span class="ok">Encendido</span></td></tr>
+<tr><td>37–40 Belege v2</td><td>Probados el 08/12 (buzón, foto, etiquetas, paquete)</td><td>37 mira el buzón cada 15 minutos; 40 cada día a las 7:00</td><td><span class="ok">Encendido</span></td></tr>
+</tbody></table></div>
+
+<h2>Todavía no</h2>
+<div class="wrap"><table><thead><tr><th>Qué</th><th>Por qué</th><th>Estado</th></tr></thead><tbody>
+<tr><td>Km propuestos automáticamente</td><td>Por ahora el empleado escribe los km. Para proponerlos hace falta un servicio de rutas (OSRM gratis en tu servidor o Google con coste)</td><td><span class="pend">Decisión tuya</span></td></tr>
+<tr><td>35–36 SEO</td><td>Falta la credencial de Google Business y Search Console</td><td><span class="pend">Pendiente</span></td></tr>
+<tr><td>13 Analytics</td><td>Falta la credencial de Google Analytics</td><td><span class="pend">Pendiente</span></td></tr>
+<tr><td>Formulario del check en la web</td><td>Ya conectado al flujo 32 en la web. Funciona en cuanto subas la web a tu dominio</td><td><span class="pend">Pendiente</span></td></tr>
+<tr><td>Portal real</td><td>Fase 6: subir el portal y poner modo_prueba = no por cliente</td><td><span class="pend">Pendiente</span></td></tr>
+</tbody></table></div>
+<p class="mut" style="margin-top:18px">Las filas de prueba (citas T-20261209-HBZH y T-20261209-BTFX y el lead «PRUEBA Claude») se quedan en la hoja para que las veas. Se borran cuando digas.</p>
+</main></body></html>

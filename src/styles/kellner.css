@@ -1,7 +1,7 @@
 /* Kellner-App: hell und groß, für das Handy im Service (Aufbau wie in der Demo) */
-.w-root { --navy: #0b1a2e; --blue: #0878e8; --red: #e5484d; --green: #1f8a5b; --amber: #c7791a; --ink: #17253a; --muted: #5b6b80; --line: #dfe6ef; --bg: #f4f7fb;
-  min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Instrument Sans Variable', system-ui, sans-serif; }
-.w-root h2, .w-root h4, .w-brand b { font-family: 'Bricolage Grotesque Variable', sans-serif; letter-spacing: -0.01em; }
+.w-root { --navy: #0b1a2e; --blue: var(--ab-blue); --red: var(--ab-bad); --green: var(--ab-ok); --amber: var(--ab-warn); --ink: var(--ab-ink); --muted: var(--ab-mut); --line: var(--ab-line); --bg: var(--ab-bg);
+  min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--ab-f-body); }
+.w-root h2, .w-root h4, .w-brand b { font-family: var(--ab-f-head); letter-spacing: -0.01em; }
 .w-head { position: sticky; top: 0; z-index: 20; background: var(--navy); color: #fff; padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px; }
 .w-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 720px; margin: 0 auto; }
 .w-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -27,7 +27,7 @@
 .w-legend .free { background: #cfd8e3; } .w-legend .busy { background: var(--blue); } .w-legend .new { background: var(--red); } .w-legend .ready { background: var(--green); } .w-legend .bill { background: var(--amber); }
 .w-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 9px; }
 .w-t { position: relative; min-width: 0; min-height: 88px; display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 11px 10px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
-.w-t b { font: 700 26px/1 'Bricolage Grotesque Variable', sans-serif; }
+.w-t b { font: 700 26px/1 var(--ab-f-head); }
 .w-t span { font-size: 12px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .w-t small { font-size: 11px; color: var(--muted); }
 .w-t.busy { border-color: var(--blue); background: #eaf2ff; } .w-t.busy span { color: #0866c9; }
@@ -88,7 +88,7 @@
 
 .w-chatlist a { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 8px; color: var(--ink); text-decoration: none; }
 .w-chatlist a > div { min-width: 0; }
-.w-chatlist b { font-family: 'Bricolage Grotesque Variable', sans-serif; font-size: 16px; }
+.w-chatlist b { font-family: var(--ab-f-head); font-size: 16px; }
 .w-chatlist span { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-chat { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
 .w-bub { max-width: 82%; padding: 9px 13px; border-radius: 16px; background: #fff; border: 1px solid var(--line); align-self: flex-start; }
