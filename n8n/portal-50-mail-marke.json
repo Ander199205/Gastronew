@@ -1,0 +1,212 @@
+{
+  "name": "Portal abweb · 50 Mail & Dokument (Marke)",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "m1",
+      "name": "Desde 00 Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Monta el email con la marca de la empresa. Llega desde «00 Entrada» (acción marca.enviar),\n// que ya comprobó la sesión: solo el jefe de esa empresa, y empresa_id = su empresa.\nconst d = $input.first().json.datos || $input.first().json;\nconst m = d.marca || {}, f = m.f || {}, t = m.mail || {};\nconst esc = s => String(s ?? '').replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst okMail = e => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(e || ''));\nif (!okMail(d.para)) return [{ json: { ok: false, codigo: 'destinatario_invalido' } }];\nif (!t.betreff || !t.text) return [{ json: { ok: false, codigo: 'plantilla_vacia' } }];\nconst datos = Object.assign({}, d.datos || {});\nconst fill = s => String(s || '').replace(/\\{(\\w+)\\}/g, (x, k) => k === 'firma' ? (m.firma || '') : (datos[k] ?? x));\nconst FONTS = { modern: \"'Inter',Segoe UI,Arial,sans-serif\", klar: \"'Space Grotesk',Inter,Arial,sans-serif\", klassisch: \"Georgia,'Times New Roman',serif\" };\nconst fam = FONTS[m.font] || FONTS.modern, col = /^#[0-9a-f]{6}$/i.test(m.col) ? m.col : '#2563eb', acc = /^#[0-9a-f]{6}$/i.test(m.acc) ? m.acc : '#eef2f7';\n// Logo: en el email solo una URL https (los data: los bloquean muchos clientes de correo). El portal sube el logo a Drive y manda su enlace público en m.logo_url.\nconst logo = m.logo_url && /^https:\\/\\//.test(m.logo_url) ? `<img src=\"${esc(m.logo_url)}\" alt=\"${esc(m.firma)}\" style=\"max-height:40px;max-width:180px;background:#fff;border-radius:8px;padding:4px 8px\">` : `<b style=\"font-size:18px\">${esc(m.firma)}</b>`;\nconst par = fill(t.text).split(/\\n\\s*\\n/).map(p => `<p style=\"margin:0 0 12px\">${esc(p).replace(/\\n/g, '<br>')}</p>`).join('');\nconst boton = t.button && datos.link ? `<p style=\"margin:18px 0\"><a href=\"${esc(datos.link)}\" style=\"display:inline-block;background:${col};color:#fff;border-radius:10px;padding:12px 20px;font-weight:700;text-decoration:none\">${esc(t.button)}</a></p>` : '';\nconst html = `<!doctype html><html lang=\"de\"><body style=\"margin:0;background:#eef2f7\"><div style=\"padding:18px;font-family:${fam}\"><div style=\"max-width:560px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e3e7ee\">\n<div style=\"background:${col};color:#fff;padding:16px 22px\">${logo} ${m.logo_url ? `<b style=\"font-size:16px;vertical-align:middle\">${esc(m.firma)}</b>` : ''}</div>\n<div style=\"padding:22px;color:#17253a;font-size:15px;line-height:1.6\"><p style=\"margin:0 0 12px;font-weight:700\">${esc(fill(t.anrede))}</p>${par}${boton}\n<p style=\"margin:18px 0 0\">${esc(m.gruss || 'Viele Grüße')}<br><b>${esc(String(m.sig || m.firma || '').split('\\n')[0])}</b></p></div>\n<div style=\"background:${acc};color:#334155;font-size:11.5px;padding:12px 22px\">${esc(f.razon || m.firma)}${f.addr ? ' · ' + esc(String(f.addr).replace(/\\n/g, ', ')) : ''}${f.tel ? ' · ' + esc(f.tel) : ''}${f.web ? ' · ' + esc(f.web) : ''}</div></div></div></body></html>`;\nreturn [{ json: { ok: true, empresa_id: d.empresa_id, plantilla: d.plantilla, para: d.para, asunto: fill(t.betreff),\n  remitente: `${String(m.firma || 'abWeb Portal').replace(/[<>\"\\r\\n]/g, '')} <mail@portal.abwebsolutions.cloud>`, responder: okMail(f.mail) ? f.mail : '', html, fecha: new Date().toISOString() } }];"
+      },
+      "id": "m2",
+      "name": "Montar email con la marca",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "m3",
+      "name": "¿Todo bien?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.remitente }}",
+        "toEmail": "={{ $json.para }}",
+        "subject": "={{ $json.asunto }}",
+        "html": "={{ $json.html }}",
+        "options": {
+          "replyTo": "={{ $json.responder }}",
+          "appendAttribution": false
+        }
+      },
+      "id": "m4",
+      "name": "Enviar (SMTP de abWeb)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        200
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Historial"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $('Montar email con la marca').item.json.fecha }}",
+            "cliente_id": "={{ $('Montar email con la marca').item.json.empresa_id }}",
+            "accion": "=marca.enviar · {{ $('Montar email con la marca').item.json.plantilla }}",
+            "detalle": "={{ $('Montar email con la marca').item.json.para }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "m5",
+      "name": "Apuntar en Historial",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        200
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ok: true, datos: { enviado: true, para: $('Montar email con la marca').item.json.para } } }];"
+      },
+      "id": "m6",
+      "name": "Respuesta: enviado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, codigo: $json.codigo || 'error' } }];"
+      },
+      "id": "m7",
+      "name": "Respuesta: error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Desde 00 Entrada": {
+      "main": [
+        [
+          {
+            "node": "Montar email con la marca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar email con la marca": {
+      "main": [
+        [
+          {
+            "node": "¿Todo bien?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Todo bien?": {
+      "main": [
+        [
+          {
+            "node": "Enviar (SMTP de abWeb)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta: error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar (SMTP de abWeb)": {
+      "main": [
+        [
+          {
+            "node": "Apuntar en Historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apuntar en Historial": {
+      "main": [
+        [
+          {
+            "node": "Respuesta: enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
