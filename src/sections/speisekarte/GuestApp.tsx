@@ -132,12 +132,16 @@ export default function GuestApp() {
         .eq('restaurant_id', r.id).eq('active', true).order('position'),
       supabase.from('nearby_places').select('id,kind,name,description,distance_m,offer,url').eq('restaurant_id', r.id).eq('active', true).order('position'),
     ]);
-    setRestaurant(r as Restaurant);
+    // Los clientes ven la carta publicada (theme_live); ?entwurf=1 es la vista previa del editor del portal.
+    const entwurf = new URLSearchParams(window.location.search).get('entwurf') === '1';
+    const live = (r as { theme_live?: Restaurant['theme'] }).theme_live;
+    const rr = (!entwurf && live ? { ...r, theme: live } : r) as Restaurant;
+    setRestaurant(rr);
     setCats((c.data || []) as Category[]);
     setItems((i.data || []) as MenuItem[]);
     setNearby((n.data || []) as NearbyPlace[]);
-    if (!c.error && !i.error) {
-      try { store.set(menuKey, JSON.stringify({ r, c: c.data || [], i: i.data || [], n: n.data || [] })); } catch { /* lleno */ }
+    if (!c.error && !i.error && !entwurf) {
+      try { store.set(menuKey, JSON.stringify({ r: rr, c: c.data || [], i: i.data || [], n: n.data || [] })); } catch { /* lleno */ }
     }
     setLang((l) => (store.get('abg:lang') ? l : pickLang(r as Restaurant)));
   }, [slug, menuKey, cached]);

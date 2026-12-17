@@ -41,14 +41,21 @@
   function recargar() { clearTimeout(tm); tm = setTimeout(() => { document.querySelectorAll('.gaframe iframe').forEach(f => { if (/vista=gast/.test(f.src)) { try { f.contentWindow.location.reload(); } catch (_) { f.src = f.src; } } }); }, 250); }
   const de = t => (t && (t.de || t.en || Object.values(t)[0])) || '';
 
+  // Paso 4: textos en los 6 idiomas de la carta. Vacío = se muestra el alemán.
+  const LANGS = ['de', 'en', 'es', 'it', 'fr', 'tr'];
+  const LG = () => S.ceLang || 'de';
+  const tl = o => (o && o[LG()]) || '';
+  const ph = o => (LG() !== 'de' && o && o.de ? o.de : '');
+  function faltan(lg) { return blocks().filter(b => b.on !== false).reduce((n, b) => n + ['title', 'text'].filter(k => b[k] && b[k].de && !b[k][lg]).length, 0); }
+  function idiomas() { return `<div class="ce-lang" role="group" aria-label="${L3('Sprache der Texte', 'Text language', 'Idioma de los textos')}"><span class="small mut">${L3('Texte in', 'Texts in', 'Textos en')}:</span>${LANGS.map(l => { const f = l === 'de' ? 0 : faltan(l); return `<button type="button" class="btn small" data-ce="lang" data-l="${l}" aria-pressed="${LG() === l}">${l.toUpperCase()}${f ? ` <span class="ce-miss" title="${E(L3('fehlt', 'missing', 'falta'))}">${f}</span>` : ''}</button>`; }).join('')}</div>`; }
   function opciones(b, i) {
     const r = R(), items = (SH() && SH().db.menu_items) || [];
     if (b.k === 'cover') return `<div class="ce-opt"><label>${L3('Foto (JPG, PNG, WebP · max. 600 KB)', 'Photo (JPG, PNG, WebP · max 600 KB)', 'Foto (JPG, PNG, WebP · máx. 600 KB)')}<input type="file" accept="image/jpeg,image/png,image/webp" data-ce-img="${i}" aria-label="Foto"></label>${b.img ? `<img src="${E(b.img)}" alt="" class="ce-thumb"><button type="button" class="btn small" data-ce="img-del" data-i="${i}">${L3('Foto entfernen', 'Remove photo', 'Quitar foto')}</button>` : ''}
-      <label>${L3('Überschrift', 'Heading', 'Título')}<input data-ce-t="title" data-i="${i}" value="${E(de(b.title))}" maxlength="60" placeholder="${E(L3('z. B. Willkommen bei uns', 'e.g. Welcome', 'p. ej. Bienvenidos'))}"></label>
-      <label>${L3('Text', 'Text', 'Texto')}<textarea data-ce-t="text" data-i="${i}" rows="2" maxlength="240">${E(de(b.text))}</textarea></label></div>`;
-    if (b.k === 'highlights') { const sel = b.items || []; return `<div class="ce-opt"><label>${L3('Überschrift (leer = «Unsere Empfehlungen»)', 'Heading (empty = default)', 'Título (vacío = «Te recomendamos»)')}<input data-ce-t="title" data-i="${i}" value="${E(de(b.title))}" maxlength="60"></label>
+      <label>${L3('Überschrift', 'Heading', 'Título')}<input data-ce-t="title" data-i="${i}" value="${E(tl(b.title))}" maxlength="60" placeholder="${E(S.ceLang && S.ceLang !== 'de' ? ph(b.title) : L3('z. B. Willkommen bei uns', 'e.g. Welcome', 'p. ej. Bienvenidos'))}"></label>
+      <label>${L3('Text', 'Text', 'Texto')}<textarea data-ce-t="text" data-i="${i}" rows="2" maxlength="240" placeholder="${E(ph(b.text))}">${E(tl(b.text))}</textarea></label></div>`;
+    if (b.k === 'highlights') { const sel = b.items || []; return `<div class="ce-opt"><label>${L3('Überschrift (leer = «Unsere Empfehlungen»)', 'Heading (empty = default)', 'Título (vacío = «Te recomendamos»)')}<input data-ce-t="title" data-i="${i}" value="${E(tl(b.title))}" placeholder="${E(ph(b.title))}" maxlength="60"></label>
       <p class="mut small">${L3('Bis zu 6 Gerichte wählen:', 'Pick up to 6 dishes:', 'Elige hasta 6 platos:')} ${sel.length}/6</p><div class="ce-dishes">${items.map(it => `<label class="ce-dish"><input type="checkbox" data-ce-dish="${E(it.id)}" data-i="${i}" ${sel.includes(it.id) ? 'checked' : ''} ${!sel.includes(it.id) && sel.length >= 6 ? 'disabled' : ''}>${E(de(it.name))}</label>`).join('')}</div></div>`; }
-    if (b.k === 'hours') return `<div class="ce-opt"><label>${L3('Öffnungszeiten (eine Zeile pro Tag)', 'Opening hours (one line per day)', 'Horario (una línea por día)')}<textarea data-ce-t="text" data-i="${i}" rows="4" maxlength="400" placeholder="Mo–Fr 12–14:30, 18–22 Uhr&#10;Sa 18–23 Uhr&#10;So Ruhetag">${E(de(b.text))}</textarea></label></div>`;
+    if (b.k === 'hours') return `<div class="ce-opt"><label>${L3('Öffnungszeiten (eine Zeile pro Tag)', 'Opening hours (one line per day)', 'Horario (una línea por día)')}<textarea data-ce-t="text" data-i="${i}" rows="4" maxlength="400" placeholder="Mo–Fr 12–14:30, 18–22 Uhr&#10;Sa 18–23 Uhr&#10;So Ruhetag">${E(tl(b.text))}</textarea></label></div>`;
     if (b.k === 'social') { const L = b.links || {}; return `<div class="ce-opt">${['instagram', 'facebook', 'web'].map(k => `<label>${k === 'web' ? 'Website' : k[0].toUpperCase() + k.slice(1)}<input data-ce-link="${k}" data-i="${i}" value="${E(L[k] || '')}" placeholder="https://" inputmode="url"></label>`).join('')}<p class="mut small">${L3('Nur Links mit https:// werden gezeigt.', 'Only https:// links are shown.', 'Solo se muestran enlaces con https://.')}</p></div>`; }
     return '';
   }
@@ -63,8 +70,8 @@
   function html() {
     const list = blocks();
     return `<div class="panel-b ce" id="ce-box"><p class="small"><b>${L3('Aufbau deiner Karte', 'Your menu layout', 'Estructura de tu carta')}</b> <span class="mut">${L3('Ziehen oder mit ↑ ↓ verschieben. Jede Änderung siehst du sofort rechts.', 'Drag or use ↑ ↓. Every change shows on the right straight away.', 'Arrastra o usa ↑ ↓. Cada cambio se ve al momento a la derecha.')}</span></p>
-      <ol class="ce-list">${list.map((b, i) => fila(b, i, list.length)).join('')}</ol>
-      <p class="mut small">${L3('Preise, Allergene und der Bestell-Knopf bleiben immer sichtbar. Texte auf Deutsch; die anderen Sprachen zeigen sie, bis du sie übersetzt.', 'Prices, allergens and the order button always stay visible. Texts in German; other languages show them until translated.', 'Precios, alérgenos y el botón de pedir siempre se ven. Textos en alemán; los demás idiomas los muestran hasta que los traduzcas.')}</p></div>`;
+      ${idiomas()}<ol class="ce-list">${list.map((b, i) => fila(b, i, list.length)).join('')}</ol>
+      <p class="mut small">${L3('Preise, Allergene und der Bestell-Knopf bleiben immer sichtbar. Ohne Übersetzung zeigt die Karte den deutschen Text. Die Zahl an der Sprache sagt, wie viele Texte noch fehlen.', 'Prices, allergens and the order button always stay visible. Without a translation the menu shows the German text. The number on a language says how many texts are missing.', 'Precios, alérgenos y el botón de pedir siempre se ven. Sin traducción, la carta muestra el texto en alemán. El número en cada idioma dice cuántos textos faltan.')}</p></div>`;
   }
 
   // ---------- Paso 3: aspecto libre ----------
@@ -120,6 +127,7 @@
     const list = blocks(), i = +b.dataset.i, a = b.dataset.ce;
     if (a === 'up' && i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; guardar(list, true); }
     else if (a === 'down' && i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; guardar(list, true); }
+    else if (a === 'lang') { S.ceLang = b.dataset.l; pintar(); }
     else if (a === 'open') { S.ceOpen = S.ceOpen === b.dataset.k ? null : b.dataset.k; pintar(); }
     else if (a === 'img-del') { delete list[i].img; guardar(list, true); }
     else if (a === 'logo-colors') coloresLogo(th().logo_url, cs => { if (!cs.length) { if (typeof toast === 'function') toast(L3('Im Logo keine klaren Farben gefunden.', 'No clear colours found in the logo.', 'No hay colores claros en el logo.')); return; } const p = { primary: cs[0] }; if (cs[1]) p.accent = cs[1]; setTheme(p, true); ['primary', 'accent'].forEach(k => { const el = document.getElementById('gxd-' + k); if (el && p[k]) el.value = p[k]; }); });
@@ -137,7 +145,7 @@
   document.addEventListener('change', e => {
     const t = e.target; if (!t.closest || !t.closest('#ce-box')) return; const list = blocks(), i = +t.dataset.i;
     if (t.dataset.ce === 'on') { list[i].on = t.checked; return guardar(list, true); }
-    if (t.dataset.ceT) { const v = t.value.trim(); list[i][t.dataset.ceT] = v ? { de: v } : undefined; return guardar(list, false); }
+    if (t.dataset.ceT) { const v = t.value.trim(), cur = { ...(list[i][t.dataset.ceT] || {}) }; if (v) cur[LG()] = v; else delete cur[LG()]; list[i][t.dataset.ceT] = Object.keys(cur).length ? cur : undefined; guardar(list, false); document.querySelectorAll('.ce-lang [data-l]').forEach(x => { const f = x.dataset.l === 'de' ? 0 : faltan(x.dataset.l); x.innerHTML = x.dataset.l.toUpperCase() + (f ? ` <span class="ce-miss">${f}</span>` : ''); }); return; }
     if (t.dataset.ceLink) { const v = t.value.trim(); list[i].links = { ...(list[i].links || {}), [t.dataset.ceLink]: v || undefined }; if (v && !/^https:\/\//.test(v) && typeof toast === 'function') toast(L3('Bitte mit https:// beginnen.', 'Please start with https://.', 'Empieza por https://.')); return guardar(list, false); }
     if (t.dataset.ceDish) { const s = new Set(list[i].items || []); t.checked ? s.add(t.dataset.ceDish) : s.delete(t.dataset.ceDish); list[i].items = [...s].slice(0, 6); return guardar(list, true); }
     if (t.dataset.ceImg !== undefined && t.files && t.files[0]) {
@@ -165,6 +173,7 @@
 .ce-opt input:not([type=checkbox]),.ce-opt textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,rgba(255,255,255,.2));background:rgba(0,0,0,.2);color:inherit}
 .ce-thumb{width:100%;max-width:220px;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
 .ce-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px}.ce-grid label,.ce-cats label{display:grid;gap:4px;font-size:13px}.ce-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 12px}#ce-look select,#ce-look input[type=color]{width:100%;min-height:40px;font:inherit;font-size:16px;border-radius:10px}.ce-warn{border:1px solid #f5a524;background:rgba(245,165,36,.12);border-radius:10px;padding:6px 10px;margin:6px 0}.ce-warn p{margin:4px 0}.ce-ok{color:#C7F36B;margin:6px 0}
+.ce-lang{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 8px}.ce-lang [aria-pressed="true"]{outline:2px solid currentColor}.ce-miss{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:#C2410C;color:#fff;font-size:11px;line-height:16px}
 .ce-dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 10px}.ce-dish{display:flex!important;grid-template-columns:none!important;align-items:center;gap:6px}`;
   document.head.appendChild(st);
 })();
