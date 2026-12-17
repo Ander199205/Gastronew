@@ -13,36 +13,55 @@
   const rolNom = (t, id) => { const r = (t.rollen || []).find(x => x.id === id); return r ? (r.n && (r.n[lg()] || r.n.de) || r.id) : id; };
   const visitas = cid => { try { if (typeof ecDB !== 'function') return []; const o = ecDB().org[cid]; return o && Array.isArray(o.visits) ? o.visits.map(v => ({ ...v, kname: ((o.klienten || []).find(k => k.id === v.kid) || {}).name || '' })) : []; } catch (_) { return []; } };
 
+  // Direcciones de los clientes (dónde viven) → pestaña «Adressen» del Dienstplan, con mapa, ruta y kilómetros
+  function direcciones(D, cid) {
+    let o = null; try { o = typeof ecDB === 'function' ? ecDB().org[cid] : null; } catch (_) {}
+    const K = (o && o.klienten) || []; D.cfg.adressen = D.cfg.adressen || [];
+    K.forEach(k => { if (!k.addr) return; const id = 'k-' + k.id, x = D.cfg.adressen.find(y => y.id === id);
+      if (x) Object.assign(x, { name: k.name, adresse: k.addr }); else D.cfg.adressen.push({ id, name: k.name, adresse: k.addr, notiz: '', lat: k.lat, lon: k.lng }); });
+    if (!D.cfg.firma && typeof EC_HOME !== 'undefined') D.cfg.firma = { adresse: ((S.perfil || {}).cliente || {}).nombre + ' · Büro Heilbronn', lat: EC_HOME.lat, lon: EC_HOME.lng };
+    if (D.cfg.km_satz == null) D.cfg.km_satz = 0.30;
+  }
+  const zielesDe = (V, mid, f) => V.filter(v => v.mid === mid && v.date === f && v.st !== 'abgesagt').sort((a, b) => a.ps < b.ps ? -1 : 1).map(v => ({ aid: 'k-' + v.kid, hora: v.ps }));
+
   function sembrar(D, cid, ids) {
     const gastro = typeof has === 'function' && has('gastro');
     if (!gastro) {
-      // Betreuung: rund um die Uhr erreichbar (Öffnungszeit 06:00 bis 06:00 = 24 h), Bereitschaft als eigene Vorlage
-      Object.keys(D.cfg.horario).forEach(k => { D.cfg.horario[k] = ['06:00', '06:00']; });
-      if (!D.cfg.vorlagen.some(v => v.id === 'bereit')) D.cfg.vorlagen.push({ id: 'bereit', name: 'Bereitschaft', von: '22:00', bis: '06:00', color: '#e9d5ff' });
+      // Igual que el Dienstplan completo de Be-keen: Früh, Spät y Rufbereitschaft (guardia localizable, no cuenta como jornada)
+      Object.keys(D.cfg.horario).forEach(k => { D.cfg.horario[k] = ['06:00', '22:00']; });
+      const vs = D.cfg.vorlagen; if (!vs.some(v => v.tipo === 'ruf' || v.id === 'bereit' || v.id === 'ruf')) vs.push({ id: 'ruf', nk: 'ruf', name: 'Rufbereitschaft', von: '22:00', bis: '06:00', color: '#e9d5ff', tipo: 'ruf' });
+      D.cfg.bedarf = D.cfg.bedarf || {}; const rid = (vs.find(v => v.tipo === 'ruf' || v.id === 'bereit' || v.id === 'ruf') || {}).id; if (rid && !D.cfg.bedarf[rid]) D.cfg.bedarf[rid] = { n: [1, 1, 1, 1, 1, 1, 1], rolle: '' };
+      direcciones(D, cid);
     }
-    const V = visitas(cid), lunes = d2Lunes(), ahora = new Date().toISOString().slice(0, 16).replace('T', ' ');
-    let n = 0, g = 0; const add = (fecha, mid, von, bis, vorlage, ort, notiz) => D.dienste.push({ id: 'S' + (++n) + '-' + mid, fecha, mid, von, bis, vorlage: vorlage || '', ort: ort || '', notiz: notiz || '', cambiado: ahora });
+    const V = visitas(cid), lunes = d2Lunes(), ahora = new Date().toISOString().slice(0, 16).replace('T', ' '), rid = (D.cfg.vorlagen.find(v => v.tipo === 'ruf' || v.id === 'bereit' || v.id === 'ruf') || {}).id;
+    let n = 0, g = 0; const add = (fecha, mid, von, bis, vorlage, ort, notiz, ziele) => D.dienste.push({ id: 'S' + (++n) + '-' + mid, fecha, mid, von, bis, vorlage: vorlage || '', ort: ort || '', notiz: notiz || '', cambiado: ahora, ...(ziele && ziele.length ? { ziele } : {}) });
     for (let i = 0; i < 14; i++) {
       const f = d2Add(lunes, i), wd = i % 7;
       ids.forEach((mid, j) => {
+        if (D.dienste.some(s => s.mid === mid && s.fecha === f)) return;
         const mv = V.filter(v => v.mid === mid && v.date === f && v.st !== 'abgesagt').sort((a, b) => a.ps < b.ps ? -1 : 1);
-        if (mv.length) add(f, mid, mv[0].ps, mv[mv.length - 1].pe, '', mv.map(v => v.kname).filter(Boolean).join(', '), 'Einsätze bei Kunden');
-        else if (wd < 5 && !V.some(v => v.mid === mid)) { const t = D.cfg.vorlagen[j % Math.min(3, D.cfg.vorlagen.length)]; if (t && t.id !== 'bereit') add(f, mid, t.von, t.bis, t.id, '', ''); }
+        if (mv.length) add(f, mid, mv[0].ps, mv[mv.length - 1].pe, '', mv.map(v => v.kname).filter(Boolean).join(', '), 'Einsätze bei Kunden', zielesDe(V, mid, f));
+        else if (wd < 5 && !V.some(v => v.mid === mid)) { const t = D.cfg.vorlagen.filter(v => v.tipo !== 'ruf' && v.id !== 'bereit' && v.id !== 'ruf')[j % 2]; if (t) add(f, mid, t.von, t.bis, t.id, '', ''); }
       });
-      if (!gastro) { const mid = ids[g++ % ids.length]; add(f, mid, '22:00', '06:00', 'bereit', '', 'Bereitschaft: Telefon an, bei Notfall rausfahren'); }
+      if (!gastro && rid && !D.dienste.some(s => s.fecha === f && s.vorlage === rid)) { const mid = ids[g++ % ids.length]; add(f, mid, '22:00', '06:00', rid, '', 'Rufbereitschaft: Telefon an, bei Notfall rausfahren'); }
     }
+    D.tzSeed = 2;
   }
 
+  // Ya no se borra nada: solo se quitan las personas de EJEMPLO; la gente real que hubiera en el plan se queda con sus turnos
   function sync(D) {
     const cid = cidAct(), G = cid && gente(cid); if (!G || !D || !Array.isArray(D.team)) return D;
-    const sig = G.L.map(p => [p.id, p.name, p.email, p.rolle].join('|')).join(';');
+    const sig = G.L.map(p => [p.id, p.name, p.email, p.rolle].join('|')).join(';') + '#v2';
     if (D.teamSync === sig) return D;
-    const old = D.team, primera = !D.teamSync;
-    D.team = G.L.map((p, i) => { const prev = old.find(m => m.id === p.id) || old.find(m => m.email && p.email && String(m.email).toLowerCase() === String(p.email).toLowerCase()) || {};
+    const old = D.team, esEj = m => /^EJEMPLO /.test(String(m.nombre || ''));
+    const nuevos = G.L.map((p, i) => { const prev = old.find(m => m.id === p.id) || old.find(m => m.email && p.email && String(m.email).toLowerCase() === String(p.email).toLowerCase()) || {};
       return Object.assign({ stunden: [40, 30, 30][i % 3], telefon: '', kanal: 'email' }, prev, { id: p.id, nombre: p.name, email: p.email || '', rolle: rolNom(G.t, p.rolle) }); });
+    const extra = old.filter(m => !esEj(m) && !nuevos.some(x => x.id === m.id || (x.email && m.email && String(x.email).toLowerCase() === String(m.email).toLowerCase())));
+    D.team = nuevos.concat(extra);
     const ids = D.team.map(m => m.id), dentro = s => ids.includes(s.mid);
     D.dienste = D.dienste.filter(dentro); D.krank = (D.krank || []).filter(dentro);
-    if (primera) { D.dienste = []; sembrar(D, cid, ids); }
+    const V = visitas(cid); D.dienste.forEach(s => { if (!s.ziele && s.notiz === 'Einsätze bei Kunden') { const z = zielesDe(V, s.mid, s.fecha); if (z.length) s.ziele = z; } });
+    sembrar(D, cid, nuevos.map(m => m.id));
     D.teamSync = sig;
     try { localStorage.setItem(d2DB.K || 'abweb-prueba-dp2-v1', JSON.stringify(D)); } catch (_) {}
     return D;
@@ -56,7 +75,7 @@
     let D; try { D = d2DB(); } catch (_) { return null; } if (!D || !D.team.some(m => m.id === pid)) return null;
     const h = hoyS(), V = D.cfg.vorlagen || [];
     const prox = D.dienste.filter(s => s.mid === pid && s.fecha >= h).sort((a, b) => (a.fecha + a.von) < (b.fecha + b.von) ? -1 : 1).slice(0, 4);
-    return prox.map(s => ({ ...s, vn: (V.find(v => v.id === s.vorlage) || {}).name || '' }));
+    return prox.map(s => { const v = V.find(x => x.id === s.vorlage) || {}; return { ...s, vn: v.name || '', ruf: v.tipo === 'ruf' || s.vorlage === 'bereit' || s.vorlage === 'ruf' }; });
   }
   const fdia = s => new Date(s + 'T12:00').toLocaleDateString(L3('de-DE', 'es-ES', 'en-GB'), { weekday: 'short', day: 'numeric', month: 'numeric' });
   const persona = () => { const u = S.perfil && S.perfil.usuario; return u && u.pid ? u.pid : null; };
@@ -70,7 +89,7 @@
       if (pid && S.view === 'mt-tag' && g && !g.querySelector('.es-dienst')) {
         const L = misDienste(pid);
         if (L) { const sec = document.createElement('section'); sec.className = 'panel mt-card es-dienst';
-          sec.innerHTML = `<h2>${L3('Mein Dienst', 'Mis turnos', 'My shifts')}</h2>${L.length ? `<ul class="mt-list">${L.map(s => `<li><b>${E(fdia(s.fecha))}</b> ${E(s.von)}–${E(s.bis)}${s.vorlage === 'bereit' ? ` <span class="pill p-warn">${L3('Bereitschaft', 'Guardia', 'On call')}</span>` : s.vn ? ' · ' + E(s.vn) : ''}${s.ort ? `<br><span class="small mut">${E(s.ort)}</span>` : ''}</li>`).join('')}</ul>` : `<p class="mut">${L3('Keine Dienste geplant.', 'No tienes turnos.', 'No shifts planned.')}</p>`}`;
+          sec.innerHTML = `<h2>${L3('Mein Dienst', 'Mis turnos', 'My shifts')}</h2>${L.length ? `<ul class="mt-list">${L.map(s => `<li><b>${E(fdia(s.fecha))}</b> ${E(s.von)}–${E(s.bis)}${s.ruf ? ` <span class="pill p-warn">${L3('Rufbereitschaft', 'Guardia', 'On call')}</span>` : s.vn ? ' · ' + E(s.vn) : ''}${s.ort ? `<br><span class="small mut">${E(s.ort)}</span>` : ''}</li>`).join('')}</ul>` : `<p class="mut">${L3('Keine Dienste geplant.', 'No tienes turnos.', 'No shifts planned.')}</p>`}`;
           const first = g.querySelector('.mt-eins'); if (first) first.after(sec); else g.prepend(sec); }
       }
       const plan = document.querySelector('.mt-plan .panel-b');
