@@ -39,7 +39,7 @@ const JEFE = ['#/gastro', '#/team', '#/links', '#/finanzen', '#/sicherheit', '#/
   ok('Super Admin', 'Al quitar el permiso, sale solo', !(await a.evaluate(() => S.como)));
   await a.close();
   // 3. Empleados: solo lo suyo
-  for (const [file, em, esperado] of [['cliente.html', 'sabine@ellicare-beispiel.de', null], ['gastro.html', 'luca@trattoria-beispiel.de', 'meineapp'], ['gastro.html', 'paolo@trattoria-beispiel.de', 'meineapp']]) {
+  for (const [file, em, esperado] of [['cliente.html', 'sabine@ellicare-beispiel.de', null], ['gastro.html', 'luca@trattoria-beispiel.de', 'mt-tag'], ['gastro.html', 'paolo@trattoria-beispiel.de', 'mt-tag']]) {
     const p = await entrar(ctx, file, em); const inicio = await p.evaluate(() => S.view); const vistos = [];
     for (const h of JEFE) { const v = await ir(p, h); if (v === h.slice(2) && h !== '#/' + inicio) vistos.push(h); }
     ok('Mitarbeiter ' + em.split('@')[0], 'No abre páginas del jefe (' + JEFE.length + ' direcciones)', !vistos.length && (!esperado || inicio === esperado), vistos.join(' '));
