@@ -3,8 +3,8 @@
    contraste, letra mínima y tamaño de toque. Los módulos nuevos usan
    estas variables en vez de números sueltos. */
 :root{
-  /* 7 tamaños de letra */
-  --t-xs:12px; --t-s:13px; --t-m:15px; --t-l:17px; --t-xl:20px; --t-2xl:26px; --t-3xl:34px;
+  /* 7 tamaños de letra (las pantallas antiguas ya usan estos) */
+  --t-xs:12px; --t-s:13px; --t-m:14px; --t-base:15px; --t-l:18px; --t-xl:22px; --t-2xl:28px;
   /* 8 espacios */
   --e-1:4px; --e-2:8px; --e-3:12px; --e-4:16px; --e-5:20px; --e-6:24px; --e-7:32px; --e-8:48px;
   /* 3 radios */

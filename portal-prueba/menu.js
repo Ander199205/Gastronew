@@ -17,10 +17,9 @@
     ['sistema', T('System & Konto', 'Sistema y cuenta', 'System & account'), ['plazas', 'bicho', 'ablauf', 'account']],
   ];
   const CLIENTE = () => [
-    ['hoy', T('Heute', 'Hoy', 'Today'), ['home', 'miprodukt', 'panel']],
+    ['hoy', T('Zahlen & Berichte', 'Cifras e informes', 'Numbers & reports'), ['home', 'miprodukt', 'panel']],
     ['gastro', T('Restaurant', 'Restaurante', 'Restaurant'), ['gastro']],
     ['ventas', T('Kunden & Anfragen', 'Clientes y consultas', 'Clients & enquiries'), ['kunden', 'anfragen', 'angebote', 'anrufe', 'cc']],
-    ['comercial', T('Vertrieb & Rechnungen', 'Comercial y facturación', 'Sales & billing'), ['cm-panel', 'cm-bandeja', 'cm-catalogo', 'cm-facturas', 'cm-contratos', 'cm-auto', 'cm-costes', 'cm-empresa']],
     ['visib', T('Sichtbarkeit', 'Visibilidad', 'Visibility'), ['bewertungen', 'seo', 'web']],
     ['trabajo', T('Arbeit & Planung', 'Trabajo y agenda', 'Work & planning'), ['kalender', 'termine', 'projekte', 'erinnerungen', 'dienstplan']],
     ['dinero', T('Geld & Einkauf', 'Dinero y compras', 'Money & purchasing'), ['finanzen', 'belege', 'lieferanten']],

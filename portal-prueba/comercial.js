@@ -211,7 +211,8 @@
     try {
       if (!S.perfil || h.includes('href="#/cm-panel"') || h.includes('href="#/cm-mis"')) return h;
       let add = '';
-      if (jefe()) { const d = db(), urg = d.exps.filter(e => semaforo(e) === 'rojo').length; add = LINKS().map(([v, b, s]) => link(v, b, s, v === 'cm-bandeja' ? urg : 0)).join(''); }
+      // Clientes: ya tienen «Angebote & Rechnungen», «Projekte» y «Lieferanten»; no duplicar el menú.
+      if (adm()) { const d = db(), urg = d.exps.filter(e => semaforo(e) === 'rojo').length; add = LINKS().map(([v, b, s]) => link(v, b, s, v === 'cm-bandeja' ? urg : 0)).join(''); }
       const m = misCosas(); if (m) add += link('cm-mis', T('Meine Angebote & Rechnungen', 'Mis presupuestos y facturas', 'My quotes & invoices'), T('von abWeb', 'de abWeb', 'from abWeb'), m.d.pres.filter(p => m.ex.includes(p.exp) && p.estado === 'enviado').length);
       const k = h.lastIndexOf('</nav>'); return k > 0 && add ? h.slice(0, k) + add + h.slice(k) : h;
     } catch (e) { console.warn('comercial rail', e); return h; }
