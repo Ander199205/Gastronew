@@ -12,9 +12,12 @@
 .g-eb { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 600; color: var(--c-primary); margin: 0; }
 
 .g-head { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--c-bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent); }
-.g-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; }
+.g-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 10px 16px 8px; }
+/* Idioma y mesa en su propia fila: nunca tapan el nombre ni el logo. */
+.g-head-row > .g-brand { flex: 1 1 100%; }
+.g-head-row > .g-head-right { flex: 1 1 100%; justify-content: space-between; }
 .g-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.g-brand h1 { font-family: var(--f-head); font-size: 20px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-brand h1 { font-family: var(--f-head); font-size: 20px; line-height: 1.15; margin: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .g-brand small { color: var(--c-muted); font-size: 12px; }
 .g-mark { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--c-primary); color: var(--c-on-primary); font: 700 20px var(--f-head); }
 .g-logo-img { width: 38px; height: 38px; object-fit: contain; border-radius: 10px; }
@@ -49,12 +52,12 @@
 .g-st.s-accepted { border-color: var(--c-primary); }
 .g-st.s-ready { border-color: var(--c-accent); }
 
-.g-cats { position: sticky; top: 59px; z-index: 10; display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; background: var(--c-bg); scrollbar-width: none; }
+.g-cats { position: sticky; top: var(--g-head-h, 59px); z-index: 10; display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; background: var(--c-bg); scrollbar-width: none; }
 .g-cats a { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--c-surface); color: var(--c-text); text-decoration: none; font-size: 14px; font-weight: 600; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 10%, transparent); }
 .g-cats a.on { background: var(--c-text); color: var(--c-bg); }
-.g-sec { padding: 4px 16px 8px; scroll-margin-top: 120px; }
+.g-sec { padding: 4px 16px 8px; scroll-margin-top: calc(var(--g-head-h, 59px) + 60px); }
 .g-sec > h2 { font-family: var(--f-head); font-size: 24px; margin: 18px 0 10px; }
-.g-item { display: flex; gap: 12px; padding: 12px; margin-bottom: 10px; background: var(--c-surface); border-radius: var(--radius); box-shadow: 0 2px 14px rgba(0,0,0,.04); }
+.g-item { display: flex; gap: 12px; padding: 12px; margin-bottom: var(--g-gap, 10px); background: var(--c-surface); border-radius: var(--radius); box-shadow: 0 2px 14px rgba(0,0,0,.04); }
 .g-item.out { opacity: .55; }
 .g-ph { width: 104px; height: 104px; flex: none; border-radius: calc(var(--radius) - 4px); object-fit: cover; background: color-mix(in srgb, var(--c-text) 6%, transparent); }
 .g-item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -180,3 +183,35 @@
 .g-fb .g-check { margin: 0; }
 .g-small { font-size: 13px; margin: 0; }
 .g-fb-ok { margin: 6px auto 18px; max-width: 420px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--c-primary) 10%, transparent); font-weight: 600; }
+.g-head-right .g-table { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 999px; }
+.g-head-right .g-table span { display: inline; font-size: 11px; }
+.g-head-right .g-table b { font-size: 16px; }
+
+/* Piezas que el restaurante añade a su carta */
+.g-cover { margin: 0 0 6px; }
+.g-cover-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.g-cover-txt { padding-top: 14px; }
+.g-cover-txt .g-h { margin: 0 0 6px; }
+.g-hl h2 { font-family: var(--f-head); font-size: 22px; margin: 18px 0 10px; }
+.g-hl-row { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.g-hl-card { flex: none; width: 150px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--c-text); background: var(--c-surface); border-radius: var(--radius, 14px); padding: 8px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 8%, transparent); }
+.g-hl-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--radius, 14px) - 6px); }
+.g-hl-card b { font-size: 14px; line-height: 1.25; }
+.g-hl-card span { font-size: 13px; color: var(--c-muted); }
+.g-hours h2 { font-family: var(--f-head); font-size: 20px; margin: 18px 0 6px; }
+.g-hours p { white-space: pre-line; margin: 0 0 16px; color: var(--c-text); }
+.g-social { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.g-social a { padding: 8px 14px; border-radius: 999px; background: var(--c-surface); color: var(--c-text); text-decoration: none; font-weight: 600; font-size: 14px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 12%, transparent); }
+
+/* Aspecto por sección: cuadrícula y solo texto */
+.g-style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g-gap, 10px); }
+.g-style-grid > h2 { grid-column: 1 / -1; }
+.g-style-grid .g-item { flex-direction: column; padding: 0; overflow: hidden; gap: 0; margin: 0; }
+.g-style-grid .g-ph { width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; }
+.g-style-grid .g-item-body { padding: 10px; }
+.g-style-grid .g-item h3 { font-size: 15px; }
+.g-style-grid .g-item p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; }
+.g-style-text .g-item { background: transparent; box-shadow: none; padding: 10px 0; margin: 0; border-radius: 0; border-bottom: 1px dashed color-mix(in srgb, var(--c-text) 20%, transparent); }
+.g-style-text .g-item h3 { font-family: var(--f-head); font-size: 18px; }
+.g-d-airy .g-sec > h2 { margin-top: 28px; }
+.g-d-compact .g-sec > h2 { margin-top: 10px; }

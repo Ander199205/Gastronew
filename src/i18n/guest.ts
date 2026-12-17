@@ -176,7 +176,9 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "fbSent": "Danke! Ihr Kommentar ist beim Restaurant angekommen.",
   "fbProfile": "Mit meinem Stammgast-Profil senden",
   "fbAnon": "Ihr Kommentar geht ohne Namen an das Restaurant.",
-  "fbPick": "Bitte zuerst Sterne wählen."
+  "fbPick": "Bitte zuerst Sterne wählen.",
+  "hlTitle": "Unsere Empfehlungen",
+  "hoursTitle": "Öffnungszeiten"
  },
  "en": {
   "tisch": "Table",
@@ -351,7 +353,9 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "fbSent": "Thank you! Your comment has reached the restaurant.",
   "fbProfile": "Send with my regular-guest profile",
   "fbAnon": "Your comment goes to the restaurant without your name.",
-  "fbPick": "Please choose your stars first."
+  "fbPick": "Please choose your stars first.",
+  "hlTitle": "Our recommendations",
+  "hoursTitle": "Opening hours"
  },
  "es": {
   "tisch": "Mesa",
@@ -526,7 +530,9 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "fbSent": "¡Gracias! Tu comentario ha llegado al restaurante.",
   "fbProfile": "Enviar con mi perfil de cliente habitual",
   "fbAnon": "Tu comentario llega al restaurante sin tu nombre.",
-  "fbPick": "Elige primero las estrellas."
+  "fbPick": "Elige primero las estrellas.",
+  "hlTitle": "Te recomendamos",
+  "hoursTitle": "Horario"
  },
  "it": {
   "tisch": "Tavolo",
@@ -701,7 +707,9 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "fbSent": "Grazie! Il tuo commento è arrivato al ristorante.",
   "fbProfile": "Invia con il mio profilo di cliente abituale",
   "fbAnon": "Il tuo commento arriva al ristorante senza il tuo nome.",
-  "fbPick": "Scegli prima le stelle."
+  "fbPick": "Scegli prima le stelle.",
+  "hlTitle": "I nostri consigli",
+  "hoursTitle": "Orari di apertura"
  },
  "fr": {
   "tisch": "Table",
@@ -876,7 +884,9 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "fbSent": "Merci ! Votre commentaire est bien arrivé au restaurant.",
   "fbProfile": "Envoyer avec mon profil d’habitué",
   "fbAnon": "Votre commentaire est envoyé au restaurant sans votre nom.",
-  "fbPick": "Choisissez d’abord les étoiles."
+  "fbPick": "Choisissez d’abord les étoiles.",
+  "hlTitle": "Nos suggestions",
+  "hoursTitle": "Horaires d’ouverture"
  },
  "tr": {
   "tisch": "Masa",
@@ -1051,6 +1061,8 @@ export const GUEST_I18N: Record<Lang, Record<string, string>> = {
   "fbSent": "Teşekkürler! Yorumunuz restorana ulaştı.",
   "fbProfile": "Daimi misafir profilimle gönder",
   "fbAnon": "Yorumunuz restorana isimsiz gönderilir.",
-  "fbPick": "Lütfen önce yıldızları seçin."
+  "fbPick": "Lütfen önce yıldızları seçin.",
+  "hlTitle": "Önerilerimiz",
+  "hoursTitle": "Çalışma saatleri"
  }
 };
