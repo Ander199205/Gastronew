@@ -10,7 +10,10 @@
   if (typeof viewPortal !== 'function' || typeof ecBrand !== 'function' || typeof ecDB !== 'function') return;
   const T = (de, es, en) => (typeof OS === 'function' ? OS(de, es, en) : de);
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const cid = () => { try { return ecCid(); } catch (_) { return ''; } };
+  // Super Admin: su propia marca (abWeb) en #/marke. Nunca la de un cliente.
+  const adm = () => typeof xEsAdminPanel === 'function' && xEsAdminPanel();
+  const cid = () => { if (adm()) return 'abweb'; try { return ecCid(); } catch (_) { return ''; } };
+  const ABWEB = { razon: 'abWeb solutions', gf: 'Ander Bautista Martinez', addr: 'Neuwiesenstraße 59, 74078 Heilbronn', tel: '0178 4784965', mail: 'info@abwebsolutions.cloud', web: 'https://abwebsolutions.cloud' };
   const jefe = () => !(typeof ecIsStaff === 'function' && ecIsStaff());
   const prueba = () => typeof DEMO_MODO !== 'undefined' && !!DEMO_MODO;
   const toastM = m => (typeof toast === 'function' ? toast(m) : console.log(m));
@@ -37,6 +40,7 @@
 
   function marca() {
     let b = {}; try { b = ecBrand(ecDB(), cid()); } catch (_) {}
+    if (cid() === 'abweb') b = Object.assign({ firma: 'abWeb solutions', col: '#1f6ae6' }, b, { f: Object.assign({}, ABWEB, b.f || {}) });
     const f = Object.assign({ razon: b.firma || '', addr: b.addr || '', stnr: '', ustid: '', iban: '', bic: '', bank: '', tel: b.tel || '', web: '', mail: '', gf: '', hr: '', klein: false }, b.f || {});
     const doc = Object.assign({ kopf: 'links', zahl: 14, gueltig: 30, nr: { angebot: 'AN-{jahr}-', rechnung: 'RE-{jahr}-' } }, b.doc || {});
     doc.txt = Object.assign({}, DOCTXT, doc.txt || {});
@@ -202,6 +206,15 @@
 
   const prevVP = viewPortal;
   viewPortal = function () {
+    if (S.view === 'marke' && adm() && typeof ecSh === 'function') {
+      try {
+        if (!S.mkTab) S.mkTab = 'marke';
+        const bar = `<div class="seg cctabs ectabs" role="group">${TABS().map(([t, l]) => `<button type="button" data-mk-tab="${t}" aria-pressed="${S.mkTab === t}">${l}</button>`).join('')}</div>`;
+        const m = marca(), cuerpo = S.mkTab === 'doks' ? pDoks(m) : S.mkTab === 'mails' ? pMails(m) : pMarke(m);
+        const tit = `<div class="head"><div><h1>${T('Meine Marke (abWeb)', 'Mi marca (abWeb)', 'My brand (abWeb)')}</h1><p class="mut">${T('Logo, Farben, Angebote, Rechnungen und E-Mails von abWeb an deine Kunden. Nur für dich, nicht für die Marke deiner Kunden.', 'Logo, colores, presupuestos, facturas y emails de abWeb a tus clientes. Solo lo tuyo, no la marca de tus clientes.', 'Logo, colours, quotes, invoices and emails from abWeb to your clients.')}</p></div></div>`;
+        return ecSh(tit + bar + `<div class="mk">${cuerpo}</div>`);
+      } catch (e) { console.warn('marca admin', e); }
+    }
     const h = prevVP.apply(this, arguments);
     try {
       if (S.view !== 'adresse' || !jefe() || !cid()) return h;
@@ -218,6 +231,20 @@
       return antes + bar + '</div>' + `<div class="mk">${cuerpo}</div>` + (cierre > fin ? h.slice(cierre) : '</div></main></div>');
     } catch (e) { console.warn('marca', e); return h; }
   };
+
+  if (typeof rail === 'function') {
+    const prevRail = rail;
+    rail = function () {
+      let h = prevRail.apply(this, arguments);
+      try {
+        if (!adm() || h.includes('href="#/marke"')) return h;
+        const a = `<a href="#/marke" ${S.view === 'marke' ? 'aria-current="page"' : ''}><span class="mt"><b>${T('Meine Marke', 'Mi marca', 'My brand')}</b><small>${T('Logo, Dokumente, E-Mails', 'Logo, documentos, emails', 'Logo, documents, emails')}</small></span></a>`;
+        const i = h.indexOf('<a href="#/account"');
+        h = i >= 0 ? h.slice(0, i) + a + h.slice(i) : h.replace('</nav>', a + '</nav>');
+      } catch (_) {}
+      return h;
+    };
+  }
 
   // ------------------------------------------------------------ eventos
   const lgActual = () => Object.assign({ txt: '', simb: 'keins', form: 'eckig', sub: '' }, S.mkLg || marca().lg || {});
