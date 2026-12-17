@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { exponerQr, nombreDemo, resetDemo } from './fakeSupabase';
+import { exponerQr, nombreDemo, personaDemo, resetDemo } from './fakeSupabase';
 import './demo.css';
 
 const GuestApp = lazy(() => import('../sections/speisekarte/GuestApp'));
@@ -47,7 +47,12 @@ export default function DemoHome() {
   const vista = new URLSearchParams(window.location.search).get('vista');
   // ?vista=init: no pinta nada; solo prepara los datos compartidos para las páginas de Gastro del abWeb Portal.
   if (vista === 'init') { nombreDemo(new URLSearchParams(window.location.search).get('nombre') || ''); exponerQr(); return null; }
-  if (vista && VISTAS[vista]) { nombreDemo(new URLSearchParams(window.location.search).get('nombre') || ''); return <Vista v={vista} />; }
+  if (vista && VISTAS[vista]) {
+    const q = new URLSearchParams(window.location.search);
+    nombreDemo(q.get('nombre') || '');
+    if (q.get('persona') && (vista === 'kellner' || vista === 'kueche')) personaDemo(vista === 'kellner' ? 'waiter' : 'kitchen', q.get('persona')!);
+    return <Vista v={vista} />;
+  }
   return <DemoFull />;
 }
 

@@ -77,12 +77,17 @@
       vd_kellner: 'Para tu equipo en el móvil: mesas, pedidos y cuenta.', vd_kueche: 'Pantalla para la cocina: pedidos nuevos al momento.', vd_gast: 'Lo que ven tus clientes al escanear el QR.'
     }
   };
+  const L3 = (de, en, es) => (lang === 'en' ? en : lang === 'es' ? es : de);
+  // Logo: se lee en el navegador y se guarda con «Speichern» (en la versión real, en Supabase Storage).
+  document.addEventListener('change', e => { const f = e.target; if (!f || !f.matches || !f.matches('[data-gxlogo]') || !f.files || !f.files[0]) return; const file = f.files[0];
+    if (file.size > 300 * 1024) { if (typeof toast === 'function') toast(L3('Logo zu groß (max. 300 KB).', 'Logo too big (max 300 KB).', 'Logo demasiado grande (máx. 300 KB).')); f.value = ''; return; }
+    const rd = new FileReader(); rd.onload = () => { S.gxLogo = String(rd.result); render(); }; rd.readAsDataURL(file); });
   const g = (k, p) => { let s = (TX[lang] || TX.de)[k] ?? TX.de[k] ?? k; if (p) for (const [a, b] of Object.entries(p)) s = s.split('{' + a + '}').join(b); return s; };
   const E = x => sv2Esc(x);
   const TABS = ['hoy', 'karte', 'design', 'tische', 'team', 'gaeste', 'umsatz', 'bew', 'res', 'setup', 'zugriff', 'app'];
   const MINE = ['karte', 'design', 'tische', 'team', 'gaeste', 'umsatz', 'bew', 'zugriff', 'app'];
   const LIVE = ['hoy', 'umsatz', 'bew', 'gaeste'];
-  const FONTS = ['Fraunces', 'Instrument Sans', 'Bricolage Grotesque', 'Serif', 'System'];
+  const FONTS = ['Fraunces', 'Playfair Display', 'Lora', 'Cormorant Garamond', 'Instrument Sans', 'Bricolage Grotesque', 'Montserrat', 'Nunito', 'Josefin Sans', 'Oswald', 'Caveat', 'Serif', 'System'];
   const PRESETS = [
     ['Mediterran', { primary: '#B4532A', accent: '#2F6B4F', bg: '#FBF6EF', surface: '#FFFFFF', text: '#2A211B', muted: '#7A6A5D', font_heading: 'Fraunces', font_body: 'Instrument Sans', radius: '16px', mode: 'light' }],
     ['Klassisch', { primary: '#7A1F2B', accent: '#B08D57', bg: '#F7F3EC', surface: '#FFFFFF', text: '#1E1B18', muted: '#6E645A', font_heading: 'Serif', font_body: 'Instrument Sans', radius: '6px', mode: 'light' }],
@@ -95,7 +100,8 @@
   const SH = () => window.__abgDemo;
   const DB = () => SH() && SH().db;
   const nombre = () => String((S.perfil && S.perfil.cliente && S.perfil.cliente.nombre) || '').replace(/^EJEMPLO\s+/i, '');
-  const app = v => 'gastro-app/index.html?vista=' + v + '&nombre=' + encodeURIComponent(nombre());
+  const PERS = { kellner: 'Luca', kueche: 'Paolo' }; // equipo de ejemplo de la prueba
+  const app = v => 'gastro-app/index.html?vista=' + v + '&nombre=' + encodeURIComponent(nombre()) + (PERS[v] ? '&persona=' + PERS[v] : '');
   let hooked = false;
   function boot() {
     if (DB()) { hook(); return; }
@@ -106,6 +112,7 @@
   }
   function hook() {
     if (hooked || !SH()) return; hooked = true;
+    SH().db.staff.forEach(x => { if (x.role === 'waiter' && x.display_name === 'Carmen') x.display_name = PERS.kellner; if (x.role === 'kitchen' && x.display_name === 'Küche') x.display_name = PERS.kueche; });
     SH().listeners.add(() => { if (S.view === 'gastro' && LIVE.includes(S.gaTab) && !(document.activeElement && document.activeElement.matches('input,textarea,select'))) render(); });
   }
   function changed(msg) { const s = SH(); if (s) s.listeners.forEach(l => { try { l(); } catch (e) { /* vista cerrada */ } }); if (msg) toast(msg); render(); }
@@ -152,7 +159,9 @@
       <div class="panel-b"><p class="small"><b>${g('presets')}</b></p><div class="gx-row">${PRESETS.map(([n, t], i) => `<button type="button" class="btn small gx-preset" data-gx="preset" data-id="${i}"><i style="background:${t.primary}"></i><i style="background:${t.accent}"></i><i style="background:${t.bg}"></i>${E(n)}</button>`).join('')}</div></div>
       <div class="panel-b gx-form" style="padding-top:0">${fld('gxd-name', g('rName'), r.name)}${fld('gxd-tag', g('rTag'), de(r.tagline))}${col('primary', g('cMain'))}${col('accent', g('cAcc'))}${col('bg', g('cBg'))}${col('text', g('cText'))}
       ${sel('gxd-fh', g('fHead'), th.font_heading || 'Fraunces', FONTS.map(f => [f, f]))}${sel('gxd-fb', g('fBody'), th.font_body || 'Instrument Sans', FONTS.map(f => [f, f]))}
-      ${sel('gxd-layout', g('layout'), th.layout || 'fotos', [['fotos', g('lFotos')], ['gross', g('lGross')], ['kompakt', g('lKompakt')]])}
+      <div class="field gx-wide gx-logo"><label>${L3('Logo (PNG, SVG, JPG, WebP · max. 300 KB)', 'Logo (PNG, SVG, JPG, WebP · max. 300 KB)', 'Logo (PNG, SVG, JPG, WebP · máx. 300 KB)')}</label><div class="gx-row">${S.gxLogo !== undefined ? (S.gxLogo ? `<img src="${E(S.gxLogo)}" alt="" class="gx-logo-pv">` : '') : (th.logo_url ? `<img src="${E(th.logo_url)}" alt="" class="gx-logo-pv">` : '')}<input data-gxlogo aria-label="Logo" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" class="gx-in">${(S.gxLogo !== undefined ? S.gxLogo : th.logo_url) ? `<button type="button" class="btn small" data-gx="logo-del">${L3('Logo entfernen', 'Remove logo', 'Quitar logo')}</button>` : ''}</div></div>
+      ${fld('gxd-letter', L3('Ohne Logo: Buchstabe', 'No logo: letter', 'Sin logo: letra'), th.logo_letter || (r.name || '').replace(/^EJEMPLO\s+/i, '').trim().charAt(0).toUpperCase())}
+      ${sel('gxd-layout', g('layout'), th.layout || 'fotos', [['fotos', g('lFotos')], ['gross', g('lGross')], ['kompakt', g('lKompakt')], ['grid', L3('Raster mit 2 Spalten', 'Grid, 2 columns', 'Cuadrícula de 2 columnas')], ['text', L3('Nur Text, elegant', 'Text only, elegant', 'Solo texto, elegante')]])}
       <div class="gx-wide vw-acts"><button type="button" class="btn small primary" data-gx="design-save">${g('save')}</button></div></div></div>
       <div class="panel-b"><p class="small"><b>${g('guestView')}</b> ${prevChip()}</p><div class="gaframe phone" style="padding:8px 0 0"><iframe src="${app('gast')}" title="${E(g('guestView'))}"></iframe></div></div></div>`;
   }
@@ -254,7 +263,8 @@
     if (a === 'tip-add') { const n2 = nid('n'); D.nearby_places.push({ id: n2, restaurant_id: rid(), kind: 'bar', name: g('newTipp'), description: null, distance_m: 0, offer: null, url: null, active: true, position: D.nearby_places.length }); S.gxO['n' + n2] = true; return changed(); }
     if (a === 'preset') { const r = D.restaurants[0]; r.theme = { ...r.theme, ...PRESETS[+id][1] }; return changed(g('saved')); }
     if (a === 'design-save') { const r = D.restaurants[0]; r.name = val('gxd-name').trim() || r.name; const tg = val('gxd-tag').trim(); if (tg !== de(r.tagline)) r.tagline = { de: tg };
-      r.theme = { ...r.theme, primary: val('gxd-primary'), accent: val('gxd-accent'), bg: val('gxd-bg'), text: val('gxd-text'), font_heading: val('gxd-fh'), font_body: val('gxd-fb'), layout: val('gxd-layout') }; return changed(g('saved')); }
+      if (S.gxLogo !== undefined) { r.theme = { ...r.theme, logo_url: S.gxLogo || undefined }; S.gxLogo = undefined; } r.theme = { ...r.theme, logo_letter: (val('gxd-letter') || '').trim().slice(0, 2) || undefined, primary: val('gxd-primary'), accent: val('gxd-accent'), bg: val('gxd-bg'), text: val('gxd-text'), font_heading: val('gxd-fh'), font_body: val('gxd-fb'), layout: val('gxd-layout') }; return changed(g('saved')); }
+    if (a === 'logo-del') { S.gxLogo = ''; render(); return; }
     if (a === 'table-save') { const t2 = D.tables.find(x => x.id === id); t2.seats = Math.max(1, +val('gxt-' + id) || 1); return changed(g('saved')); }
     if (a === 'table-del') { if (D.visits.some(v => v.table_id === id && v.status !== 'closed')) return toast('⚠'); D.tables = D.tables.filter(x => x.id !== id); return changed(); }
     if (a === 'table-add') { const n = Math.max(0, ...D.tables.map(x => x.number)) + 1; D.tables.push({ id: nid('t'), restaurant_id: rid(), number: n, seats: 4, qr_key: Math.random().toString(36).slice(2, 10), waiter_id: null, label: null, active: true }); return changed(g('saved')); }
@@ -280,7 +290,7 @@
     '.gx-person .who{display:grid;gap:2px;min-width:0}.gx-person .who span{overflow-wrap:anywhere}.gx-person{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:12px 18px}@media(max-width:560px){.gx-person{grid-template-columns:1fr auto}}' +
     '.gx-bars{display:grid;gap:6px}.gx-bars div{display:grid;grid-template-columns:56px minmax(0,1fr) 90px;gap:10px;align-items:center}.gx-bars i{display:block;height:10px;border-radius:6px;background:var(--blue);min-width:2px}.gx-bars b{text-align:right}' +
     '.gx-alert{width:100%;text-align:left;cursor:pointer;font:inherit}.gav{padding:12px 16px 0}.gavd{padding:8px 16px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gavlink{margin-left:auto}' +
-    '.gaframe{padding:12px 16px 16px}.gaframe iframe{display:block;width:100%;height:min(820px,calc(100vh - 180px));min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff}.gaframe.phone iframe{max-width:420px;margin:0 auto}';
+    '.gx-logo-pv{width:48px;height:48px;object-fit:contain;border-radius:10px;background:#fff;padding:4px}.gaframe{padding:12px 16px 16px}.gaframe iframe{display:block;width:100%;height:min(820px,calc(100vh - 180px));min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff}.gaframe.phone iframe{max-width:420px;margin:0 auto}';
   document.head.appendChild(st);
   if (S.view === 'gastro') render();
 })();

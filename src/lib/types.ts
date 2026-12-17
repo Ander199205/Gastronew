@@ -14,7 +14,33 @@ export interface Theme {
   logo_url?: string;
   logo_letter?: string;
   /** Kartenstil der Gästekarte: kleine Fotos (Standard), große Fotos oder kompakte Liste ohne Fotos. */
-  layout?: 'fotos' | 'gross' | 'kompakt';
+  layout?: SectionLayout;
+  /** Piezas de la carta en el orden que elige el restaurante (editor «Design der Karte»). Sin esto: orden de siempre. */
+  blocks?: ThemeBlock[];
+  /** Aspecto de cada sección (id de categoría → estilo). Sin valor: el estilo general («layout»). */
+  cat_layout?: Record<string, SectionLayout>;
+  /** Fondo de la carta: color (bg), degradado (bg → bg2) o foto. */
+  bg_kind?: 'color' | 'gradient' | 'image';
+  bg2?: string;
+  bg_image?: string;
+  /** Espaciado: compacto, normal o amplio. */
+  density?: 'compact' | 'normal' | 'airy';
+}
+
+export type SectionLayout = 'fotos' | 'gross' | 'kompakt' | 'grid' | 'text';
+
+export type BlockKind = 'cover' | 'highlights' | 'avoid' | 'cats' | 'menu' | 'hours' | 'social' | 'info';
+export interface ThemeBlock {
+  k: BlockKind;
+  /** false = oculta. «menu», «avoid» e «info» no se pueden ocultar. */
+  on?: boolean;
+  title?: I18nText;
+  text?: I18nText;
+  /** Foto de portada (data: URL en la prueba; Storage en la versión real). */
+  img?: string;
+  /** Platos destacados (ids). */
+  items?: string[];
+  links?: { instagram?: string; facebook?: string; web?: string };
 }
 
 export interface Restaurant {
