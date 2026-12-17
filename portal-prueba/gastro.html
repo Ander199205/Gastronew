@@ -10148,7 +10148,7 @@ function mpBarras(p, ev) { const rows = []; for (let d = 6; d >= 0; d--) { const
     rows.push([a.toLocaleDateString(lang === 'de' ? 'de-DE' : lang === 'en' ? 'en-GB' : 'es-ES', { weekday: 'short' }), ev.filter(e => e.t >= +a && e.t < b && MP_TIPO[e.k][0] === p && e.k !== 'consulta').length]); }
   return typeof a3Bars === 'function' ? a3Bars(rows, { alto: 170, mostrar: 'todas', pal: p === 'ki' ? 0 : 2, label: MP('Arbeit pro Tag', 'Trabajo por día', 'Work per day') }) : ''; }
 function mpVista() { const prods = mpProds(), d = mpDB(), ev = d.ev, p = prods.includes(S.mpp) ? S.mpp : prods[0];
-  const head = `<div class="head"><div><h1>${MP('Mein Produkt', 'Mi producto', 'My product')}</h1><p class="sub">${MP('Hier siehst du, was deine Assistenten für dich erledigen – live.', 'Aquí ves lo que tus asistentes hacen por ti, en directo.', 'See what your assistants do for you, live.')}</p></div></div>`;
+  const head = `<div class="head"><div><h1>${MP('Meine Assistenten', 'Mis asistentes', 'My assistants')}</h1><p class="sub">${MP('Hier siehst du, was deine Assistenten für dich erledigen – live.', 'Aquí ves lo que tus asistentes hacen por ti, en directo.', 'See what your assistants do for you, live.')}</p></div></div>`;
   if (!p) return head + `<section class="panel"><p>${MP('Du hast noch kein Produkt mit Assistent. Frag uns gern!', 'Aún no tienes ningún producto con asistente. ¡Pregúntanos!', 'You have no assistant product yet. Just ask us!')}</p></section>`;
   const tabs = prods.length > 1 ? `<div class="tabs mptabs" role="tablist">${prods.map(k => `<button type="button" role="tab" aria-selected="${k === p}" class="${k === p ? 'on' : ''}" data-mpp="${k}">${esc(mpT(MP_P[k].n))}</button>`).join('')}</div>` : '';
   const [col, tit, sub] = mpEstado(p, ev), ah = mpAhorro(p, ev), k = mpKpis(p, ev), F = S.mpf || 'todo';
@@ -10169,7 +10169,7 @@ function mpVista() { const prods = mpProds(), d = mpDB(), ev = d.ev, p = prods.i
 
 { const vpPrevMP = viewPortal; viewPortal = function () { if (mpOk() && S.view === 'miprodukt') return `<div class="shell">${rail()}<main class="main"><div class="wrap">${mpVista()}</div></main></div>`; return vpPrevMP.apply(this, arguments); }; }
 { const railPrevMP = rail; rail = function () { let h = railPrevMP.apply(this, arguments); if (!mpOk() || !mpProds().length || h.includes('href="#/miprodukt"')) return h;
-  const a = `<a href="#/miprodukt" ${S.view === 'miprodukt' ? 'aria-current="page"' : ''}><span class="mt"><b>${MP('Mein Produkt', 'Mi producto', 'My product')}</b><small>${MP('Läuft es? Was hat es getan?', '¿Funciona? ¿Qué ha hecho?', 'Is it running? What did it do?')}</small></span></a>`;
+  const a = `<a href="#/miprodukt" ${S.view === 'miprodukt' ? 'aria-current="page"' : ''}><span class="mt"><b>${MP('Meine Assistenten', 'Mis asistentes', 'My assistants')}</b><small>${MP('Läuft es? Was hat es getan?', '¿Funciona? ¿Qué ha hecho?', 'Is it running? What did it do?')}</small></span></a>`;
   const i = h.indexOf('<a href="#/home"'); if (i < 0) return h; const j = h.indexOf('</a>', i) + 4; return h.slice(0, j) + a + h.slice(j); }; }
 document.addEventListener('click', e => { const t = e.target; if (!mpOk()) return; let b;
   if ((b = t.closest('[data-mpp]'))) { S.mpp = b.dataset.mpp; S.mpf = 'todo'; S.mpall = false; render(); return; }
@@ -10284,7 +10284,7 @@ function cpMiDiaHtml() { const o = cpOrg(); if (!o || typeof ecDay !== 'function
 function cpLinks() { const h = rail(), L = []; h.replace(/<a href="#\/([\w-]+)"[^>]*>([\s\S]*?)<\/a>/g, (m, r, inner) => { const b = (inner.match(/<b>([\s\S]*?)<\/b>/) || [])[1] || '', s = (inner.match(/<small>([\s\S]*?)<\/small>/) || [])[1] || ''; const un = x => x.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim(), t = un(b + ' ' + s); if (b && !L.some(x => x.r === r)) L.push({ r, b: un(b), t }); return m; }); return L; }
 const cpNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function cpResponder(q) { const n = cpNorm(q), R = [], cid = cpCid(); let txt = '', acts = [];
-  try { if (/llamad|anruf|call/.test(n) && typeof mpDB === 'function' && mpProds().includes('ki')) { const k = mpKpis('ki', mpDB().ev); txt = CP(`Diese Woche: ${k[0][0]} Anrufe angenommen, ${k[1][0]} Termine eingetragen, ${k[2][0]} dringende an dich. Minuten: ${k[3][0]}.`, `Esta semana: ${k[0][0]} llamadas atendidas y ${k[1][0]} citas reservadas. Urgencias pasadas a ti: ${k[2][0]}. Minutos: ${k[3][0]}.`, `This week: ${k[0][0]} calls answered, ${k[1][0]} appointments booked, ${k[2][0]} urgent to you. Minutes: ${k[3][0]}.`); acts.push(['#/miprodukt', CP('Mein Produkt öffnen', 'Abrir Mi producto', 'Open My product')]); } } catch (_) {}
+  try { if (/llamad|anruf|call/.test(n) && typeof mpDB === 'function' && mpProds().includes('ki')) { const k = mpKpis('ki', mpDB().ev); txt = CP(`Diese Woche: ${k[0][0]} Anrufe angenommen, ${k[1][0]} Termine eingetragen, ${k[2][0]} dringende an dich. Minuten: ${k[3][0]}.`, `Esta semana: ${k[0][0]} llamadas atendidas y ${k[1][0]} citas reservadas. Urgencias pasadas a ti: ${k[2][0]}. Minutos: ${k[3][0]}.`, `This week: ${k[0][0]} calls answered, ${k[1][0]} appointments booked, ${k[2][0]} urgent to you. Minutes: ${k[3][0]}.`); acts.push(['#/miprodukt', CP('Meine Assistenten öffnen', 'Abrir Mi producto', 'Open My product')]); } } catch (_) {}
   try { if (!txt && /ahorr|gespart|spar|save|tiempo/.test(n) && typeof mpDB === 'function' && mpProds().length) { const m = mpProds().reduce((s, p) => s + mpAhorro(p, mpDB().ev), 0); txt = CP(`In den letzten 7 Tagen hast du ${Math.floor(m / 60)} h ${m % 60} min gespart.`, `En los últimos 7 días te has ahorrado ${Math.floor(m / 60)} h ${m % 60} min.`, `In the last 7 days you saved ${Math.floor(m / 60)} h ${m % 60} min.`); } } catch (_) {}
   try { if (!txt && /factur|rechnung|invoice|cobr|zahl|pag/.test(n) && typeof mL === 'function' && mL('rech', mCid()).length) { const r = mL('rech', mCid()), ov = r.filter(x => mRSt(x) === 'ueberfaellig'); txt = CP(`Du hast ${r.length} Rechnungen, ${ov.length} davon überfällig.`, `Tienes ${r.length} facturas; vencidas: ${ov.length}.`, `You have ${r.length} invoices, ${ov.length} overdue.`); acts.push(['#/angebote', CP('Rechnungen öffnen', 'Abrir facturas', 'Open invoices')]); } } catch (_) {}
   const o = cpOrg();
@@ -13101,7 +13101,7 @@ function dzBarra() {
   const ls = [...rail.querySelectorAll('a[href^="#/"]')].filter(a => !a.closest('.lang,.langs') && !a.querySelector('.lock') && dzTxt(a));
   const home = ls.find(a => /^#\/(home|inicio)$/.test(a.getAttribute('href')));
   let st = null; try { const cid = typeof mtCid === 'function' && mtCid(), C = cid && mtCfg(cid), staff = typeof ecIsStaff === 'function' && ecIsStaff(), r = C && (staff ? C.sstart : C.start); if (r) st = ls.find(a => a.getAttribute('href') === (String(r).startsWith('#') ? r : '#/' + r)); } catch (_) {}
-  const PREF = ['erinnerungen', 'aufgaben', 'kalender', 'kunden', 'clientes', 'cc', 'mt-arbeit', 'mt-chat'], pk = a => { const i = PREF.indexOf((a.getAttribute('href') || '').slice(2)); return i < 0 ? 99 : i; };
+  const PREF = ['mt-tag', 'erinnerungen', 'aufgaben', 'kalender', 'kunden', 'clientes', 'cc', 'mt-arbeit', 'mt-chat'], pk = a => { const i = PREF.indexOf((a.getAttribute('href') || '').slice(2)); return i < 0 ? 99 : i; };
   const pick = [home, st, ...ls.filter(a => a !== home && a !== st).map((a, i) => [a, i]).sort((x, y) => pk(x[0]) - pk(y[0]) || x[1] - y[1]).map(x => x[0])].filter(Boolean).filter((a, i, arr) => arr.findIndex(b => b.getAttribute('href') === a.getAttribute('href')) === i).slice(0, 4);
   if (!pick.length) return;
   const h = location.hash || (home && home.getAttribute('href')) || '';
@@ -13357,6 +13357,7 @@ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', d3Apli
 <script src="entregas.js?v=20261217"></script><script src="reglas.js?v=20261217"></script><script src="mt.js?v=20261217"></script><script src="equipo-sync.js?v=20261217"></script>
 <script src="comercial.js?v=20261217"></script>
 <script src="menu.js?v=20261217"></script>
+<script src="ux-cliente.js?v=20261217"></script>
 <script src="alta.js?v=20261217"></script>
 <script src="navegacion.js?v=20261217"></script><script src="rangos.js?v=20261217"></script><script src="firma-foto.js?v=20261217"></script><script src="personal-login.js?v=20261217"></script>
 <script>(function(){var b=document.createElement('button');b.className='totop';b.type='button';b.setAttribute('aria-label','↑');b.textContent='↑';

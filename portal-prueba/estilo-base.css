@@ -43,3 +43,15 @@
 
 /* Respeta a quien pide menos movimiento */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Móvil: los avisos que salen solos (turnos, mensajes del equipo) no tapan la página:
+   se quedan como una franja abajo con su título y sus botones. */
+@media (max-width:640px){
+  #dp4pop,#tb1pop{top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:12px!important;width:auto!important;padding:10px 44px 10px 14px!important}
+  #dp4pop > :not(h2):not(.tb1x):not(:has(button,.btn)),
+  #tb1pop > :not(h2):not(.tb1x):not(:has(button,.btn)){display:none}
+  #dp4pop h2,#tb1pop h2{margin-bottom:6px}
+  /* Que la bola «Frag mich» no tape lo último de la página */
+  html:has(#dp4pop) .cpfab,html:has(#tb1pop) .cpfab{bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
+  html.dzbar body{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+}
