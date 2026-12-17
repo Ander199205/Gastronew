@@ -53,7 +53,7 @@ article.o10c.nav-sigue{outline:3px solid #C7F36B;outline-offset:3px;box-shadow:0
     const nav = document.createElement('nav');
     nav.className = 'nav-ruta';
     nav.setAttribute('aria-label', T('Du bist hier', 'Estás aquí', 'You are here'));
-    nav.innerHTML = partes.map((p, i) => (i === partes.length - 1 ? '<b>' : '<span>') + p.replace(/[<>&]/g, '') + (i === partes.length - 1 ? '</b>' : '</span>')).join('<i>›</i>');
+    nav.innerHTML = partes.map((p, i) => (i === partes.length - 1 ? '<b>' : '<span>') + p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + (i === partes.length - 1 ? '</b>' : '</span>')).join('<i>›</i>');
     wrap.insertBefore(nav, wrap.firstChild);
   }
 

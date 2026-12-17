@@ -23,7 +23,7 @@
     ['trabajo', T('Arbeit & Planung', 'Trabajo y agenda', 'Work & planning'), ['kalender', 'termine', 'projekte', 'erinnerungen', 'dienstplan']],
     ['dinero', T('Geld & Einkauf', 'Dinero y compras', 'Money & purchasing'), ['finanzen', 'belege', 'lieferanten']],
     ['equipo', T('Team', 'Equipo', 'Team'), ['teambox', 'team', 'personal', 'vertraege']],
-    ['cuenta', T('Konto & abWeb', 'Cuenta y abWeb', 'Account & abWeb'), ['leistungen', 'wuensche', 'adresse', 'verbindungen', 'sicherheit', 'account', 'kontakt']],
+    ['cuenta', T('Konto & abWeb', 'Cuenta y abWeb', 'Account & abWeb'), ['docs', 'leistungen', 'wuensche', 'adresse', 'verbindungen', 'sicherheit', 'account', 'kontakt']],
   ];
   const resto = () => T('Mehr', 'Más', 'More');
   const CHEV = '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
@@ -47,7 +47,9 @@
       const act = as.some(a => a.getAttribute('aria-current') === 'page');
       const n = as.reduce((s, a) => s + numero(a), 0);
       const abierto = act || S.navOp[k] === true || (S.navOp[k] == null && (k === 'hoy' || k === 'ventas'));
-      return `<details class="mgrp nav-g" data-mg="nv-${k}" data-navg="${k}"${abierto ? ' open' : ''}><summary class="mmh">${tit}${n ? `<em class="wpb wpbs">${n}</em>` : ''}${CHEV}</summary><div class="mgin">${as.map(a => a.outerHTML).join('')}</div></details>`;
+      let inner = as.map(a => a.outerHTML).join('');
+      if (k === 'gastro') inner = gastroSub(as[0]);
+      return `<details class="mgrp nav-g" data-mg="nv-${k}" data-navg="${k}"${abierto ? ' open' : ''}><summary class="mmh">${tit}${n ? `<em class="wpb wpbs">${n}</em>` : ''}${CHEV}</summary><div class="mgin">${inner}</div></details>`;
     }).join('');
     grupos.forEach((g, i) => { if (i) g.remove(); });
     const tmp = document.createElement('template'); tmp.innerHTML = html;
@@ -56,6 +58,13 @@
     const aside = t.content.firstElementChild; return aside ? aside.outerHTML : h;
   }
 
+  // Restaurante: las partes de Gastro como menús propios (cada uno abre su pestaña).
+  const GA = () => [['hoy', T('Heute', 'Hoy', 'Today')], ['karte', T('Speisekarte', 'Carta', 'Menu')], ['tische', T('Tische & QR', 'Mesas y QR', 'Tables & QR')], ['res', T('Reservierungen', 'Reservas', 'Bookings')], ['app', T('Service & Küche', 'Sala y cocina', 'Service & kitchen')], ['umsatz', T('Umsatz', 'Ventas', 'Sales')], ['bew', T('Bewertungen', 'Valoraciones', 'Reviews')], ['design', T('Design der Karte', 'Diseño de la carta', 'Menu design')]];
+  function gastroSub(a) {
+    const enG = S.view === 'gastro', tab = S.gaTab || 'hoy';
+    a.removeAttribute('aria-current'); if (enG && !GA().some(([t]) => t === tab)) a.setAttribute('aria-current', 'page');
+    return a.outerHTML + GA().map(([t, l]) => `<a href="#/gastro" class="nav-sub" data-gat="${t}"${enG && tab === t ? ' aria-current="page"' : ''}><span class="mt"><b>${l}</b></span></a>`).join('');
+  }
   const prev = rail;
   rail = function () {
     const h = prev.apply(this, arguments);
@@ -72,6 +81,11 @@
     });
   }
   if (typeof render === 'function') { const pr = render; render = function () { const r = pr.apply(this, arguments); try { setTimeout(contar, 0); } catch (_) {} return r; }; }
+  // Al abrir una parte de Gastro desde el menú, bajar hasta sus pestañas.
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a.nav-sub[data-gat], .ent-l a[data-gat]'); if (!a) return;
+    const t = a.dataset.gat; setTimeout(() => { const b = document.querySelector('main [data-gat="' + t + '"]'); const z = b && (b.closest('nav, [role="tablist"], .seg') || b); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400);
+  });
   // Recordar qué grupos abre o cierra ander (el resto de módulos repinta el menú a menudo).
   document.addEventListener('click', e => {
     const s = e.target.closest && e.target.closest('details.nav-g > summary'); if (!s) return;
@@ -79,6 +93,6 @@
   }, true);
 
   const st = document.createElement('style');
-  st.textContent = 'aside.rail details.nav-g>summary{letter-spacing:.06em}aside.rail details.nav-g+details.nav-g{margin-top:4px}';
+  st.textContent = 'aside.rail details.nav-g>summary{letter-spacing:.06em}aside.rail details.nav-g+details.nav-g{margin-top:4px}aside.rail a.nav-sub{padding-left:46px!important;min-height:34px;font-size:14px}aside.rail a.nav-sub .mt b{font-weight:500}';
   document.head.appendChild(st);
 })();
