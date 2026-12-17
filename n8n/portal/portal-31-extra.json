@@ -1,0 +1,477 @@
+{
+ "name": "Portal abweb · 31 Extra (firma, seguridad, AVV, Änderungswünsche)",
+ "nodes": [
+  {
+   "parameters": {
+    "inputSource": "passthrough"
+   },
+   "id": "bdc352f8-dbf6-46c5-b4c4-9b87b9fe8b10",
+   "name": "Desde 00 Entrada",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "authentication": "oAuth2",
+    "resource": "sheet",
+    "operation": "read",
+    "documentId": {
+     "__rl": true,
+     "value": "1kceSST0_XMGVVaYwp3iui9891nNq-dfHf79LTOJvRhU",
+     "mode": "id"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Extra"
+    },
+    "filtersUI": {},
+    "combineFilters": "AND",
+    "options": {}
+   },
+   "id": "870b9658-d62c-4a96-808e-cec3e105e3d0",
+   "name": "Leer Extra",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    220,
+    300
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "authentication": "oAuth2",
+    "resource": "sheet",
+    "operation": "read",
+    "documentId": {
+     "__rl": true,
+     "value": "1kceSST0_XMGVVaYwp3iui9891nNq-dfHf79LTOJvRhU",
+     "mode": "id"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Accesos"
+    },
+    "filtersUI": {},
+    "combineFilters": "AND",
+    "options": {}
+   },
+   "id": "8ac6b012-604f-4e19-80cc-b397056e42bd",
+   "name": "Leer accesos",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    440,
+    300
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "authentication": "oAuth2",
+    "resource": "sheet",
+    "operation": "read",
+    "documentId": {
+     "__rl": true,
+     "value": "1kceSST0_XMGVVaYwp3iui9891nNq-dfHf79LTOJvRhU",
+     "mode": "id"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Usuarios"
+    },
+    "filtersUI": {},
+    "combineFilters": "AND",
+    "options": {}
+   },
+   "id": "b4a9c6dc-56c8-4edf-af8a-9274fa47c89d",
+   "name": "Leer usuarios",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    660,
+    300
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "// Portal abweb · 31 Extra · «Decidir»\n// Recibe de 00 Entrada: { accion, cliente, usuario, datos } (sesión ya comprobada; las admin.* solo llegan si es admin).\n// Acciones: angebote.firmar · sicherheit.ver · sicherheit.2fa · sicherheit.abmelden · avv.annehmen\n//           wuensche.listar · wuensche.crear · admin.wuensche · admin.wunsch · admin.stunden\n// Guarda en la pestaña «Extra» (clave | json | actualizado), una fila por cosa: firma:<id>, sec:<cliente>, wue:<cliente>, stunden.\n// Misma lógica que X31() del portal de prueba (admin.html), con datos reales en vez de los de ejemplo.\nconst j = $('Desde 00 Entrada').first().json;\nconst accion = String(j.accion || ''), d = (j.datos && typeof j.datos === 'object') ? j.datos : {};\nconst cli = j.cliente || {}, cid = String(cli.id || ''), yo = String(typeof j.usuario === 'string' ? j.usuario : (j.usuario || {}).email || '');\nconst esAdmin = accion.startsWith('admin.');\nconst filas0 = $('Leer Extra').all().map(i => i.json).filter(f => f && f.clave);\nconst usuarios = $('Leer usuarios').all().map(i => i.json).filter(u => u && u.email);\nconst accesos = $('Leer accesos').all().map(i => i.json).filter(a => a && a.email);\nconst P = s => { try { return JSON.parse(s); } catch (e) { return null; } };\nconst db = { firmas: {}, sec: {}, wuensche: [], stunden: {} }, antes = {};\nfor (const f of filas0) {\n  antes[f.clave] = String(f.json || ''); const v = P(f.json); if (v == null) continue;\n  const [k, id] = String(f.clave).split(/:(.*)/s);\n  if (k === 'firma') db.firmas[id] = v; else if (k === 'sec') db.sec[id] = v; else if (k === 'wue' && Array.isArray(v)) db.wuensche.push(...v); else if (k === 'stunden') db.stunden = v;\n}\nconst ahora = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Berlin' }).slice(0, 16), mes = ahora.slice(0, 7);\nconst correos = [];\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst mail = (para, asunto, cuerpo) => { if (para) correos.push({ para, asunto, html: `<div style=\"font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.6;color:#17253a\">${esc(cuerpo).replace(/\\n/g, '<br>')}<p style=\"color:#64758b;font-size:13px\">abWeb solutions · Heilbronn</p></div>` }); return { para }; };\nconst txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').replace(/[\\u0000-\\u0009\\u000B-\\u001F\\u007F]/g, ' ').trim().slice(0, n);\nconst emailDe = c => { const u = usuarios.find(x => String(x.cliente_id) === String(c) && x.rol !== 'admin' && /^s/i.test(String(x.activo || ''))); return u ? u.email : ''; };\nconst horas = c => db.wuensche.filter(w => w.cliente_id === c && String(w.fecha).slice(0, 7) === mes).reduce((s, w) => s + (+w.horas || 0), 0);\nconst cupo = c => +(db.stunden[c] ?? 2);   // Básico: 2 h al mes incluidas\nconst bien = (codigo, respuesta) => ({ ok: true, status: 200, codigo, respuesta }), mal = (codigo, status = 400) => ({ ok: false, status, codigo, respuesta: {} });\nconst XA_AREAS = ['website', 'texte', 'auto', 'portal', 'sonst'], XA_EST = ['neu', 'in_arbeit', 'rueckfrage', 'erledigt'];\nconst secDe = c => db.sec[c] || (db.sec[c] = { avv: null });\n\nfunction decidir() {\n  if (accion === 'angebote.firmar') {\n    const nombre = txt(d.nombre, 100), id = txt(d.id, 60);\n    if (!id || (d.estado !== 'abgelehnt' && (nombre.length < 3 || !/^data:image\\/png;base64,/.test(d.firma || '') || !d.acepta))) return mal('campos_invalidos');\n    if (db.firmas[id]) return mal('estado_invalido', 409);\n    let firma = d.estado === 'abgelehnt' ? '' : String(d.firma || '');\n    if (firma.length > 45000) return mal('firma_grande');   // una celda de Google Sheets admite 50 000 caracteres\n    db.firmas[id] = { estado: d.estado === 'abgelehnt' ? 'abgelehnt' : 'angenommen', nombre, firma, motivo: txt(d.motivo, 500), fecha: ahora, hash: txt(d.hash, 64), cliente_id: cid, por: yo };\n    const f = db.firmas[id], c = mail(yo, (f.estado === 'angenommen' ? 'Angebot angenommen: ' : 'Angebot abgelehnt: ') + id,\n      `${nombre || 'Ihr Kunde'} hat das Angebot ${id} am ${ahora} online ${f.estado === 'angenommen' ? 'angenommen und unterschrieben' : 'abgelehnt'}.${f.motivo ? '\\nGrund: ' + f.motivo : ''}`);\n    return bien('firmado', { ...f, correo: c });\n  }\n  if (accion === 'sicherheit.ver') {\n    const log = accesos.filter(a => String(a.email).toLowerCase() === yo.toLowerCase() && ['login', 'codigo'].includes(a.evento)).slice(-20).reverse()\n      .map(a => ({ f: String(a.fecha).replace('T', ' ').slice(0, 16), dev: '', ip: '', r: a.resultado === 'dentro' ? 'ok' : (a.evento === 'codigo' ? 'code' : (/credenciales|incorrecto/.test(a.resultado) ? 'fail' : 'ok')) }));\n    return bien('sicherheit', { dosfa: true, avv: secDe(cid).avv, log });   // el código por email ya es obligatorio para todos (03 Acceso)\n  }\n  if (accion === 'sicherheit.2fa') return bien('guardado', { dosfa: true, siempre: true });\n  if (accion === 'sicherheit.abmelden') return mal('cambiar_clave', 409);   // cerrar todas las sesiones = cambiar la contraseña (las sesiones llevan parte de su huella)\n  if (accion === 'avv.annehmen') {\n    const s = secDe(cid), nombre = txt(d.nombre, 100); if (nombre.length < 3 || !d.acepta) return mal('campos_invalidos');\n    s.avv = { fecha: ahora, nombre, version: '2026-12', por: yo };\n    const c = mail(yo, 'Ihr AVV mit abWeb', `Der Vertrag zur Auftragsverarbeitung (Version 2026-12) wurde am ${ahora} von ${nombre} abgeschlossen. Sie können ihn jederzeit im Portal herunterladen.`);\n    mail('info@abwebsolutions.cloud', `AVV abgeschlossen: ${cli.nombre || cid}`, `${nombre} (${yo}) hat am ${ahora} den AVV abgeschlossen.`);\n    return bien('guardado', { avv: s.avv, correo: c });\n  }\n  if (accion === 'wuensche.listar') return bien('wuensche', { wuensche: db.wuensche.filter(w => w.cliente_id === cid), horas: horas(cid), cupo: cupo(cid) });\n  if (accion === 'wuensche.crear') {\n    const titulo = txt(d.titulo, 120), desc = txt(d.desc, 3000); if (titulo.length < 3 || !XA_AREAS.includes(d.area)) return mal('campos_invalidos');\n    const w = { id: 'W-' + Date.now().toString(36).toUpperCase(), cliente_id: cid, fecha: ahora, titulo, area: d.area, desc, dringend: !!d.dringend, estado: 'neu', horas: 0, respuesta: '', actualizado: ahora, por: yo };\n    db.wuensche.unshift(w);\n    mail('info@abwebsolutions.cloud', `${w.dringend ? '[DRINGEND] ' : ''}Neuer Änderungswunsch ${w.id} von ${cli.nombre || cid}`, `${titulo}\\nBereich: ${d.area}\\nVon: ${yo}\\n\\n${desc}`);\n    return bien('creado', { id: w.id });\n  }\n  if (!esAdmin) return mal('accion_desconocida');\n  if (accion === 'admin.wuensche') return bien('wuensche', { wuensche: db.wuensche, stunden: db.stunden, horas: Object.fromEntries([...new Set(db.wuensche.map(w => w.cliente_id))].map(c => [c, horas(c)])) });\n  if (accion === 'admin.wunsch') {\n    const w = db.wuensche.find(x => x.id === d.id); if (!w) return mal('no_encontrado', 404); if (d.estado && !XA_EST.includes(d.estado)) return mal('campos_invalidos');\n    const h = +String(d.horas_mas || 0).replace(',', '.'); if (!(h >= 0 && h <= 40)) return mal('campos_invalidos');\n    if (d.estado) w.estado = d.estado; w.horas = Math.round(((+w.horas || 0) + h) * 100) / 100;\n    if (d.respuesta != null && txt(d.respuesta, 2000)) w.respuesta = txt(d.respuesta, 2000); w.actualizado = ahora;\n    const c = mail(emailDe(w.cliente_id), `Ihr Änderungswunsch ${w.id}: ${({ neu: 'Neu', in_arbeit: 'In Arbeit', rueckfrage: 'Rückfrage', erledigt: 'Erledigt' })[w.estado]}`,\n      `${w.titulo}\\n\\n${w.respuesta || ''}\\n\\nVerbrauchte Stunden für diesen Wunsch: ${w.horas} h`);\n    return bien('guardado', { wunsch: w, correo: c });\n  }\n  if (accion === 'admin.stunden') { const n = +String(d.horas).replace(',', '.'); if (!d.cliente_id || !(n >= 0 && n <= 200)) return mal('campos_invalidos'); db.stunden[String(d.cliente_id)] = n; return bien('guardado', {}); }\n  return mal('accion_desconocida');\n}\nconst r = decidir();\n// Filas que han cambiado\nconst filas = [], now = new Date().toISOString();\nconst poner = (clave, v) => { const s = JSON.stringify(v); if (antes[clave] !== s) filas.push({ clave, json: s, actualizado: now }); };\nif (r.ok) {\n  Object.entries(db.firmas).forEach(([id, v]) => poner('firma:' + id, v));\n  Object.entries(db.sec).forEach(([c, v]) => poner('sec:' + c, v));\n  [...new Set(db.wuensche.map(w => w.cliente_id))].forEach(c => poner('wue:' + c, db.wuensche.filter(w => w.cliente_id === c)));\n  poner('stunden', db.stunden);\n}\nif (filas.some(f => f.json.length > 49000)) return [{ json: mal('demasiado_grande', 413) }];\nreturn [{ json: { ...r, filas: r.ok ? filas : [], correos: r.ok ? correos : [] } }];\n"
+   },
+   "id": "825bfcd8-4628-4cd3-b663-75600f577bab",
+   "name": "Decidir",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    880,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "const r = $('Decidir').first().json; return (r.filas || []).map(f => ({ json: f }));"
+   },
+   "id": "709cbad1-5128-498e-bbff-e85801e4d650",
+   "name": "Filas",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1100,
+    300
+   ],
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ !!$json[\"clave\"] }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "5e9f628f-7f91-4cf0-b2aa-81b2b37e9107",
+   "name": "¿Hay que guardar?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    1320,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "authentication": "oAuth2",
+    "resource": "sheet",
+    "operation": "appendOrUpdate",
+    "documentId": {
+     "__rl": true,
+     "value": "1kceSST0_XMGVVaYwp3iui9891nNq-dfHf79LTOJvRhU",
+     "mode": "id"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Extra"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "clave": "={{ $json['clave'] }}",
+      "json": "={{ $json['json'] }}",
+      "actualizado": "={{ $json['actualizado'] }}"
+     },
+     "matchingColumns": [
+      "clave"
+     ],
+     "schema": [
+      {
+       "id": "clave",
+       "displayName": "clave",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "json",
+       "displayName": "json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "actualizado",
+       "displayName": "actualizado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      }
+     ]
+    },
+    "options": {
+     "cellFormat": "RAW"
+    }
+   },
+   "id": "bfd17423-2954-4585-9813-43b7fcff44ba",
+   "name": "Guardar",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    1540,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "const r = $('Decidir').first().json; return (r.correos || []).map(m => ({ json: m }));"
+   },
+   "id": "e2bfc173-5dd9-447f-a8e6-fef30cd0b845",
+   "name": "Correos",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1760,
+    300
+   ],
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ !!$json.para }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "8129cd55-88d0-44a2-8ef4-9f335d52e4b9",
+   "name": "¿Hay email?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    1980,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "authentication": "oAuth2",
+    "resource": "message",
+    "operation": "send",
+    "sendTo": "={{ $json.para }}",
+    "subject": "={{ $json.asunto }}",
+    "emailType": "html",
+    "message": "={{ $json.html }}",
+    "options": {
+     "appendAttribution": false,
+     "senderName": "abWeb solutions",
+     "replyTo": "info@abwebsolutions.cloud"
+    }
+   },
+   "id": "c1273e91-f395-460c-a61a-79965fa22a41",
+   "name": "Enviar email",
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.1,
+   "position": [
+    2200,
+    200
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "const r = $('Decidir').first().json; return [{ json: { ok: !!r.ok, status: r.status || (r.ok ? 200 : 400), codigo: r.codigo, respuesta: r.respuesta || {} } }];"
+   },
+   "id": "38a1f3fa-cf41-4dc8-bfb3-4dd67b519ed3",
+   "name": "Respuesta",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2420,
+    300
+   ],
+   "executeOnce": true
+  }
+ ],
+ "connections": {
+  "Desde 00 Entrada": {
+   "main": [
+    [
+     {
+      "node": "Leer Extra",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer Extra": {
+   "main": [
+    [
+     {
+      "node": "Leer accesos",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer accesos": {
+   "main": [
+    [
+     {
+      "node": "Leer usuarios",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer usuarios": {
+   "main": [
+    [
+     {
+      "node": "Decidir",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Decidir": {
+   "main": [
+    [
+     {
+      "node": "Filas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Filas": {
+   "main": [
+    [
+     {
+      "node": "¿Hay que guardar?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Hay que guardar?": {
+   "main": [
+    [
+     {
+      "node": "Guardar",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Correos",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar": {
+   "main": [
+    [
+     {
+      "node": "Correos",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Correos": {
+   "main": [
+    [
+     {
+      "node": "¿Hay email?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Hay email?": {
+   "main": [
+    [
+     {
+      "node": "Enviar email",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Respuesta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Enviar email": {
+   "main": [
+    [
+     {
+      "node": "Respuesta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "callerPolicy": "workflowsFromSameOwner",
+  "availableInMCP": true,
+  "errorWorkflow": "6GvaAiAmVRKjRniO"
+ }
+}

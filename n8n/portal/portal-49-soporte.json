@@ -1,0 +1,597 @@
+{
+ "name": "Portal abweb · 49 Soporte (el cliente da y quita el acceso)",
+ "nodes": [
+  {
+   "parameters": {
+    "inputSource": "passthrough"
+   },
+   "id": "c79d6726-dd67-4286-a166-b04586f3dfa1",
+   "name": "Desde 00 Entrada",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "authentication": "oAuth2",
+    "resource": "sheet",
+    "operation": "read",
+    "documentId": {
+     "__rl": true,
+     "value": "1kceSST0_XMGVVaYwp3iui9891nNq-dfHf79LTOJvRhU",
+     "mode": "id"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Clientes"
+    },
+    "filtersUI": {},
+    "combineFilters": "AND",
+    "options": {}
+   },
+   "id": "26daae6e-5b00-4082-aba1-fb211168be7c",
+   "name": "Leer clientes",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    220,
+    300
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "// Portal abweb · 49 Soporte · «Decidir»\n// soporte.dar {horas: 1|24|72} · soporte.quitar · soporte.ver  → solo el cliente (jefe); el admin no puede darse acceso a sí mismo.\n// admin.entregado {cliente_id, fecha?}  → abWeb marca el servicio como entregado (desde ese día «ver como» necesita permiso del cliente).\n// Escribe en la hoja Clientes las columnas soporte_hasta y entregado (las demás no se tocan) y apunta en Historial.\nconst j = $('Desde 00 Entrada').first().json;\nconst accion = String(j.accion || ''), d = (j.datos && typeof j.datos === 'object') ? j.datos : {};\nconst yo = String(typeof j.usuario === 'string' ? j.usuario : (j.usuario || {}).email || '');\nconst clientes = $('Leer clientes').all().map(i => i.json).filter(c => c && c.cliente_id);\nconst mal = (codigo, status = 400) => [{ json: { ok: false, status, codigo, respuesta: {} } }];\nconst ok = (codigo, respuesta, fila, texto, cid) => [{ json: { ok: true, status: 200, codigo, respuesta, filas: fila ? [fila] : [], correos: [],\n  historial: texto ? { id: 'H-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase(), fecha: new Date().toISOString(), cliente_id: cid, lead_id: '', tipo: 'soporte', texto, autor: yo } : null } }];\nconst esAdmin = accion.startsWith('admin.');\nconst cid = esAdmin ? String(d.cliente_id || '') : String((j.cliente || {}).id || '');\nconst c = clientes.find(x => String(x.cliente_id) === cid);\nif (!c) return mal('cliente_desconocido', 404);\nconst fila = (sop, ent) => ({ cliente_id: cid, soporte_hasta: sop, entregado: ent });\nconst sop0 = String(c.soporte_hasta || ''), ent0 = String(c.entregado || '');\nconst activo = (Date.parse(sop0) || 0) > Date.now();\nif (accion === 'soporte.ver') return ok('soporte', { soporte_hasta: activo ? sop0 : '', entregado: ent0 });\nif (accion === 'soporte.dar') {\n  const h = Number(d.horas); if (![1, 24, 72].includes(h)) return mal('campos_invalidos');\n  const hasta = new Date(Date.now() + h * 3600e3).toISOString();\n  return ok('soporte_dado', { soporte_hasta: hasta }, fila(hasta, ent0), `Acceso a abWeb permitido (${h} h)`, cid);\n}\nif (accion === 'soporte.quitar') return ok('soporte_quitado', { soporte_hasta: '' }, fila('', ent0), 'Acceso a abWeb quitado', cid);\nif (accion === 'admin.entregado') {\n  const f = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(d.fecha || '')) ? String(d.fecha) : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });\n  return ok('entregado', { entregado: f }, fila(sop0, f), `Servicio entregado (${f})`, cid);\n}\nreturn mal('accion_desconocida');\n"
+   },
+   "id": "a0a9936f-018c-43c6-84fd-841da1392e64",
+   "name": "Decidir",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "const r = $('Decidir').first().json; return r.ok && r.historial ? [{ json: r.historial }] : [];"
+   },
+   "id": "a36d9b10-3272-436e-8e66-a444d859be76",
+   "name": "Fila historial",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    300
+   ],
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ !!$json.cliente_id }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "191ea44d-8cd9-4e48-9ecd-e6a5ab162113",
+   "name": "¿Historial?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    880,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "authentication": "oAuth2",
+    "resource": "sheet",
+    "operation": "append",
+    "documentId": {
+     "__rl": true,
+     "value": "1kceSST0_XMGVVaYwp3iui9891nNq-dfHf79LTOJvRhU",
+     "mode": "id"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Historial"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "id": "={{ $json['id'] }}",
+      "fecha": "={{ $json['fecha'] }}",
+      "cliente_id": "={{ $json['cliente_id'] }}",
+      "lead_id": "={{ $json['lead_id'] }}",
+      "tipo": "={{ $json['tipo'] }}",
+      "texto": "={{ $json['texto'] }}",
+      "autor": "={{ $json['autor'] }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "id",
+       "displayName": "id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "fecha",
+       "displayName": "fecha",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "cliente_id",
+       "displayName": "cliente_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "lead_id",
+       "displayName": "lead_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "tipo",
+       "displayName": "tipo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "texto",
+       "displayName": "texto",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "autor",
+       "displayName": "autor",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      }
+     ]
+    },
+    "options": {
+     "cellFormat": "RAW"
+    }
+   },
+   "id": "1aafb844-8b97-4241-a677-02a0a0917728",
+   "name": "Guardar historial",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    1100,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "const r = $('Decidir').first().json; return (r.filas || []).map(f => ({ json: f }));"
+   },
+   "id": "fc376065-6cc0-44f1-a23e-5b246998a858",
+   "name": "Filas",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1320,
+    300
+   ],
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ !!$json[\"cliente_id\"] }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "1ba9a5de-5dc8-4bde-b11f-2aeae03042f1",
+   "name": "¿Hay que guardar?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    1540,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "authentication": "oAuth2",
+    "resource": "sheet",
+    "operation": "appendOrUpdate",
+    "documentId": {
+     "__rl": true,
+     "value": "1kceSST0_XMGVVaYwp3iui9891nNq-dfHf79LTOJvRhU",
+     "mode": "id"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "Clientes"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "cliente_id": "={{ $json['cliente_id'] }}",
+      "soporte_hasta": "={{ $json['soporte_hasta'] }}",
+      "entregado": "={{ $json['entregado'] }}"
+     },
+     "matchingColumns": [
+      "cliente_id"
+     ],
+     "schema": [
+      {
+       "id": "cliente_id",
+       "displayName": "cliente_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "soporte_hasta",
+       "displayName": "soporte_hasta",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "entregado",
+       "displayName": "entregado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      }
+     ]
+    },
+    "options": {
+     "cellFormat": "RAW"
+    }
+   },
+   "id": "80b58382-c9ce-4ad8-b9ac-87a609ae2bd9",
+   "name": "Guardar",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    1760,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "const r = $('Decidir').first().json; return (r.correos || []).map(m => ({ json: m }));"
+   },
+   "id": "70ec4094-caf7-446a-ab77-898a9ac354a0",
+   "name": "Correos",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1980,
+    300
+   ],
+   "alwaysOutputData": true
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ !!$json.para }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "b7e1c9b1-9fef-40ef-93b6-f33ee4037be9",
+   "name": "¿Hay email?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    2200,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "authentication": "oAuth2",
+    "resource": "message",
+    "operation": "send",
+    "sendTo": "={{ $json.para }}",
+    "subject": "={{ $json.asunto }}",
+    "emailType": "html",
+    "message": "={{ $json.html }}",
+    "options": {
+     "appendAttribution": false,
+     "senderName": "abWeb solutions",
+     "replyTo": "info@abwebsolutions.cloud"
+    }
+   },
+   "id": "f46e7844-8939-471d-97e6-850cf7a66e40",
+   "name": "Enviar email",
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.1,
+   "position": [
+    2420,
+    200
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "const r = $('Decidir').first().json; return [{ json: { ok: !!r.ok, status: r.status || (r.ok ? 200 : 400), codigo: r.codigo, respuesta: r.respuesta || {} } }];"
+   },
+   "id": "181f0fb7-792c-436b-b37f-73aabc39cfef",
+   "name": "Respuesta",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2640,
+    300
+   ],
+   "executeOnce": true
+  }
+ ],
+ "connections": {
+  "Desde 00 Entrada": {
+   "main": [
+    [
+     {
+      "node": "Leer clientes",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer clientes": {
+   "main": [
+    [
+     {
+      "node": "Decidir",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Decidir": {
+   "main": [
+    [
+     {
+      "node": "Fila historial",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fila historial": {
+   "main": [
+    [
+     {
+      "node": "¿Historial?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Historial?": {
+   "main": [
+    [
+     {
+      "node": "Guardar historial",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Filas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar historial": {
+   "main": [
+    [
+     {
+      "node": "Filas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Filas": {
+   "main": [
+    [
+     {
+      "node": "¿Hay que guardar?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Hay que guardar?": {
+   "main": [
+    [
+     {
+      "node": "Guardar",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Correos",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar": {
+   "main": [
+    [
+     {
+      "node": "Correos",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Correos": {
+   "main": [
+    [
+     {
+      "node": "¿Hay email?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Hay email?": {
+   "main": [
+    [
+     {
+      "node": "Enviar email",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Respuesta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Enviar email": {
+   "main": [
+    [
+     {
+      "node": "Respuesta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "callerPolicy": "workflowsFromSameOwner",
+  "availableInMCP": true,
+  "errorWorkflow": "6GvaAiAmVRKjRniO"
+ }
+}
