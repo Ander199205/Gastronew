@@ -44,25 +44,5 @@
   };
   if (typeof salir === 'function') { const prevSalir = salir; salir = function () { store.set('prueba-personal', null); return prevSalir.apply(this, arguments); }; }
 
-  // Lo que ve: solo su app (y su cuenta)
-  const miApp = () => { const u = S.perfil && S.perfil.usuario; if (!u || !u.pid) return null; const f = buscar(String(u.email).toLowerCase()); return f && f.r.app ? f : null; };
-  function pagina(f) {
-    const a = f.r.app, nombre = ((S.perfil.cliente || {}).nombre || '');
-    const src = 'gastro-app/index.html?vista=' + a + '&nombre=' + encodeURIComponent(nombre) + '&persona=' + encodeURIComponent(f.p.name);
-    return `<div class="head"><div><h1>${L3('Deine App', 'Tu app', 'Your app')}: ${E(APPS[a][typeof lang !== 'undefined' && APPS[a][lang] ? lang : 'de'])}</h1><p class="sub">${L3('Hallo ' + f.p.name + '! Hier arbeitest du. Umsätze, Gäste und Einstellungen sieht nur dein Chef.', '¡Hola ' + f.p.name + '! Aquí trabajas. Las ventas, los clientes y los ajustes solo los ve tu jefe.', 'Hi ' + f.p.name + '! This is where you work. Sales, guests and settings are only seen by your boss.')}</p></div></div>
-      <section class="panel"><div class="gaframe${a === 'kellner' ? ' phone' : ''} pl-frame"><iframe src="${E(src)}" title="${E(L3('Deine App', 'Tu app', 'Your app'))}"></iframe></div></section>`;
-  }
-  const RAIL = () => `<aside class="rail pl-rail" aria-label="${E(L3('Menü', 'Menú', 'Menu'))}"><nav><div class="mgin"><a href="#/meineapp"${S.view === 'meineapp' ? ' aria-current="page"' : ''}><span class="mt"><b>${L3('Meine App', 'Mi app', 'My app')}</b></span></a><a href="#/account"${S.view === 'account' ? ' aria-current="page"' : ''}><span class="mt"><b>${L3('Mein Konto', 'Mi cuenta', 'My account')}</b></span></a><a href="#" data-act="logout"><span class="mt"><b>${L3('Abmelden', 'Salir', 'Log out')}</b></span></a></div></nav></aside>`;
-  const prevVP = viewPortal;
-  viewPortal = function () {
-    const f = miApp(); if (!f) return prevVP.apply(this, arguments);
-    if (S.view === 'account') { const h = prevVP.apply(this, arguments); return h.replace(/<aside class="rail"[\s\S]*?<\/aside>/, RAIL()); }
-    return `<div class="shell">${RAIL()}<main class="main"><div class="wrap">${pagina(f)}</div></main></div>`;
-  };
-  const prevR = render;
-  render = function () { const f = miApp(); if (f && S.view !== 'account') { S.view = 'meineapp'; if (location.hash !== '#/meineapp') try { history.replaceState(null, '', '#/meineapp'); } catch (_) {} } return prevR.apply(this, arguments); };
-  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('aside.rail [data-act="logout"]'); if (a && miApp()) { e.preventDefault(); if (typeof salir === 'function') salir(); } });
-  const st = document.createElement('style');
-  st.textContent = '.pl-rail .mgin{display:flex;flex-direction:column;gap:4px;padding:12px}.pl-rail .mgin a{padding:10px 12px;border-radius:10px;text-decoration:none}@media(max-width:900px){.pl-rail{display:none!important}}.pl-frame{padding:12px}.pl-frame iframe{display:block;width:100%;height:min(820px,calc(100vh - 200px));min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff}.pl-frame.phone iframe{max-width:420px;margin:0 auto}';
-  document.head.appendChild(st);
+  // Lo que ven: formato fijo del empleado en mt.js (Mein Tag, Meine Arbeit con su app, Datei, Chef, Anträge)
 })();
