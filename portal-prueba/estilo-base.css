@@ -1,0 +1,45 @@
+/* abWeb Portal · estilo base (17-12)
+   Se carga el último. No quita nada: solo unifica medidas y arregla
+   contraste, letra mínima y tamaño de toque. Los módulos nuevos usan
+   estas variables en vez de números sueltos. */
+:root{
+  /* 7 tamaños de letra */
+  --t-xs:12px; --t-s:13px; --t-m:15px; --t-l:17px; --t-xl:20px; --t-2xl:26px; --t-3xl:34px;
+  /* 8 espacios */
+  --e-1:4px; --e-2:8px; --e-3:12px; --e-4:16px; --e-5:20px; --e-6:24px; --e-7:32px; --e-8:48px;
+  /* 3 radios */
+  --r-s:8px; --r-m:12px; --r-l:16px;
+  /* acción principal: blanco sobre este azul = 5,2:1 (antes 3,9:1) */
+  --accion:#1f6ae6; --accion-hover:#1858c4;
+  --toque:44px;
+  --foco:0 0 0 3px rgba(94,160,255,.55);
+}
+[data-theme="light"]{ --accion:#0868d8; --accion-hover:#0656b4; --foco:0 0 0 3px rgba(8,104,216,.35); }
+
+/* Botón principal legible */
+.btn.primary{background:var(--accion);border-color:var(--accion);color:#fff}
+.btn.primary:hover{background:var(--accion-hover);border-color:var(--accion-hover)}
+
+/* Botones con radio común */
+.btn{border-radius:var(--r-m)}
+.btn.small{border-radius:var(--r-s)}
+
+/* Foco visible con teclado en todo el portal */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:none;box-shadow:var(--foco)}
+
+/* Letra mínima 12 px en textos de lectura (antes 10–11,5 px).
+   Se dejan igual los numeritos dentro de círculos y los ejes de gráficos. */
+.logo .tag,.nav-group,.phase,.chip,.lock,.ico,
+.lg2 small,.agenda .dt small,.feed small,.kpi .s,
+.cpbld small,.cpday small,.c4kpis span,.c4bars span,.c4act small,.c4foot,
+.os2tag button,.os2tabs em,.os2can,.os2rt .os2tag,.os2fb em,.os3cat,.os4lg em,.os5tabs em,.os6pp,.os7t th,
+.dp4chip,.dzi,.dzb{font-size:var(--t-xs)}
+
+/* En pantallas táctiles, todo lo que se pulsa mide al menos 44 px */
+@media (pointer:coarse){
+  .btn,.btn.small,.rail .nav a,select,input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:var(--toque)}
+  input[type=checkbox],input[type=radio]{width:20px;height:20px}
+}
+
+/* Respeta a quien pide menos movimiento */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
