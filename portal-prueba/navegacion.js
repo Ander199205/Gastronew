@@ -64,16 +64,20 @@ article.o10c.nav-sigue{outline:3px solid #C7F36B;outline-offset:3px;box-shadow:0
 
   function antes(id) {
     if (!id || typeof o10DB !== 'function') return;
+    if (sigue && sigue.id === id && Date.now() - sigue.t0 < 1500) return;
     const x = o10DB().L.find(y => y.id === id);
-    if (x) sigue = { id, f: x.f, hasta: Date.now() + 8000, nuevo: true, scroll: true };
+    if (x) sigue = { id, f: x.f, hasta: Date.now() + 8000, nuevo: true, scroll: true, t0: Date.now() };
   }
-  document.addEventListener('click', e => {
+  window.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-o10a]');
     if (b) { antes(b.dataset.id); return; }
     const fl = e.target.closest && e.target.closest('[data-o10fil]');
     if (fl) { sigue = null; setTimeout(guardaFil, 0); }
   }, true);
-  document.addEventListener('submit', e => {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => window.addEventListener(ev, e => {
+    const b = e.target.closest && e.target.closest('[data-o10a]'); if (b) antes(b.dataset.id);
+  }, true));
+  window.addEventListener('submit', e => {
     const f = e.target;
     if (f.matches && f.matches('[data-o10call]')) antes(f.dataset.o10call);
     else if (f.matches && f.matches('[data-o10pres]')) antes(f.dataset.o10pres);
@@ -86,8 +90,8 @@ article.o10c.nav-sigue{outline:3px solid #C7F36B;outline-offset:3px;box-shadow:0
     if (!x) return false;
     const fil = S.o10Fil || 0;
     const visible = fil === -1 ? !x.f : fil ? x.f === fil : x.f > 0 && x.f < 6;
-    if (sigue.nuevo && x.f !== sigue.f && !visible && x.f > 0) {
-      sigue.nuevo = false; S.o10Fil = x.f; guardaFil(); render(); return true; // render vuelve a llamar a decorar/seguir
+    if (!sigue.cambiado && x.f !== sigue.f && !visible && x.f > 0) {
+      sigue.cambiado = true; S.o10Fil = x.f; guardaFil(); render(); return true; // render vuelve a llamar a decorar/seguir
     }
     const card = document.getElementById('o10-' + (typeof o10E === 'function' ? o10E(x.id) : x.id));
     if (!card) return false;
@@ -96,8 +100,8 @@ article.o10c.nav-sigue{outline:3px solid #C7F36B;outline-offset:3px;box-shadow:0
       const h = card.querySelector('b, h3, h4, strong');
       if (h) { const t = document.createElement('span'); t.className = 'nav-sigue-tag'; t.textContent = T('Nächster Schritt', 'Siguiente paso', 'Next step'); h.after(t); }
     }
-    if (sigue.scroll) {
-      sigue.scroll = false; sigue.nuevo = false;
+    if (sigue.scroll && x.f !== sigue.f) {
+      sigue.scroll = false;
       setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
     }
     return false;
