@@ -22,7 +22,7 @@
     ['visib', T('Sichtbarkeit', 'Visibilidad', 'Visibility'), ['bewertungen', 'seo', 'web']],
     ['trabajo', T('Arbeit & Planung', 'Trabajo y agenda', 'Work & planning'), ['kalender', 'termine', 'projekte', 'erinnerungen', 'dienstplan']],
     ['dinero', T('Geld & Einkauf', 'Dinero y compras', 'Money & purchasing'), ['finanzen', 'belege', 'lieferanten']],
-    ['equipo', T('Team', 'Equipo', 'Team'), ['teambox', 'team', 'personal', 'vertraege']],
+    ['equipo', T('Team', 'Equipo', 'Team'), ['teambox', 'team', 'links', 'personal', 'vertraege']],
     ['cuenta', T('Konto & abWeb', 'Cuenta y abWeb', 'Account & abWeb'), ['docs', 'leistungen', 'wuensche', 'adresse', 'verbindungen', 'sicherheit', 'account', 'kontakt']],
   ];
   const resto = () => T('Mehr', 'Más', 'More');
