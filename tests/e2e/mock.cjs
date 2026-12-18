@@ -125,6 +125,13 @@ const rpc = {
   admin_set_restaurant(a) { const r = db.restaurants.find(r => r.id === a.p_restaurant); if (a.p_plan) r.plan = a.p_plan; if (a.p_active !== null && a.p_active !== undefined) r.active = a.p_active; return null; },
   owner_grant_support(a) { const x = db.restaurant_access.find(r => r.restaurant_id === a.p_restaurant); if (!x.handed_over_at) throw new Error('not_handed_over'); x.support_until = new Date(Date.now() + (a.p_hours || 24) * 3600e3).toISOString(); db.access_log.push({ id: seq++, restaurant_id: a.p_restaurant, at: now(), action: 'support_granted', detail: x.support_until.slice(0, 16).replace('T', ' ') }); return x.support_until; },
   owner_revoke_support(a) { db.restaurant_access.find(r => r.restaurant_id === a.p_restaurant).support_until = null; db.access_log.push({ id: seq++, restaurant_id: a.p_restaurant, at: now(), action: 'support_revoked', detail: null }); return null; },
+  // Como la migración 10: admin de plataforma → admin; personal → su rol; si no, nadie.
+  portal_whoami() {
+    if (db.platform_admins.some(x => x.user_id === current.id)) return { kind: 'admin' };
+    const st = db.staff.find(x => x.user_id === current.id && x.active !== false);
+    if (st) return { kind: st.role === 'owner' ? 'owner' : st.role, restaurant_id: st.restaurant_id };
+    return { kind: 'none' };
+  },
   staff_set_sold_out(a) { db.menu_items.find(i => i.id === a.p_item).sold_out = a.p_sold_out; return null; },
 };
 function b64(o) { return Buffer.from(JSON.stringify(o)).toString('base64url'); }
