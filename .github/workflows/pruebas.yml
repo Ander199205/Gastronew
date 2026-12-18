@@ -1,0 +1,56 @@
+# Pruebas automáticas en cada PR y en main. No publica nada ni toca Supabase en vivo.
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  app:
+    name: App Gastro (build + e2e)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: cp .env.example .env
+      - run: npm run build
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: e2e (Supabase simulado)
+        run: |
+          npx vite preview --port 4173 &
+          for i in $(seq 30); do curl -sf http://localhost:4173 >/dev/null && break; sleep 1; done
+          npm run test:e2e
+  prototipo:
+    name: Portal de prueba (rangos, marca, servicios)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --prefix /tmp/pw playwright && npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Pruebas
+        working-directory: portal-prueba
+        env: { NODE_PATH: /tmp/pw/node_modules }
+        run: |
+          python3 -m http.server 8765 &
+          sleep 2
+          for t in rangos marca marca-admin servicios-cfg; do echo "== $t"; node pruebas/$t.cjs; done
+  sql:
+    name: Migraciones en Postgres local
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env: { PGHOST: localhost, PGPORT: 5432, PGUSER: postgres, PGPASSWORD: postgres }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Aplicar migraciones y pruebas SQL
+        run: bash supabase/tests/run-local.sh
