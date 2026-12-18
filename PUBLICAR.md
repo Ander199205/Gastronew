@@ -56,7 +56,7 @@ Dentro de cada carpeta tiene que quedar `index.html`, `.htaccess`, etc., **no** 
 ## 4. Formularios (n8n)
 
 La web principal ya manda sus formularios a tus workflows `abweb-contacto` y `abweb-check`; no hay que cambiar nada.
-El workflow `n8n/gastro-anfrage.json` era el de la antigua web de venta: ya no hace falta. Si lo tienes activo, déjalo (acepta los dos dominios) o desactívalo.
+El workflow `n8n/gastro/gastro-anfrage.json` era el de la antigua web de venta: ya no hace falta. Si lo tienes activo, déjalo (acepta los dos dominios) o desactívalo.
 
 ## 5. Probar
 

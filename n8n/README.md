@@ -1,58 +1,31 @@
-# Formulario de la web → n8n
+# n8n · inventario único
 
-El formulario de `gastro.abwebsolutions.cloud/kontakt` envía las solicitudes a:
+Regla: **un flujo = un archivo aquí**. Antes de crear un flujo nuevo, mira esta tabla: si ya hay uno que hace lo mismo, se amplía ese.
+Contrato de los subflujos del portal (todos pasan por `00 Entrada`):
+entrada `{accion, cliente, usuario, datos}` → salida `{ok, status, codigo, respuesta}`.
+Una acción nueva = una línea en la tabla `ACCIONES` del nodo «Validar sesión» de `00 Entrada`.
 
-```
-https://n8n.srv1235017.hstgr.cloud/webhook/gastro-anfrage
-```
+## Flujos en vivo (comprobado con el conector n8n el 18-12-2026)
 
-(está en `web/.env.example` como `VITE_FORM_ENDPOINT`; la web lo lleva dentro al construirla).
+| ID n8n | Nombre | Activo | Copia en el repo |
+|---|---|---|---|
+| EQ36T3f57CNWjr61 | Portal abweb · 00 Entrada (router, sesión, ACCIONES) | sí | falta (exportar) |
+| OzU8vn7uUn5XAA8H | Portal abweb · 03 Acceso (login con código) | sí | falta |
+| nsGOV8Un7VStsBVr | Portal abweb · 01 Angebot | sí | falta |
+| ed7G1rad2iE4jxFe | Portal abweb · 04 Admin | sí | falta |
+| eXQ0gUF7al0VpzhZ | Portal abweb · 31 Extra | sí | `portal/portal-31-extra.json` |
+| ql6Xe8RaEv8Tx0U2 | Portal abweb · 49 Soporte | sí | `portal/portal-49-soporte.json` |
+| oE9U4U6KX30rtqnM | Portal abweb · 50 Mail & Dokument (Marke) | sí | `portal/portal-50-mail-marke.json` |
+| mkA85MxgBq1113QA | abweb-contacto · v2 (formulario web) | sí | falta |
+| sMEuPoXHNIH8YELV | abweb · 02 Seguimiento de contactos | sí | falta |
+| FYgDVyYcrthB3aWX | abweb · 03 Vigilancia de la web | sí | falta |
+| IAtccqEAMtVI1yta | Be-keen Blog | sí | falta |
+| — | gastro-anfrage (antigua web de venta) | ? | `gastro/gastro-anfrage.json` |
 
-## Qué envía la web
+## Existen pero el conector no los ve (abrirlos en n8n › Settings › Available in MCP)
+05 Preparar Angebot, 20 Termine, Belege v1, 24 Dienstplan v4, y los demás subflujos de `ACCIONES`.
+Hasta verlos no se pueden auditar ni pasar a Supabase.
 
-Un `POST` con `Content-Type: application/json`:
-
-```json
-{
-  "name": "Lucía García",
-  "restaurant": "Casa Lucía",
-  "email": "lucia@example.de",
-  "phone": "+49 7131 000000",
-  "paket": "pilot",
-  "message": "60 Plätze, viele Gäste aus dem Ausland",
-  "consent": "on",
-  "website": "",
-  "quelle": "gastro.abwebsolutions.cloud",
-  "zeit": "2026-12-03T14:00:00.000Z"
-}
-```
-
-| Campo | Obligatorio | Qué es |
-|---|---|---|
-| `name` | sí | Nombre de la persona |
-| `restaurant` | sí | Nombre del restaurante |
-| `email` | sí | E-mail (la web ya comprueba el formato) |
-| `phone` | no | Teléfono |
-| `paket` | no | `pilot`, `basic`, `pro` o `demnaechst` |
-| `message` | no | Texto libre |
-| `consent` | sí | `"on"` si marcó la casilla de Datenschutz |
-| `website` | — | Trampa para robots: una persona lo deja vacío. Si viene lleno, no se envía nada |
-| `quelle` | — | Dominio de la web (sale de `dominios.json`) |
-| `zeit` | — | Fecha y hora del envío (ISO) |
-
-La web espera una respuesta 2xx. Si no llega, muestra al cliente el teléfono y el e-mail.
-
-## Workflow `gastro-anfrage.json`
-
-Webhook → «Prüfen und vorbereiten» (comprueba campos y trampa, limpia el HTML) → «Gültig?» →
-e-mail a info@abwebsolutions.cloud (con «Responder a» = cliente) → confirmación al cliente en alemán («du») → respuesta `{"ok": true}`.
-Si algo falla la comprobación, responde 400 y no envía ningún e-mail.
-
-Para usarlo:
-1. En n8n: *Workflows → Import from File* → `n8n/gastro-anfrage.json`.
-2. En los dos nodos de e-mail, cambia la credencial «SMTP … (BITTE AUSWÄHLEN)» por tu cuenta SMTP de info@abwebsolutions.cloud (Hostinger: `smtp.hostinger.com`, puerto 465, SSL).
-3. En el nodo «Webhook Formular», *Allowed Origins* ya está en `https://gastro.abwebsolutions.cloud`. Si cambias el dominio en `dominios.json`, cámbialo aquí también.
-4. Activa el workflow (interruptor *Active*). La URL de producción es la de arriba.
-5. Prueba: rellena el formulario en la web y mira que llegan los dos e-mails.
-
-n8n solo guarda las ejecuciones con error (`saveDataSuccessExecution: none`), para no acumular datos de clientes.
+## Carpetas
+- `portal/`: subflujos del abWeb Portal (instalación en `portal/LEEME.md`).
+- `gastro/`: formulario de la antigua web de Gastro.
