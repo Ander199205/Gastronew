@@ -965,7 +965,7 @@ const T_ = (() => {
 // ---------- AJUSTES ----------
 const AVISO_DIAS = 7;      // recordatorio de pago a los X días
 const PAUSA_DIAS = 14;     // a partir de aquí el panel propone pausar
-const HOJA = 'https://docs.google.com/spreadsheets/d/1kceSST0_XMGVVaYwp3iui9891nNq-dfHf79LTOJvRhU/edit';
+const HOJA = 'https://docs.google.com/spreadsheets/d/HOJA_ID_DE_EJEMPLO/edit';
 const PORTAL = 'https://portal.abwebsolutions.cloud';
 const SERVICIOS = ['anfragen', 'angebote', 'termine', 'belege', 'bewertungen', 'panel', 'web', 'dienstplan', 'telefon', 'seo', 'cc', 'finanz', 'gastro', 'einsatz', 'kasse'];
 const PRODUCTOS = ['Website Start · Pflege', 'Website + Anfragen', 'Website + KI-Assistent', 'Anfragen-Assistent', 'Telefon-Assistent', 'KI 24/7 Assistent', 'Termine & Bewertungen', 'Pflege der Website', 'Sichtbarkeit Start', 'Sichtbarkeit Plus', 'Sichtbarkeit Pro', 'abWeb Gastro Start', 'abWeb Gastro Service', 'abWeb Gastro Komplett', 'abWeb Gastro Pilotmonat', 'Büro-Autopilot', 'Sonstiges'];
@@ -1387,17 +1387,17 @@ document.addEventListener('click', e => {
   enviar(async () => { const j = await portal('anfragen.estado', { id, estado }); if (j.ok) { const r = (S.anf || []).find(x => x.id === id); if (r) r.estado = estado; toast(t('anfSaved')); render(); } else toast(errTxt(j.codigo)); });
 });
 
-// ===== PRUEBA: datos reales de la hoja «Portal abweb» (02/12/2026), compartidos entre admin.html y cliente.html =====
+// ===== PRUEBA: datos de ejemplo basados en la hoja «Portal abweb», compartidos entre admin.html y cliente.html =====
 // Nada sale de este navegador: ni hoja, ni n8n, ni emails. Los cambios se guardan en localStorage para poder probar
 // «el cliente pide algo → el admin lo ve». Botón «Reiniciar datos» en la página de inicio.
 (() => {
   const KEY = 'abweb-prueba-v1', MODO = DEMO_MODO, SES = 'prueba-' + MODO;
-  const ADMIN = { email: 'info@abwebsolutions.cloud', nombre: 'Ander' }, KEVIN = { email: 'info@bekeenservices.de', nombre: 'Kevin Lienerth' };
+  const ADMIN = { email: 'info@abwebsolutions.cloud', nombre: 'Ander' }, KEVIN = { email: 'info@bekeen-beispiel.de', nombre: 'Kevin Beispiel' };
   const semilla = () => ({
     clientes: [
       { cliente_id: 'abweb', nombre: 'abWeb solutions', servicios: 'anfragen,angebote,termine,belege,bewertungen,panel,web', estado: 'activo', web_url: 'https://abwebsolutions.cloud', idioma: 'es', alta: '2026-11-26', notas: 'Tu propia cuenta (admin). Einzelunternehmer, Kleinunternehmer § 19 UStG', contacto: 'Ander Bautista Martinez', email_factura: 'info@abwebsolutions.cloud', telefono: '+49 178 4784965', direccion: 'Neuwiesenstraße 59, 74078 Heilbronn, Deutschland' },
       { cliente_id: 'demo', nombre: 'Malerbetrieb Muster (Demo)', servicios: 'anfragen,angebote,web', estado: 'activo', web_url: 'https://abwebsolutions.cloud', idioma: 'de', alta: '2026-11-26', notas: 'Cliente de prueba para ver cómo se bloquea lo no contratado' },
-      { cliente_id: 'bekeen', nombre: 'Be-keen Services', servicios: 'anfragen,angebote,termine,belege,bewertungen,panel,web,dienstplan,cc,finanz,seo,telefon', estado: 'activo', web_url: 'https://www.bekeenservices.de', idioma: 'de', alta: '2026-11-26', notas: 'Cliente real desde 02/12. Medien- und Eventagentur, Inhaber Kevin Lienerth. USt-IdNr DE323533260. Blog: https://blog.bekeenservices.de. Webs (pago único, todo pendiente): bekeenservices.de 500 € + blog 500 € = 1.000 €. Hacia el 15/12/2026 pagará 750 € (500 web + 250 blog); quedarán 250 € del blog.', contacto: 'Kevin Lienerth', email_factura: 'info@bekeenservices.de', telefono: '+49 176 84600632', direccion: 'In den Hofgärten 3, 74360 Ilsfeld, Deutschland' },
+      { cliente_id: 'bekeen', nombre: 'Be-keen Services', servicios: 'anfragen,angebote,termine,belege,bewertungen,panel,web,dienstplan,cc,finanz,seo,telefon', estado: 'activo', web_url: 'https://www.bekeenservices.de', idioma: 'de', alta: '2026-11-26', notas: 'EJEMPLO. Medien- und Eventagentur. Webs con pago único pendiente (importes de ejemplo).', contacto: 'Kevin Beispiel', email_factura: 'info@bekeen-beispiel.de', telefono: '+49 7131 0000100', direccion: 'Musterstraße 1, 74072 Heilbronn, Deutschland (EJEMPLO)' },
     ],
     usuarios: [
       { email: ADMIN.email, cliente_id: 'abweb', nombre: 'Ander', rol: 'admin', activo: 'sí', idioma: 'es' },
@@ -1405,14 +1405,14 @@ document.addEventListener('click', e => {
     ],
     abos: [{ abo_id: 'A-20261202-BK01', cliente_id: 'bekeen', producto: 'Kundenportal (alle Funktionen)', servicio: '', precio_mes: '50', dia_cobro: '15', forma_pago: 'ueberweisung', inicio: '2026-12-01', fin: '', kuendigungsfrist: '', estado: 'activo', pagado_hasta: '', proximo_pago: '2026-12-15', motivo_estado: '', fecha_estado: '2026-12-02', flujo_propio: '', aviso: '', notas: 'Precio acordado con Ander el 02/12: 50 €/mes con todo el portal.' }],
     zahlungen: [],
-    recs: [{ rec_id: 'R-20261202-BK750', cliente_id: 'abweb', email: ADMIN.email, fecha: '2026-12-15', texto: 'Be-keen (Kevin): cobrar 750 € (500 € web + 250 € blog) y la primera cuota del portal (50 €). Después quedan 250 € del blog.', creado_por: 'abweb', estado: 'pendiente', creado: '2026-12-02T08:15:00Z', enviado: '', idioma: 'es' }],
+    recs: [{ rec_id: 'R-20261202-BK750', cliente_id: 'abweb', email: ADMIN.email, fecha: '2026-12-15', texto: 'EJEMPLO: cobrar la web y la primera cuota del portal.', creado_por: 'abweb', estado: 'pendiente', creado: '2026-12-02T08:15:00Z', enviado: '', idioma: 'es' }],
     analytics: [],
     historial: [
       { id: 'H-3', fecha: '2026-12-02T08:15:00Z', cliente_id: 'bekeen', tipo: 'producto', texto: 'Producto nuevo: Kundenportal (alle Funktionen) · 50 €/mes, cobro el día 15', autor: 'ander' },
-      { id: 'H-2', fecha: '2026-12-02T08:03:00Z', cliente_id: 'bekeen', tipo: 'nota', texto: 'Ficha completada con los datos del Impressum. Debe 1.000 € de las webs (500 web + 500 blog); pagará 750 € hacia el 15/12.', autor: 'ander' },
-      { id: 'H-1', fecha: '2026-11-26T14:27:00Z', cliente_id: 'bekeen', tipo: 'nota', texto: 'Acceso al portal creado para info@bekeenservices.de', autor: 'ander' },
+      { id: 'H-2', fecha: '2026-12-02T08:03:00Z', cliente_id: 'bekeen', tipo: 'nota', texto: 'EJEMPLO: ficha completada. Pago de las webs pendiente.', autor: 'ander' },
+      { id: 'H-1', fecha: '2026-11-26T14:27:00Z', cliente_id: 'bekeen', tipo: 'nota', texto: 'Acceso al portal creado para info@bekeen-beispiel.de', autor: 'ander' },
     ],
-    segs: [{ seg_id: 'S-1', cliente_id: 'bekeen', lead_id: '', fecha: '2026-12-15', texto: 'Cobrar 750 € de las webs + 50 € del portal', estado: 'abierto', creado: '2026-12-02T08:15:00Z', hecho_el: '' }],
+    segs: [{ seg_id: 'S-1', cliente_id: 'bekeen', lead_id: '', fecha: '2026-12-15', texto: 'EJEMPLO: cobrar las webs y el portal', estado: 'abierto', creado: '2026-12-02T08:15:00Z', hecho_el: '' }],
     leads: [],
     anfragen: [
       { anfrage_id: 'A-20261202-T1', fecha: '2026-12-02 10:41', cliente_id: 'bekeen', estado: 'neu', nombre: 'Sarah Beispiel (Test)', email: 'sarah@example.com', telefono: '0171 1234567', servicio: 'DJ Hochzeit', fecha_evento: '12.06.2027', ort: 'Heilbronn', personen: '120', nachricht: 'Hallo, wir heiraten im Juni und suchen einen DJ für ca. 6 Stunden. Haben Sie an dem Tag Zeit?', origen: 'web:bekeenservices.de', prueba: 'si', notas: '' },
@@ -1749,7 +1749,7 @@ return [{ json: res }];
     { preis_id: 'bekeen:EJ-ANFAHRT', cliente_id: 'bekeen', codigo: 'EJ-ANFAHRT', bezeichnung: 'EJEMPLO Anfahrt', einheit: 'pauschal', preis: '49', aktiv: 'si' } ], ang: [] };
   const g = () => { try { localStorage.setItem(KA, JSON.stringify(D)); } catch (e) {} }; window.pruebaAngDB = () => D; window.pruebaAngSave = g;
   const KONF = [{ cliente_id: 'bekeen', modo_prueba: 'si', email_prueba: 'info@abwebsolutions.cloud', remitente_nombre: 'Be-keen Services', idioma: 'de', mwst: '19' }];
-  const CLI = [{ cliente_id: 'bekeen', nombre: 'Be-keen Services', idioma: 'de', web_url: 'https://www.bekeenservices.de', contacto: 'Kevin Lienerth', email_factura: 'info@bekeenservices.de', telefono: '+49 176 84600632', direccion: 'In den Hofgärten 3, 74360 Ilsfeld, Deutschland' }];
+  const CLI = [{ cliente_id: 'bekeen', nombre: 'Be-keen Services', idioma: 'de', web_url: 'https://www.bekeenservices.de', contacto: 'Kevin Beispiel', email_factura: 'info@bekeen-beispiel.de', telefono: '+49 7131 0000100', direccion: 'Musterstraße 1, 74072 Heilbronn, Deutschland (EJEMPLO)' }];
   const prev = portal;
   portal = async (accion, datos = {}) => {
     if (!/^angebote\./.test(accion)) return prev(accion, datos);
@@ -2645,14 +2645,14 @@ return [{ json: res }];
         { bew_id: 'R-EJ-1', cliente_id: c, kunde: 'EJEMPLO Familie Braun', email: 'braun@example.com', termin_id: '', fecha: mas(-12), estado: 'bewertet', erinnert: 'no', prueba: P },
         { bew_id: 'R-EJ-2', cliente_id: c, kunde: 'EJEMPLO Vereinsfest TSV', email: 'tsv@example.com', termin_id: '', fecha: mas(-5), estado: 'gesendet', erinnert: 'no', prueba: P } ],
       Team: [
-        { miembro_id: 'M-EJ-1', cliente_id: c, nombre: 'Kevin Lienerth', email: 'info@bekeenservices.de', telefono: '+49 176 84600632', rolle: 'Inhaber', activo: 'si' },
+        { miembro_id: 'M-EJ-1', cliente_id: c, nombre: 'Kevin Beispiel', email: 'info@bekeen-beispiel.de', telefono: '+49 7131 0000100', rolle: 'Inhaber', activo: 'si' },
         { miembro_id: 'M-EJ-2', cliente_id: c, nombre: 'EJEMPLO Marco (DJ)', email: 'marco@example.com', telefono: '', rolle: 'DJ', activo: 'si' },
         { miembro_id: 'M-EJ-3', cliente_id: c, nombre: 'EJEMPLO Lisa (Technik)', email: '', telefono: '', rolle: 'Technik', activo: 'si' } ],
       Dienste: [
         { dienst_id: 'D-EJ-1', cliente_id: c, fecha: ml(4), tipo: 'dienst', miembro_id: 'M-EJ-2', von: '18:00', bis: '02:00', notiz: 'Hochzeit Ilsfeld', estado: 'aktiv' },
         { dienst_id: 'D-EJ-2', cliente_id: c, fecha: ml(4), tipo: 'dienst', miembro_id: 'M-EJ-3', von: '15:00', bis: '02:00', notiz: 'Aufbau + Technik', estado: 'aktiv' },
         { dienst_id: 'D-EJ-3', cliente_id: c, fecha: ml(5), tipo: 'bereitschaft', miembro_id: 'M-EJ-1', von: '', bis: '', notiz: '', estado: 'aktiv' } ],
-      Konfig: { bekeen: { steuerberater_email: 'steuerberater@example.com', google_link: '', bericht_email: 'info@bekeenservices.de', bericht_activo: 'si' } },
+      Konfig: { bekeen: { steuerberater_email: 'steuerberater@example.com', google_link: '', bericht_email: 'info@bekeen-beispiel.de', bericht_activo: 'si' } },
       mails: [] };
   }
   let D = null; try { D = JSON.parse(localStorage.getItem(KS) || 'null'); } catch (e) {}
@@ -2660,7 +2660,7 @@ return [{ json: res }];
   const g = () => { try { localStorage.setItem(KS, JSON.stringify(D)); } catch (e) {} };
   const IDK = { Termine: 'termin_id', Belege: 'beleg_id', Bewertungen: 'bew_id', Team: 'miembro_id', Dienste: 'dienst_id' };
   const SVC = { termine: 'termine', belege: 'belege', bewertungen: 'bewertungen', panel: 'panel', dienstplan: 'dienstplan' };
-  const EXTRA = { bekeen: { contacto: 'Kevin Lienerth', email_factura: 'info@bekeenservices.de', telefono: '+49 176 84600632', direccion: 'In den Hofgärten 3, 74360 Ilsfeld, Deutschland', web_url: 'https://www.bekeenservices.de', drive_carpeta: 'https://drive.google.com/' } };
+  const EXTRA = { bekeen: { contacto: 'Kevin Beispiel', email_factura: 'info@bekeen-beispiel.de', telefono: '+49 7131 0000100', direccion: 'Musterstraße 1, 74072 Heilbronn, Deutschland (EJEMPLO)', web_url: 'https://www.bekeenservices.de', drive_carpeta: 'https://drive.google.com/' } };
   const prev = portal;
   // Bandeja de los emails de esta prueba (debajo de cada pantalla)
   window.pruebaCorreos = s => { const L = (D.mails || []).filter(m => m.svc === s); if (!L.length) return '';
@@ -4007,7 +4007,7 @@ function mSemilla(cid) {
     D.seq[cid] = 3;
   }
   mL('auf', cid).push(
-    { id: 'A-EJ-1', text: cid === 'abweb' ? 'Be-keen: cobrar 750 € (webs + portal)' : has('gastro') ? 'Weinlieferung für Samstag bestellen' : 'Rechnung an Autohaus Schmid nachfassen', fecha: mAdd(h, -1), hora: '', prio: 'hoch', rep: 'nie', mail: true, hecho: '' },
+    { id: 'A-EJ-1', text: cid === 'abweb' ? 'EJEMPLO: cobrar webs + portal (Be-keen)' : has('gastro') ? 'Weinlieferung für Samstag bestellen' : 'Rechnung an Autohaus Schmid nachfassen', fecha: mAdd(h, -1), hora: '', prio: 'hoch', rep: 'nie', mail: true, hecho: '' },
     { id: 'A-EJ-2', text: cid === 'abweb' ? 'Revisar AVV con el asesor' : has('gastro') ? 'Tischplan für die Weihnachtsfeier am 18.12.' : 'Belege November hochladen', fecha: h, hora: '17:00', prio: 'normal', rep: 'nie', mail: false, hecho: '' },
     { id: 'A-EJ-3', text: cid === 'abweb' ? 'Copia de seguridad de n8n' : has('gastro') ? 'Kühlhaus-Temperatur prüfen' : 'Mikrofone prüfen', fecha: mAdd(h, 3), hora: '', prio: 'niedrig', rep: 'woechentlich', mail: false, hecho: '' });
   mSave();
@@ -5568,7 +5568,7 @@ function ccSemilla() {
       { id: 'k2', tipo: 'producto', p: 'preis kosten kostet stunde', r: 'Eine Stunde Alltagsbegleitung kostet EJEMPLO 38 €. Mit Pflegegrad kann die Pflegekasse einen Teil übernehmen.' },
       { id: 'k3', tipo: 'horario', p: 'samstag wochenende termin zeit wann', r: 'Am Samstag haben wir noch Termine frei. Das Team meldet sich heute mit einem Vorschlag.' }],
     plantillas: [{ nombre: 'termin_erinnerung', idioma: 'de', estado: 'aprobada', texto: 'Hallo {{1}}, wir erinnern an deinen Termin am {{2}}. Antworte einfach, wenn du etwas ändern möchtest.' }],
-    agentes: [{ id: 'info@bekeenservices.de', nombre: 'Kevin' }, { id: 'sara@example.com', nombre: 'EJEMPLO Sara (Büro)' }] };
+    agentes: [{ id: 'info@bekeen-beispiel.de', nombre: 'Kevin' }, { id: 'sara@example.com', nombre: 'EJEMPLO Sara (Büro)' }] };
   db.emp.trattoria = { nombre: 'Trattoria Da Marco', plan: 'starter', modo: 'AI_ACTIVE', horario: 'Di–So 11:30–14:30, 17:30–22:30', tope: 300, idioma: 'de',
     canal: { numero: '+49 7131 0000000 (EJEMPLO)', tipo: 'coex', estado: 'ok' },
     asistente: { nombre: 'Marco-Bot', tono: 'Herzlich, italienisch angehaucht, per Sie', instrucciones: 'Reservierungen bis 8 Personen direkt annehmen. Gruppen ab 10 an das Team geben.', idiomas: 'de, en, it', restricciones: 'Keine Rabatte versprechen.', derivar: { persona: true, queja: true, desconocido: true, muchos: true }, proveedor: 'pendiente' },
@@ -5583,7 +5583,7 @@ function ccSemilla() {
   C('c1', 'bekeen', 'EJEMPLO Frau Schneider', '+49 151 0000101', 'AI_SUPERVISED', null, 12); M('c1', 'cliente', 'Hallo, habt ihr am Samstag noch Termine für Betreuung?', 20); M('c1', 'ia', 'Hallo Frau Schneider! Am Samstag haben wir noch Termine frei. Das Team meldet sich heute mit einem Vorschlag.', 18, { quien: 'Lea', aprob: 'Kevin' }); M('c1', 'cliente', 'Super, danke!', 12);
   C('c2', 'bekeen', 'EJEMPLO Herr Wolf', '+49 160 0000102', 'AI_SUPERVISED', null, 4); M('c2', 'cliente', 'Was kostet bei euch eine Stunde Alltagsbegleitung?', 4); db.drafts.push({ id: 'd1', conv: 'c2', version: 1, txt: 'Hallo Herr Wolf! Eine Stunde Alltagsbegleitung kostet EJEMPLO 38 €. Mit Pflegegrad kann die Pflegekasse einen Teil übernehmen.', estado: 'pendiente', t: ccMin(3) });
   C('c3', 'bekeen', 'EJEMPLO Familie Kaya', '+49 176 0000103', 'WAITING_FOR_HUMAN', null, 30, { urgente: true, etiquetas: ['Beschwerde'] }); M('c3', 'cliente', 'Die Betreuerin ist heute nicht gekommen und niemand hat Bescheid gesagt. Das ist echt nicht in Ordnung.', 31); M('c3', 'ia', 'Das tut mir sehr leid. Ich gebe das sofort an das Team weiter, jemand meldet sich gleich bei Ihnen.', 30, { quien: 'Lea' }); E('c3', 'derivar', '', 'queja', 30);
-  C('c4', 'bekeen', 'EJEMPLO Pflegedienst Nord', '+49 7131 0000104', 'HUMAN_ACTIVE', 'info@bekeenservices.de', 55, { etiquetas: ['Partner'] }); M('c4', 'cliente', 'Könnt ihr ab Januar zwei Klienten von uns übernehmen?', 70); E('c4', 'tomar', 'Kevin', '', 66); M('c4', 'persona', 'Hallo! Ja, grundsätzlich gern. Ich rufe Sie heute Nachmittag an.', 55, { quien: 'Kevin' }); db.notas.c4.push({ q: 'Kevin', txt: 'Rückruf 15 Uhr, Kapazität im Januar prüfen', t: ccMin(54) });
+  C('c4', 'bekeen', 'EJEMPLO Pflegedienst Nord', '+49 7131 0000104', 'HUMAN_ACTIVE', 'info@bekeen-beispiel.de', 55, { etiquetas: ['Partner'] }); M('c4', 'cliente', 'Könnt ihr ab Januar zwei Klienten von uns übernehmen?', 70); E('c4', 'tomar', 'Kevin', '', 66); M('c4', 'persona', 'Hallo! Ja, grundsätzlich gern. Ich rufe Sie heute Nachmittag an.', 55, { quien: 'Kevin' }); db.notas.c4.push({ q: 'Kevin', txt: 'Rückruf 15 Uhr, Kapazität im Januar prüfen', t: ccMin(54) });
   C('c5', 'bekeen', 'EJEMPLO Herr Braun', '+49 170 0000105', 'CLOSED', null, 600, { ventana: ccMin(600 - 24 * 60 + 600) }); M('c5', 'cliente', 'Danke für den schnellen Termin!', 610); M('c5', 'persona', 'Gern, bis bald!', 600, { quien: 'Kevin' }); E('c5', 'cerrar', 'Kevin', '', 599);
   C('c6', 'trattoria', 'EJEMPLO Herr Demir', '+49 176 0000088', 'AI_ACTIVE', null, 9); M('c6', 'cliente', 'Guten Abend, kann ich für heute Abend einen Tisch reservieren?', 10); M('c6', 'ia', 'Buonasera! Wir haben Di–So 11:30–14:30 und 17:30–22:30 geöffnet. Für wie viele Personen und um welche Uhrzeit darf ich reservieren?', 9, { quien: 'Marco-Bot' });
   C('c7', 'trattoria', 'EJEMPLO Event-Agentur Neckar', '+49 7131 0000055', 'WAITING_FOR_HUMAN', null, 40, { urgente: true, etiquetas: ['Gruppe'] }); M('c7', 'cliente', 'Wir planen eine Weihnachtsfeier für 25 Personen am 18. Dezember. Geht das?', 41); M('c7', 'ia', 'Wie schön! Für Gruppen ab 10 Personen meldet sich Marco persönlich mit einem Angebot.', 40, { quien: 'Marco-Bot' }); E('c7', 'derivar', '', 'grupo', 40);
@@ -5902,7 +5902,7 @@ function trRollen(art) { const T = TRTPL[art] || TRTPL.service, n = k => ({ de: 
   return [{ id: 'inhaber', n: n(0), sys: 1, p: trAll(3) }, { id: 'leitung', n: n(1), tpl: 1, p: Object.assign(trAll(0), TRP.leitung) }, { id: 'mitarbeiter', n: n(2), tpl: 1, p: Object.assign(trAll(0), TRP.mitarbeiter) }]; }
 const TRD = { // EJEMPLO por empresa (en real viene de Supabase)
   bekeen: () => ({ art: 'service', gr: '2-9', rollen: trRollen('service'), leute: [
-    { id: 'p1', name: 'Kevin P.', email: 'info@bekeenservices.de', rolle: 'inhaber', st: 'aktiv', p: {} },
+    { id: 'p1', name: 'Kevin P.', email: 'info@bekeen-beispiel.de', rolle: 'inhaber', st: 'aktiv', p: {} },
     { id: 'p2', name: 'Jonas', email: 'jonas@beispiel.de', rolle: 'leitung', st: 'aktiv', p: {} },
     { id: 'p3', name: 'Mia', email: 'mia@beispiel.de', rolle: 'mitarbeiter', st: 'aktiv', p: {} },
     { id: 'p4', name: 'Luca', email: 'luca@beispiel.de', rolle: 'mitarbeiter', st: 'eingeladen', p: {} }], log: [] }),
@@ -6197,7 +6197,7 @@ function blSemilla(cid) {
       ['upload', '', '2026-11-14', 'Büro Kaiser', 'R-11873', 46.75, 'buero', 'ok'], ['foto', '', '2026-11-19', 'dm-drogerie markt', '', 23.15, 'material', 'pruefen'], ['gmail', 'Belege/O2', '2026-11-03', 'Telefónica Germany (O2)', 'O2-7741190', 39.99, 'software', 'doppelt'], ['foto', '', '2026-11-27', 'Shell Station Heilbronn', '', 72.10, 'fahrzeug', 'neu'], ['gmail', 'Belege/IONOS', '2026-12-05', 'IONOS SE', 'IN-0099410', 12.00, 'software', 'neu']];
   const belege = B.map((b, i) => ({ id: 'B' + (i + 1), quelle: b[0], label: b[1], datum: b[2], lieferant: b[3], nr: b[4], brutto: b[5], kat: b[6], status: b[7], datei: blName(b[2], b[3], b[5], b[0] === 'foto' ? 'jpg' : 'pdf'), paket: null }));
   const own = cid === 'abweb', marca = own ? { logo: 'https://abwebsolutions.cloud/logo-email.png', color: '#0878e8', titular: 'Ander Bautista Martinez', direccion: 'Neuwiesenstraße 59, 74078 Heilbronn', telefono: '0178 4784965', email: 'info@abwebsolutions.cloud', web: 'https://abwebsolutions.cloud' } : {};
-  return { konto: { typ: 'gmail', adresse: own ? 'info@abwebsolutions.cloud' : g ? 'info@trattoria-example.de' : 'info@bekeenservices.de' }, regeln: R.map((r, i) => ({ id: 'R' + (i + 1), label: r[0], absender: r[1], kat: r[2] })),
+  return { konto: { typ: 'gmail', adresse: own ? 'info@abwebsolutions.cloud' : g ? 'info@trattoria-example.de' : 'info@bekeen-beispiel.de' }, regeln: R.map((r, i) => ({ id: 'R' + (i + 1), label: r[0], absender: r[1], kat: r[2] })),
     belege, paket: { rhythmus: 'monat', tag: 10, jahr: '01-31', modus: 'freigabe', stb: 'steuerberater@example.com', marca }, versand: [{ periode: '2026-10', datum: '2026-11-10', n: 9, summe: 1288.40 }], postN: 0 }; }
 function blName(d, l, b, ext) { return `${d}_${String(l).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '-').replace(/^-|-$/g, '').slice(0, 30)}_${(+b).toFixed(2).replace('.', ',')}.${ext}`; }
 function blAll() { try { return JSON.parse(localStorage.getItem(BLK)) || {}; } catch (e) { return {}; } }
@@ -6277,7 +6277,7 @@ document.addEventListener('click', e => { const q = s => e.target.closest(s); le
   if ((b = q('[data-blsave]'))) { const li = b.closest('.blrow'), v = k => li.querySelector(`[data-blf="${k}"]`).value.trim();
     blW(d => { const x = d.belege.find(y => y.id === b.dataset.blsave); Object.assign(x, { datum: v('datum') || x.datum, lieferant: v('lieferant') || x.lieferant, nr: v('nr'), brutto: +v('brutto').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.') || x.brutto, kat: v('kat') });
       x.datei = blName(x.datum, x.lieferant, x.brutto, (x.datei || '.pdf').split('.').pop()); x.status = blDup(d, x) ? 'doppelt' : 'ok'; }); S.blOpen = null; toast(O.save + ' ✓'); return; }
-  if ((b = q('[data-blkonto]'))) { const t = b.dataset.blkonto; blW(d => { d.konto = t ? { typ: t, adresse: (S.perfil && S.perfil.usuario && S.perfil.usuario.email) || 'info@bekeenservices.de' } : null; }); return; }
+  if ((b = q('[data-blkonto]'))) { const t = b.dataset.blkonto; blW(d => { d.konto = t ? { typ: t, adresse: (S.perfil && S.perfil.usuario && S.perfil.usuario.email) || 'info@bekeen-beispiel.de' } : null; }); return; }
   if ((b = q('[data-blrdel]'))) { blW(d => { d.regeln = d.regeln.filter(r => r.id !== b.dataset.blrdel); }); return; }
   if ((b = q('[data-blabholen]'))) { let n = 0; blW(d => { const r = d.regeln[d.postN % Math.max(1, d.regeln.length)]; d.postN++; if (!r || d.postN > 3) return;
     const hoy = blHoy(), x = { id: 'B' + Date.now(), quelle: d.konto.typ, label: r.label, datum: hoy, lieferant: r.absender ? r.absender.split('.')[0].toUpperCase() : r.label.split('/').pop(), nr: 'TEST-' + String(Date.now()).slice(-5), brutto: [29.99, 54.90, 118.00][d.postN - 1] || 19.99, kat: r.kat, status: 'neu', paket: null };
@@ -11573,15 +11573,15 @@ function os9Cargar(cid) {
     if (window.pruebaAngSave) window.pruebaAngSave(); else localStorage.setItem(KA, JSON.stringify(D)); } catch (_) {}
   // 3 · Proyectos
   try { const L = os3L(cid), P = (id, o) => { if (!L.some(p => p.id === id)) L.push({ id, ej: 1, ej9: 1, tags: [], iva: 19, reales: [], tareas: [], ...o }); };
-    P('P-002', { nombre: 'Silvestergala 2026', kunde: 'Hotel am Kastell', estado: 'laeuft', resp: 'Kevin Lienerth', ini: os9D(14), fin: os9D(17), cond: '50 % bei Auftrag, Rest 14 Tage nach der Gala.',
+    P('P-002', { nombre: 'Silvestergala 2026', kunde: 'Hotel am Kastell', estado: 'laeuft', resp: 'Kevin Beispiel', ini: os9D(14), fin: os9D(17), cond: '50 % bei Auftrag, Rest 14 Tage nach der Gala.',
       interno: [{ c: 'pers', b: 'DJ, 8 h', n: 1, p: 380 }, { c: 'pers', b: 'Techniker, 10 h', n: 1, p: 300 }, { c: 'lief', b: 'Moving Heads und Nebel (Verleih)', n: 1, p: 280 }, { c: 'pers', b: 'Fotograf, 4 h', n: 1, p: 200 }, { c: 'fahrt', b: 'Transporter, 2 Fahrten', n: 2, p: 45 }],
       cliente: [{ b: 'DJ Silvestergala 20–03 Uhr', n: 1, p: 1450 }, { b: 'Licht- und Tontechnik Festsaal', n: 1, p: 890 }, { b: 'Fotograf (pro Stunde)', n: 4, p: 90 }],
       reales: [{ c: 'lief', b: 'Anzahlung Verleih Moving Heads', p: 140, d: os9D(-2) }], tareas: [{ t: 'Ablaufplan mit Frau Roth abstimmen', d: os9D(3), ok: 0 }, { t: 'Technik laden und testen', d: os9D(15), ok: 0 }, { t: 'Anzahlung prüfen', d: os9D(5), ok: 0 }] });
-    P('P-003', { nombre: '25 Jahre Weinhaus Kessler', kunde: 'Weinhaus Kessler GmbH', estado: 'angebot', resp: 'Kevin Lienerth', ini: os9D(150), fin: os9D(150), cond: '30 % bei Auftrag, Rest nach dem Fest.',
+    P('P-003', { nombre: '25 Jahre Weinhaus Kessler', kunde: 'Weinhaus Kessler GmbH', estado: 'angebot', resp: 'Kevin Beispiel', ini: os9D(150), fin: os9D(150), cond: '30 % bei Auftrag, Rest nach dem Fest.',
       interno: [{ c: 'lief', b: 'Band (Gage)', n: 1, p: 1700 }, { c: 'pers', b: 'DJ, 5 h', n: 1, p: 220 }, { c: 'lief', b: 'Bühne 6×4 m (Verleih)', n: 1, p: 520 }, { c: 'pers', b: 'Fotograf, 5 h', n: 1, p: 250 }, { c: 'pers', b: 'Auf- und Abbau, 2 Personen × 6 h', n: 12, p: 22 }],
       cliente: [{ b: 'Band (3 Musiker, 3 Sets)', n: 1, p: 2400 }, { b: 'DJ nach der Band (4 Std.)', n: 1, p: 450 }, { b: 'Bühne 6×4 m mit Auf- und Abbau', n: 1, p: 780 }, { b: 'Fotograf (pro Stunde)', n: 5, p: 90 }],
       tareas: [{ t: 'Nachfassen, wenn bis Freitag keine Antwort', d: os9D(4), ok: 0 }] });
-    P('P-004', { nombre: 'Laternenfest Kita Sonnenschein', kunde: 'Kita Sonnenschein', estado: 'berechnet', resp: 'Kevin Lienerth', ini: os9D(-4), fin: os9D(-4), cond: 'Zahlbar in 14 Tagen.',
+    P('P-004', { nombre: 'Laternenfest Kita Sonnenschein', kunde: 'Kita Sonnenschein', estado: 'berechnet', resp: 'Kevin Beispiel', ini: os9D(-4), fin: os9D(-4), cond: 'Zahlbar in 14 Tagen.',
       interno: [{ c: 'mat', b: 'Kleine Anlage und Mikro', n: 1, p: 60 }, { c: 'pers', b: 'Techniker, 5 h', n: 1, p: 150 }, { c: 'fahrt', b: 'Anfahrt', n: 1, p: 25 }],
       cliente: [{ b: 'Beschallung Laternenfest', n: 1, p: 390 }, { b: 'Anfahrt', n: 1, p: 49 }],
       reales: [{ c: 'pers', b: 'Techniker (5,5 h)', p: 165, d: os9D(-4) }, { c: 'fahrt', b: 'Diesel', p: 22, d: os9D(-4) }, { c: 'mat', b: 'Batterien Funkmikros', p: 14, d: os9D(-5) }], tareas: [{ t: 'Fotos an die Kita schicken', d: os9D(-2), ok: 1 }] });
@@ -11589,10 +11589,10 @@ function os9Cargar(cid) {
     os3Save(cid, L); } catch (_) {}
   // 4 · Tareas y citas
   try { const T = mL('auf', cid), t = (id, text, f, prio, o) => { if (!T.some(x => x.id === id)) T.push({ id, text, fecha: os9D(f), hora: '', prio, rep: 'nie', mail: false, hecho: '', ej9: 1, ...o }); };
-    t('A-EJ9-1', 'Anzahlung Silvestergala prüfen (Hotel am Kastell)', 2, 'hoch', { kunde: 'Hotel am Kastell', proyecto: 'P-002', resp: 'Kevin Lienerth' });
-    t('A-EJ9-2', 'Weinhaus Kessler: Angebot nachfassen', 4, 'normal', { kunde: 'Weinhaus Kessler GmbH', proyecto: 'P-003', resp: 'Kevin Lienerth' });
+    t('A-EJ9-1', 'Anzahlung Silvestergala prüfen (Hotel am Kastell)', 2, 'hoch', { kunde: 'Hotel am Kastell', proyecto: 'P-002', resp: 'Kevin Beispiel' });
+    t('A-EJ9-2', 'Weinhaus Kessler: Angebot nachfassen', 4, 'normal', { kunde: 'Weinhaus Kessler GmbH', proyecto: 'P-003', resp: 'Kevin Beispiel' });
     t('A-EJ9-3', 'Funkmikros laden und Akkus tauschen', 1, 'normal', { resp: 'EJEMPLO Lukas Schmidt' });
-    t('A-EJ9-4', 'Angebot Hochzeitsmesse Alte Kelter fertig machen', 0, 'hoch', { kunde: 'Eventlocation Alte Kelter', resp: 'Kevin Lienerth', hora: '16:00' });
+    t('A-EJ9-4', 'Angebot Hochzeitsmesse Alte Kelter fertig machen', 0, 'hoch', { kunde: 'Eventlocation Alte Kelter', resp: 'Kevin Beispiel', hora: '16:00' });
     t('A-EJ9-5', 'Kanzlei Hartmann: Fotos der Weihnachtsfeier liefern', 6, 'normal', { kunde: 'Kanzlei Hartmann & Partner', resp: 'EJEMPLO Mia Wagner' });
     mSave();
     if (typeof window.pruebaSvcDB === 'function') { const D = window.pruebaSvcDB(); D.Termine = D.Termine || []; const c = (id, f, h, dauer, kunde, email, ort, notiz) => { if (!D.Termine.some(x => x.termin_id === id)) D.Termine.push({ termin_id: id, cliente_id: cid, fecha: os9D(f), hora: h, dauer: String(dauer), kunde, email, telefono: '', ort, notiz, estado: 'geplant', erinnert: 'no', creado: '', prueba: 'si', ej9: 1 }); };
@@ -11607,7 +11607,7 @@ function os9Cargar(cid) {
         if (L.some(x => x.name === name)) return; const n = nr(), id = 'lf' + n; ids.push(id); L.push({ id, nr: 'L-' + n, name, strasse: '', plz: '', ort, produkt, web, tel: '', email, kdnr: '', notiz: '', quelle: 'manuell', at: new Date().toISOString(), docs: [], ej9: 1 }); }); });
     if (ids.length === 3) { os5DB(cid); const A = os5All(), Y = A[cid];
       Y.ext[ids[0]] = { prods: [{ n: 'Moving Head (Tag)', p: 35 }, { n: 'Nebelmaschine (Tag)', p: 25 }, { n: 'Bühnenelement 2×1 m (Tag)', p: 18 }], dep: 'Technik', resp: 'EJEMPLO Lukas Schmidt', budget: 900, freq: 'Por evento' };
-      Y.ext[ids[1]] = { prods: [{ n: 'Flyer A6, 1.000 Stück', p: 49 }, { n: 'Roll-up 85×200 cm', p: 89 }], dep: 'Marketing', resp: 'Kevin Lienerth', budget: 200, freq: 'Trimestral' };
+      Y.ext[ids[1]] = { prods: [{ n: 'Flyer A6, 1.000 Stück', p: 49 }, { n: 'Roll-up 85×200 cm', p: 89 }], dep: 'Marketing', resp: 'Kevin Beispiel', budget: 200, freq: 'Trimestral' };
       Y.ext[ids[2]] = { prods: [{ n: 'Batterien AA, 24 Stück', p: 14.9 }, { n: 'XLR-Kabel 10 m', p: 19.9 }, { n: 'Gaffa-Tape schwarz', p: 11.5 }], dep: 'Technik', resp: 'EJEMPLO Lukas Schmidt', budget: 150, freq: 'Mensual' };
       Y.proc.push({ id: 'PR-2', ej: 1, ej9: 1, lf: ids[2], nombre: 'Verbrauchsmaterial Technik nachbestellen', dias: [4], dep: 'Technik', pasos: ['Technikkiste nach jedem Event prüfen', 'Batterien, Kabel und Tape zählen', 'Bestellen und Rechnung als Beleg hochladen'] });
       Y.lim.dep.Technik = 300; Y.lim.per['EJEMPLO Lukas Schmidt'] = 150;

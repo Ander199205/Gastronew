@@ -3,7 +3,7 @@ const ok=(c,m)=>{ if(!c) throw new Error('FALLO: '+m); console.log('ok -',m); };
 (async()=>{const b=await chromium.launch();const errs=[];
 const ctx=await b.newContext({viewport:{width:1366,height:900}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 await p.goto(''+require('path').resolve(__dirname,'..').replace(/^/,'file://')+'/cliente.html');await p.evaluate(()=>{localStorage.clear();sessionStorage.clear()});await p.reload();await p.waitForTimeout(800);
-await p.fill('input[type=email]','info@bekeenservices.de');await p.fill('input[type=password]','x');await p.keyboard.press('Enter');await p.waitForTimeout(900);
+await p.fill('input[type=email]','info@bekeen-beispiel.de');await p.fill('input[type=password]','x');await p.keyboard.press('Enter');await p.waitForTimeout(900);
 const c=await p.$('input[inputmode=numeric], input[autocomplete=one-time-code], input[name=codigo]');if(c){await c.fill('123456');await p.keyboard.press('Enter');await p.waitForTimeout(1500);}
 await p.evaluate(()=>location.hash='#/adresse');await p.waitForTimeout(700);
 ok(await p.$('[data-mk-tab=marke]'),'pestaña Marke en Eigener Auftritt');
@@ -50,7 +50,7 @@ ok(!errs.length,'sin errores JS '+errs.join(' | '));
 // móvil
 const m=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});const q=await m.newPage();q.on('pageerror',e=>errs.push(e.message));
 await q.goto(''+require('path').resolve(__dirname,'..').replace(/^/,'file://')+'/cliente.html');await q.waitForTimeout(800);
-const c2=await q.$('input[type=email]');if(c2){await q.fill('input[type=email]','info@bekeenservices.de');await q.fill('input[type=password]','x');await q.keyboard.press('Enter');await q.waitForTimeout(900);const cc=await q.$('input[inputmode=numeric], input[autocomplete=one-time-code], input[name=codigo]');if(cc){await cc.fill('123456');await q.keyboard.press('Enter');await q.waitForTimeout(1500);}}
+const c2=await q.$('input[type=email]');if(c2){await q.fill('input[type=email]','info@bekeen-beispiel.de');await q.fill('input[type=password]','x');await q.keyboard.press('Enter');await q.waitForTimeout(900);const cc=await q.$('input[inputmode=numeric], input[autocomplete=one-time-code], input[name=codigo]');if(cc){await cc.fill('123456');await q.keyboard.press('Enter');await q.waitForTimeout(1500);}}
 await q.evaluate(()=>{location.hash='#/adresse'});await q.waitForTimeout(600);await q.click('[data-mk-tab=marke]');await q.waitForTimeout(600);
 ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'móvil sin desbordar');
 await q.screenshot({path:'/tmp/claude-0/e2e/ux/mk-mob.png'});
